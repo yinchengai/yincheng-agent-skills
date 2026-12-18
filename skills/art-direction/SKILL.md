@@ -75,11 +75,11 @@ Missing output from any step sends the work back to that step. Tone precedes rev
 | Script | Purpose | Usage |
 |---|---|---|
 | scripts/verify_delivery.py | Validates the delivery JSON against the contract below | `python scripts/verify_delivery.py examples/sample_case.json`; `--selftest` runs 11 cases |
-| scripts/build_art_ppt.py | Art document JSON → `.pptx` with native charts and real color swatches (run only after confirmation); needs `python-pptx>=0.6.21` | `python scripts/build_art_ppt.py <data.json> [output.pptx]`; exit 1 bad arguments, 2 read/write failure, 3 data validation failed |
-| scripts/ppt_kit.py | Shared PPT layout base bundled with this pack (do not edit a copy) | imported by the builder |
+| scripts/build_art_ppt.py | Art document JSON → `.pptx` with native charts and real color swatches (run only after confirmation); needs `python-pptx>=0.6.21` | `python scripts/build_art_ppt.py <data.json> [output.pptx]`; `--selftest` runs 14 cases; exit 1 bad arguments, 2 read/write failure, 3 data validation failed |
+| scripts/ppt_kit.py | Shared PPT layout base bundled with this pack (do not edit a copy) | imported by the builder; `python scripts/ppt_kit.py --selftest` runs 10 cases |
 | templates/art-data.example.json | Data contract example for the PPT builder (demo content, not a real project) | reference only |
 
-Note: the bundled PPT builder emits Chinese slide labels and expects the four legacy Chinese `doc_type` values; a real PPT run was not executed in this environment because `python-pptx` is not installed. Verify the generated `.pptx` opens and that page/chart counts match before delivering.
+Note: the bundled PPT builder emits English slide labels and is covered by self-tests (full template builds 10 pages with 2 native charts and reopens cleanly). It accepts `doc_type` slugs `style-proposal` / `review-report` / `asset-inventory` / `spec-and-budget` (the four legacy Chinese literals also map to these). Verify the generated `.pptx` opens and page/chart counts match before delivering.
 
 Input contract for scripts/verify_delivery.py (a missing value is treated as not filled, never invented):
 

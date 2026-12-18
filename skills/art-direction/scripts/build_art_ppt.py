@@ -1,23 +1,32 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-美术文档 → PPT 生成器（原生图表 + 真实色板，可在 PowerPoint / WPS 中直接编辑）
+Art document -> PPT generator (native charts + real colour swatches, editable in PowerPoint / WPS)
 
-用法：
+Usage:
     python build_art_ppt.py <data.json> [output.pptx]
+    python build_art_ppt.py --selftest
 
-依赖：
+Dependency:
     pip install python-pptx>=0.6.21
 
-设计原则：
-  1. 只吃 JSON，不自己造内容 —— 数据缺失的板块整页跳过，并记入「下一步与待定」页
-  2. 图表用 python-pptx 原生 chart，不截图 —— 生成后可在 PPT 里改数据改样式
-  3. 色彩板页用**真实色号填单元格底色**，并自动选对比文字色，保证可读
-  4. 风格锚点页必含「禁忌」，不可省略
+Design principles:
+  1. JSON only, never invents content - a section with no data is skipped as a
+     whole and recorded on the "next steps and open items" page
+  2. Charts are native python-pptx charts, not screenshots - data and styles stay
+     editable in PowerPoint after generation
+  3. The palette page fills cells with real hex colours, picking a contrasting
+     text colour so every swatch stays readable
+  4. The style anchor page must include the "taboos" row; it cannot be omitted
 
-公共底座见同目录 ppt_kit.py（**勿单独修改副本**，由 sync_ppt_kit.py 统一同步）。
+Shared base lives in ppt_kit.py in this directory (do not edit a copy; sync by
+hash when anything changes).
 """
 
+import io
+import sys
+
+from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.chart import XL_CHART_TYPE
 
@@ -26,7 +35,7 @@ from ppt_kit import (DataError, SH, SW, C_MUTED, C_TEXT, C_WHITE, add_chart, add
                      caption, check_dict_list, check_meta, footer, new_page, new_presentation,
                      para, run_cli)
 
-# 本脚本的排版参数（青碧主色，与本包其他模块区分）
+# Layout parameters for this script (teal accent, distinct from other modules in this pack)
 K.configure(
     accent=RGBColor(0x1F, 0x6F, 0x6B),
     title_color=RGBColor(0x1B, 0x32, 0x30),
@@ -47,7 +56,7 @@ C_TITLE = K.C_TITLE
 
 
 def _hex_to_rgb(s):
-    """'#RRGGBB' / 'RRGGBB' → RGBColor；非法返回 None。"""
+    """'#RRGGBB' / 'RRGGBB' -> RGBColor; invalid input returns None."""
     if not isinstance(s, str):
         return None
     t = s.strip().lstrip('#')
@@ -60,7 +69,7 @@ def _hex_to_rgb(s):
 
 
 def _contrast_text(s):
-    """按色块明度选白字或深字，避免色号文字看不清。"""
+    """Choose white or dark text from the swatch luminance so hex labels stay readable."""
     c = _hex_to_rgb(s)
     if c is None:
         return None
@@ -69,15 +78,16 @@ def _contrast_text(s):
 
 
 def _chip_fill(txt, row, col):
-    """只在色彩板的「色号」列填真实底色。"""
+    """Fill a real swatch colour only in the "Hex" column of the palette page."""
     return _hex_to_rgb(txt) if col == 1 else None
 
 
 def _cap(y, row_h):
-    """按可用纵向空间算表格能放多少行数据（含表头一行）。
+    """How many data rows fit in the available vertical space (header row included).
 
-    行数不设上限时，长清单会把表格撑到画布外（实测 30 条问题时表高 10.54 英寸，
-    画布只有 7.5 英寸）—— 产物仍然"生成成功"，是最难发现的一类问题。
+    Without a cap, a long list pushes the table off the canvas (measured: 30 issues
+    produced a 10.54-inch table on a 7.5-inch canvas) while the run still reports
+    success - the hardest class of defect to notice.
     """
     avail = K.CONFIG['caption_y'] - y
     return max(1, int(avail / row_h) - 1)
@@ -86,67 +96,81 @@ def _cap(y, row_h):
 def _footer_text(data):
     meta = data.get('meta', {})
     n_next = len(data.get('next') or [])
-    return '版本 %s ｜ %s ｜ %s / %s ｜ 待定事项 %d 项' % (
-        meta.get('version', 'v1'), meta.get('date', '未标注'),
-        meta.get('resolution', '未标注'), meta.get('platform', '未标注'), n_next)
+    return 'Version %s | %s | %s / %s | open items: %d' % (
+        meta.get('version', 'v1'), meta.get('date', 'not stated'),
+        meta.get('resolution', 'not stated'), meta.get('platform', 'not stated'), n_next)
 
 
-DOC_KINDS = ('风格提案', '评审报告', '资产清单', '规格与预算')   # 与 deliverables.md 规定的四类文档一致
+DOC_KINDS = ('style-proposal', 'review-report', 'asset-inventory', 'spec-and-budget')
+# Four legacy Chinese literals accepted as aliases (v1.0 contract); mapped to the slugs above.
+_LEGACY_DOC_KINDS = {
+    '\u98ce\u683c\u63d0\u6848': 'style-proposal',
+    '\u8bc4\u5ba1\u62a5\u544a': 'review-report',
+    '\u8d44\u4ea7\u6e05\u5355': 'asset-inventory',
+    '\u89c4\u683c\u4e0e\u9884\u7b97': 'spec-and-budget',
+}
+
+
+def _doc_kind(value):
+    """Normalise meta.doc_type to a slug; return None when unsupported."""
+    kind = str(value or '').strip()
+    if kind in DOC_KINDS:
+        return kind
+    return _LEGACY_DOC_KINDS.get(kind)
 
 
 def _default_out_name(data):
-    """默认输出名与文档规定的四类命名对齐（由 meta.doc_type 决定，缺省按风格提案）。"""
+    """Default output name follows the four document kinds decided by meta.doc_type."""
     meta = data.get('meta') or {}
-    kind = str(meta.get('doc_type') or '').strip()
-    if kind not in DOC_KINDS:
-        kind = DOC_KINDS[0]
-    return '%s-美术%s.pptx' % (meta.get('project', 'art'), kind)
+    kind = _doc_kind(meta.get('doc_type')) or DOC_KINDS[0]
+    return '%s-art-%s.pptx' % (meta.get('project', 'art'), kind)
 
 
 def coerce(data):
-    """校验并归一化数据。缺失板块整页跳过；字段值不合法则逐条报错、拒绝出图。"""
+    """Validate and normalise data. Missing sections are skipped; invalid values are
+    listed item by item and block generation."""
     p = []
     if not isinstance(data, dict):
-        raise DataError(['顶层必须是 JSON 对象'])
+        raise DataError(['the top-level value must be a JSON object'])
     check_meta(data, p)
 
     for key in ('anchors', 'palette', 'luminance', 'assets', 'batches', 'gaps'):
         check_dict_list(data, key, p)
 
-    # next 是「字符串数组」，不是对象数组
+    # next is an array of strings, not an array of objects
     nxt = data.get('next')
     if nxt is not None:
         if not isinstance(nxt, (list, tuple)):
-            p.append('next：期望数组，实际是 %s' % type(nxt).__name__)
+            p.append('next: expected an array, got %s' % type(nxt).__name__)
         else:
             for i, x in enumerate(nxt):
                 if not isinstance(x, str):
-                    p.append('next[%d]：期望字符串，实际是 %s' % (i, type(x).__name__))
+                    p.append('next[%d]: expected a string, got %s' % (i, type(x).__name__))
 
     for key in ('palette', 'assets', 'batches'):
         rows = data.get(key)
         if not isinstance(rows, (list, tuple)):
             continue
-        w = {'palette': '色号', 'assets': '数量', 'batches': '数量'}[key]
+        w = {'palette': 'hex value', 'assets': 'count', 'batches': 'count'}[key]
         for i, x in enumerate(rows):
             if not isinstance(x, dict):
                 continue
             v = x.get('count' if key != 'palette' else 'hex')
             if key == 'palette':
                 if v is not None and _hex_to_rgb(v) is None:
-                    p.append('palette[%d].hex：期望 #RRGGBB，实际是 %r' % (i, v))
+                    p.append('palette[%d].hex: expected #RRGGBB, got %r' % (i, v))
             else:
                 if v is None:
-                    p.append('%s[%d].count：缺少%s' % (key, i, w))
+                    p.append('%s[%d].count: missing %s' % (key, i, w))
                 elif isinstance(v, bool) or not isinstance(v, (int, float)):
                     try:
                         x['count'] = float(str(v).strip())
                     except ValueError:
-                        p.append('%s[%d].count：期望数值，实际是 %r' % (key, i, v))
+                        p.append('%s[%d].count: expected a number, got %r' % (key, i, v))
 
     rv = data.get('review')
     if rv is not None and not isinstance(rv, dict):
-        p.append('review：期望对象')
+        p.append('review: expected an object')
     elif isinstance(rv, dict):
         check_dict_list(rv, 'issues', p, 'review.issues')
 
@@ -154,9 +178,9 @@ def coerce(data):
     if isinstance(meta, dict) and meta.get('accent'):
         c = _hex_to_rgb(meta['accent'])
         if c is None:
-            p.append('meta.accent：期望 #RRGGBB，实际是 %r' % meta['accent'])
-    if isinstance(meta, dict) and meta.get('doc_type') not in (None, *DOC_KINDS):
-        p.append('meta.doc_type：只支持 %s，实际是 %r' % ('/'.join(DOC_KINDS), meta['doc_type']))
+            p.append('meta.accent: expected #RRGGBB, got %r' % meta['accent'])
+    if isinstance(meta, dict) and meta.get('doc_type') not in (None,) and _doc_kind(meta.get('doc_type')) is None:
+        p.append('meta.doc_type: expected one of %s, got %r' % ('/'.join(DOC_KINDS), meta['doc_type']))
     return data, p
 
 
@@ -164,8 +188,8 @@ def build(data):
     data, problems = coerce(data)
     if problems:
         raise DataError(problems)
-    # 主色在此处设置（不放在 coerce 里）：校验函数不该有副作用，
-    # 否则同一进程多次调用时，上一次的 accent 会残留到下一次
+    # Set the accent here, not inside coerce: a validation helper should have no
+    # side effects, or a previous accent leaks into the next call in the same process
     _acc = _hex_to_rgb((data.get('meta') or {}).get('accent') or '')
     K.configure(accent=_acc or RGBColor(0x1F, 0x6F, 0x6B))
     prs, blank = new_presentation()
@@ -173,116 +197,116 @@ def build(data):
     skipped = []
     foot = _footer_text(data)
 
-    # 1 封面
+    # 1 Cover
     s = prs.slides.add_slide(blank)
     tf = K.txbox(s, 1.1, 2.15, SW - 2.2, 3.2)
-    para(tf, '%s 美术风格提案' % meta.get('project', '未命名项目'), size=40, bold=True,
+    para(tf, '%s - Art Style Proposal' % meta.get('project', 'Untitled project'), size=40, bold=True,
          color=C_TITLE, first=True, space_after=10)
-    para(tf, '%s ｜ %s ｜ %s' % (meta.get('resolution', '—'), meta.get('platform', '—'),
-                                 meta.get('version', 'v1')), size=14, color=C_MUTED, space_after=18)
-    para(tf, meta.get('tagline', '（未提供一句话风格定位）'), size=17, color=C_ACCENT, space_after=8)
+    para(tf, '%s | %s | %s' % (meta.get('resolution', '-'), meta.get('platform', '-'),
+                               meta.get('version', 'v1')), size=14, color=C_MUTED, space_after=18)
+    para(tf, meta.get('tagline', '(no one-line style positioning provided)'), size=17, color=C_ACCENT, space_after=8)
     K.accent_bar(s, 1.1, 1.95, 1.6, 0.07)
     footer(s, foot)
 
-    # 2 风格锚点
+    # 2 Style anchors
     an = data.get('anchors') or []
     if an:
-        s = new_page(prs, blank, '风格锚点', '生成时整段逐字复用；「禁忌」不可省略')
-        add_table(s, ['项目', '内容'], [[a.get('item', ''), a.get('value', '')] for a in an],
+        s = new_page(prs, blank, 'Style anchors', 'Copied verbatim from the confirmed document; the "Taboos" row is mandatory')
+        add_table(s, ['Item', 'Content'], [[a.get('item', ''), a.get('value', '')] for a in an],
                   col_w=[1, 3], font_size=12.5, row_h=0.42, max_rows=_cap(1.6, 0.42))
-        caption(s, data.get('anchors_note', '风格锚点是唯一风格来源，后续所有产出与评审都以它为依据。'))
+        caption(s, data.get('anchors_note', 'Style anchors are the single source of style; every later deliverable and review is based on them.'))
         footer(s, foot)
     else:
-        skipped.append('风格锚点')
+        skipped.append('Style anchors')
 
-    # 3 色彩板（真实色块）
+    # 3 Colour palette (real swatches)
     pal = data.get('palette') or []
     if pal:
-        s = new_page(prs, blank, '色彩板', '色号直接写入规格文档，不允许凭感觉调')
+        s = new_page(prs, blank, 'Colour palette', 'Hex values go straight into the spec document; never eyeball them')
         rows = [[p.get('name', ''), p.get('hex', ''), p.get('usage', ''), p.get('luminance', '')]
                 for p in pal]
-        add_table(s, ['色名', '色号', '用途', '明度档'], rows,
+        add_table(s, ['Name', 'Hex', 'Usage', 'Luminance band'], rows,
                   col_w=[1, 1, 2, 0.8], font_size=11.5, row_h=0.38,
                   cell_fill=_chip_fill, cell_color=lambda txt, c: _contrast_text(txt) if c == 1 else None,
                   max_rows=_cap(1.6, 0.38))
-        caption(s, data.get('palette_note', '主体与背景的明度必须错开至少 2 档，否则缩略图下会糊。'))
+        caption(s, data.get('palette_note', 'Subject and background luminance must differ by at least 2 bands, or they blur at thumbnail size.'))
         footer(s, foot)
     else:
-        skipped.append('色彩板')
+        skipped.append('Colour palette')
 
-    # 4 明度阶梯
+    # 4 Luminance ladder
     lum = data.get('luminance') or []
     if lum:
-        s = new_page(prs, blank, '明度阶梯', '比色相更影响可读性')
-        add_table(s, ['层级', '明度区间', '用途'],
+        s = new_page(prs, blank, 'Luminance ladder', 'Luminance matters more for readability than hue')
+        add_table(s, ['Level', 'Luminance range', 'Usage'],
                   [[x.get('level', ''), x.get('range', ''), x.get('usage', '')] for x in lum],
                   col_w=[1, 1, 3], font_size=12, row_h=0.4, max_rows=_cap(1.6, 0.4))
-        caption(s, data.get('luminance_note', '把成品转灰度后主体与背景仍可分，明度层级才算合格。'))
+        caption(s, data.get('luminance_note', 'Convert the result to greyscale: subject and background must still separate for the ladder to pass.'))
         footer(s, foot)
     else:
-        skipped.append('明度阶梯')
+        skipped.append('Luminance ladder')
 
-    # 5 资产清单
+    # 5 Asset inventory
     ast = data.get('assets') or []
     if ast:
-        s = new_page(prs, blank, '资产清单', '按类别归口，规格与图集分组写全')
+        s = new_page(prs, blank, 'Asset inventory', 'Grouped by category with full spec and atlas grouping')
         rows = [[a.get('category', ''), a.get('count', ''), a.get('priority', ''),
                  a.get('spec', ''), a.get('group', '')] for a in ast]
-        add_table(s, ['类别', '数量', '优先级', '规格要点', '图集分组'], rows,
+        add_table(s, ['Category', 'Count', 'Priority', 'Spec highlights', 'Atlas group'], rows,
                   col_w=[0.9, 0.6, 0.7, 2.0, 1.2], font_size=11, row_h=0.36,
                   max_rows=_cap(1.6, 0.36))
-        caption(s, data.get('assets_note', '同屏同时出现的资产归同一图集，避免首屏加载无关资源。'))
+        caption(s, data.get('assets_note', 'Assets shown on screen together share one atlas so the first screen never loads unrelated resources.'))
         footer(s, foot)
     else:
-        skipped.append('资产清单')
+        skipped.append('Asset inventory')
 
-    # 6 资产数量分布（饼图）
+    # 6 Asset count distribution (pie chart)
     if ast:
-        s = new_page(prs, blank, '资产数量分布', '产能主要压在哪个类别')
+        s = new_page(prs, blank, 'Asset count distribution', 'Which category carries most of the production load')
         add_chart(s, XL_CHART_TYPE.PIE, [a.get('category', '') for a in ast],
-                  [('资产数量', [a.get('count') or 0 for a in ast])],
-                  '各资产类别数量占比', pct_labels=True, legend=True)
-        caption(s, data.get('assets_chart_note', '哪一类数量最多，就该最先定它的规格与锚点。'))
+                  [('Asset count', [a.get('count') or 0 for a in ast])],
+                  'Share of assets by category', pct_labels=True, legend=True)
+        caption(s, data.get('assets_chart_note', 'Whichever category has the most assets should have its spec and anchor fixed first.'))
         footer(s, foot)
 
-    # 7 产出批次计划（条形图 + 表）
+    # 7 Production batch plan (bar chart + table)
     ba = data.get('batches') or []
     if ba:
-        s = new_page(prs, blank, '产出批次计划', '先定调，再批量；第 1 批只出 1–2 张')
+        s = new_page(prs, blank, 'Production batch plan', 'Settle the anchor first, then batch; batch 1 ships only 1-2 images')
         add_chart(s, XL_CHART_TYPE.BAR_CLUSTERED, [b.get('batch', '') for b in ba],
-                  [('本批数量', [b.get('count') or 0 for b in ba])],
-                  '各批次产出数量', legend=False, h=2.6,
+                  [('Batch count', [b.get('count') or 0 for b in ba])],
+                  'Planned output per batch', legend=False, h=2.6,
                   accent_series=True)
         rows = [[b.get('batch', ''), b.get('content', ''), b.get('count', ''),
                  b.get('goal', '')] for b in ba]
-        add_table(s, ['批次', '内容', '数量', '目的'], rows,
+        add_table(s, ['Batch', 'Content', 'Count', 'Purpose'], rows,
                   y=4.4, col_w=[0.7, 3, 0.6, 1.7], font_size=10.5, row_h=0.3,
                   max_rows=_cap(4.4, 0.3))
-        caption(s, data.get('batches_note', '第 1 批是基准图，定稿前不要批量生成后面的批次。'))
+        caption(s, data.get('batches_note', 'Batch 1 is the baseline; do not mass-produce later batches before it is approved.'))
         footer(s, foot)
     else:
-        skipped.append('产出批次计划')
+        skipped.append('Production batch plan')
 
-    # 8 缺口清单
+    # 8 Gap list
     gp = data.get('gaps') or []
     if gp:
-        s = new_page(prs, blank, '缺口清单', '每个 P0 都要写清阻塞什么')
+        s = new_page(prs, blank, 'Gap list', 'Every P0 must state what it blocks')
         rows = [[g.get('asset', ''), g.get('category', ''), g.get('priority', ''),
                  g.get('blocks', ''), g.get('status', '')] for g in gp]
-        add_table(s, ['资产名', '类别', '优先级', '阻塞什么', '状态'], rows,
+        add_table(s, ['Asset', 'Category', 'Priority', 'Blocks', 'Status'], rows,
                   col_w=[1.4, 0.8, 0.6, 1.6, 0.8], font_size=11, row_h=0.36,
                   max_rows=_cap(1.6, 0.36))
-        caption(s, data.get('gaps_note', '优先级只按玩法依赖定，不按好不好看定。'))
+        caption(s, data.get('gaps_note', 'Priority follows gameplay dependency only, not how good it looks.'))
         footer(s, foot)
     else:
-        skipped.append('缺口清单')
+        skipped.append('Gap list')
 
-    # 9 评审结论与需精修项
+    # 9 Review verdict and rework items
     rv = data.get('review') or {}
     if rv:
-        s = new_page(prs, blank, '评审结论与需精修项', '结论分档：通过 / 小改 / 重做')
+        s = new_page(prs, blank, 'Review verdict and rework items', 'Verdict tiers: pass / minor fix / redo')
         tf = K.txbox(s, 0.7, 1.5, SW - 1.4, 0.9)
-        para(tf, '总体结论：%s' % rv.get('verdict', '—'), size=15, bold=True,
+        para(tf, 'Overall verdict: %s' % rv.get('verdict', '-'), size=15, bold=True,
              color=C_ACCENT, first=True, space_after=3)
         if rv.get('summary'):
             para(tf, rv['summary'], size=12.5, color=C_TEXT, space_after=0)
@@ -290,32 +314,133 @@ def build(data):
         if issues:
             rows = [[x.get('asset', ''), x.get('issue', ''), x.get('fix', ''),
                      x.get('priority', '')] for x in issues]
-            add_table(s, ['资产', '问题', '具体改法', '优先级'], rows,
+            add_table(s, ['Asset', 'Issue', 'Concrete fix', 'Priority'], rows,
                       y=2.6, col_w=[1.2, 1.6, 2.2, 0.6], font_size=10.5, row_h=0.34,
                       max_rows=_cap(2.6, 0.34))
-        caption(s, '写不出具体改法的，不算问题；涉及风格的判断必须引用风格锚点。')
+        caption(s, 'If you cannot state a concrete fix it is not an issue; style judgements must cite the style anchor.')
         footer(s, foot)
 
-    # 10 下一步与待定
+    # 10 Next steps and open items
     nx = data.get('next') or []
-    s = new_page(prs, blank, '下一步与待定事项', '这些定下来之前不要开工')
+    s = new_page(prs, blank, 'Next steps and open items', 'Do not start work until these are settled')
     tf = K.txbox(s, 0.7, 1.6, SW - 1.4, 4.0)
     if nx:
         for i, t in enumerate(nx):
-            para(tf, '• %s' % t, size=13, color=C_TEXT, first=(i == 0), space_after=8)
+            para(tf, '- %s' % t, size=13, color=C_TEXT, first=(i == 0), space_after=8)
     else:
-        para(tf, '本次无待定事项。', size=14, first=True)
+        para(tf, 'No open items for this round.', size=14, first=True)
     if skipped:
-        para(tf, '⚠️ 以下板块因内容缺失未进入 PPT，需补齐后再出：%s' % '；'.join(skipped),
+        para(tf, 'WARNING: these sections had no data and were left out of the deck; fill them and rebuild: %s' % '; '.join(skipped),
              size=11.5, color=K.C_WARN, space_after=0)
     footer(s, foot)
 
     return prs, skipped
 
 
+# ---------- Self-test ----------
+def _fixture():
+    """Small complete fixture covering all ten pages (fictional demo data)."""
+    return {
+        'meta': {'project': 'Moonlit Melon Field', 'tagline': 'Ink silhouette + warm lantern accent',
+                 'resolution': '720x1280 portrait', 'platform': 'Douyin mini game',
+                 'version': 'v1', 'date': '2026-12-18', 'accent': '#C97B3A',
+                 'doc_type': 'style-proposal'},
+        'anchors': [{'item': 'Art style', 'value': 'Ink-wash silhouette'},
+                    {'item': 'Taboo', 'value': 'No gradients, no realistic anatomy'}],
+        'palette': [{'name': 'Lantern', 'hex': '#C97B3A', 'usage': 'Lantern, interaction', 'luminance': 'High'},
+                    {'name': 'Ink', 'hex': '#2B3A44', 'usage': 'Body colour', 'luminance': 'Mid-low'}],
+        'luminance': [{'level': 'Highlight', 'range': '80-95', 'usage': 'Lantern, water glints'}],
+        'assets': [{'category': 'Character', 'count': 6, 'priority': 'P0', 'spec': '256x256 PNG alpha', 'group': 'char_atlas'},
+                   {'category': 'UI', 'count': 12, 'priority': 'P0', 'spec': '9-slice, 24px margin', 'group': 'ui_atlas'}],
+        'batches': [{'batch': 'Batch 1', 'content': '1 hero + 1 monster base', 'count': 2, 'goal': 'Settle anchor'}],
+        'gaps': [{'asset': 'char_hero_idle', 'category': 'Character', 'priority': 'P0',
+                  'blocks': 'Core loop acceptance', 'status': 'Not started'}],
+        'review': {'verdict': 'Minor fix', 'summary': '9 pass, 5 minor fix, 1 redo',
+                   'issues': [{'asset': 'ui_btn_primary', 'issue': 'Edge glow pixels',
+                               'fix': 'Rebuild without outer glow', 'priority': 'P0'}]},
+        'next': ['Produce batch 1 base images', 'Pending: whether tiles must be seamless'],
+    }
+
+
+def selftest():
+    """Run contract and end-to-end checks on in-memory fixtures; exit code 0 pass / 1 fail."""
+    cases = []
+
+    def case(name, ok):
+        cases.append((name, bool(ok)))
+
+    good = _fixture()
+    case('valid fixture passes validation', coerce(_fixture())[1] == [])
+
+    bad = _fixture()
+    bad['meta']['accent'] = '#XYZ'
+    probs = coerce(bad)[1]
+    case('bad meta.accent is reported', any('meta.accent' in x for x in probs))
+
+    bad = _fixture()
+    bad['meta']['doc_type'] = 'Style Proposal'
+    case('unknown doc_type is reported', any('doc_type' in x for x in coerce(bad)[1]))
+
+    bad = _fixture()
+    bad['palette'][0]['hex'] = 'red'
+    case('bad palette hex is reported', any('palette[0].hex' in x for x in coerce(bad)[1]))
+
+    bad = _fixture()
+    bad['assets'][0]['count'] = 'many'
+    case('non-numeric count is reported', any('assets[0].count' in x for x in coerce(bad)[1]))
+
+    ok_data = _fixture()
+    ok_data['assets'][0]['count'] = '12'
+    probs = coerce(ok_data)[1]
+    case('numeric string count is normalised', probs == [] and ok_data['assets'][0]['count'] == 12.0)
+
+    bad = _fixture()
+    bad['next'] = [1]
+    case('non-string next item is reported', any('next[0]' in x for x in coerce(bad)[1]))
+
+    prs, skipped = build(_fixture())
+    case('full fixture builds 10 pages', len(prs.slides) == 10)
+    charts = [sh.chart.chart_type for sl in prs.slides for sh in sl.shapes if sh.has_chart]
+    case('pie + bar charts are native charts', charts == [XL_CHART_TYPE.PIE, XL_CHART_TYPE.BAR_CLUSTERED])
+
+    pal_tbl = [sh.table for sh in prs.slides[2].shapes if sh.has_table][0]
+    swatch = pal_tbl.cell(1, 1).fill.fore_color.rgb
+    case('palette page uses the real hex swatch', swatch == RGBColor(0xC9, 0x7B, 0x3A))
+
+    buf = io.BytesIO()
+    prs.save(buf)
+    buf.seek(0)
+    reopened = Presentation(buf)
+    case('generated deck reopens cleanly', len(reopened.slides) == 10)
+
+    mini = {'meta': {'project': 'Demo'}, 'anchors': [{'item': 'Art style', 'value': 'Ink'}]}
+    prs2, skipped2 = build(mini)
+    case('missing sections are skipped and listed',
+         len(prs2.slides) == 3 and 'Colour palette' in skipped2 and 'Gap list' in skipped2)
+
+    case('legacy doc_type maps to slug',
+         _doc_kind('\u98ce\u683c\u63d0\u6848') == 'style-proposal'
+         and _default_out_name(_fixture()) == 'Moonlit Melon Field-art-style-proposal.pptx')
+
+    try:
+        build({'meta': {'accent': 'oops'}})
+        case('DataError raised on invalid data', False)
+    except DataError:
+        case('DataError raised on invalid data', True)
+
+    failed = 0
+    for nm, ok in cases:
+        failed += 0 if ok else 1
+        print(('[PASS] ' if ok else '[FAIL] ') + nm)
+    print('selftest %d cases, %d failed' % (len(cases), failed))
+    return 1 if failed else 0
+
+
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == '--selftest':
+        return selftest()
     run_cli(build, _default_out_name, __doc__)
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

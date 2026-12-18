@@ -1,21 +1,25 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-ppt_kit.py — 本包 PPT 生成器的公共底座（单一来源）
+ppt_kit.py - shared base for the PPT generator in this pack (single source)
 
-⚠️ 本文件是包内唯一来源（canonical）。其他位置的同名文件是它的副本，
-   请勿单独修改某一份副本，改动后统一校验哈希。
+This file is the single canonical source for the bundled PPT builder. Do not edit
+copies in other locations; if anything changes here, validate the copies against
+the same hash.
 
-提供：
-  · 视觉调色板与排版参数（通过 configure() 由各脚本声明，保证各自外观不变）
-  · OOXML 安全的中文字体写入（a:latin / a:ea / a:cs 按 schema 顺序插入）
-  · 文本框 / 段落 / 页面样板 / 表格 / 原生图表
-  · 数据契约校验（缺失板块跳过；字段值不合法则逐条报错）
-  · 共用的命令行外壳（读 JSON → 校验 → 生成 → 原子写盘）
+Provides:
+  - Visual palette and layout parameters (declared per script through configure())
+  - OOXML-safe font writing (a:latin / a:ea / a:cs inserted in schema order)
+  - Text boxes / paragraphs / page boilerplate / tables / native charts
+  - Data contract validation (missing sections are skipped; invalid values are
+    reported item by item)
+  - Shared command-line shell (read JSON -> validate -> build -> atomic write)
 
-依赖：python-pptx>=0.6.21
+Dependency: python-pptx>=0.6.21
+Run `python ppt_kit.py --selftest` to check the shared helpers.
 """
 
+import io
 import json
 import os
 import sys
@@ -29,20 +33,21 @@ from pptx.oxml import parse_xml
 from pptx.oxml.ns import nsdecls, qn
 from pptx.util import Inches, Pt
 
-# ---------- 通用常量（两个脚本取值一致，不需要 configure）----------
-FONT = '微软雅黑'
+# ---------- Shared constants (both scripts use the same values) ----------
+FONT = 'Microsoft YaHei'
 C_TEXT = RGBColor(0x33, 0x33, 0x33)
 C_MUTED = RGBColor(0x80, 0x80, 0x80)
-C_WARN = RGBColor(0xD4, 0x7A, 0x00)      # 风险 / 待定：橙
-C_OK = RGBColor(0x1E, 0x7B, 0x34)        # 已定 / 可行：绿
-C_UP = RGBColor(0xC0, 0x00, 0x00)        # 中文习惯：增长用红
-C_DOWN = RGBColor(0x1E, 0x7B, 0x34)      # 中文习惯：下降用绿
+C_WARN = RGBColor(0xD4, 0x7A, 0x00)      # risk / pending: orange
+C_OK = RGBColor(0x1E, 0x7B, 0x34)        # settled / feasible: green
+C_UP = RGBColor(0xC0, 0x00, 0x00)        # CN convention: increase in red
+C_DOWN = RGBColor(0x1E, 0x7B, 0x34)      # CN convention: decrease in green
 C_WHITE = RGBColor(0xFF, 0xFF, 0xFF)
 
-SW, SH = 13.333, 7.5  # 16:9 英寸
+SW, SH = 13.333, 7.5  # 16:9 inches
 
-# ---------- 各脚本通过 configure() 覆盖的排版参数 ----------
-# 默认值 = 财报生成器的取值；策划生成器会覆盖成自己的一套，以保持各自原样
+# ---------- Layout parameters declared by each script via configure() ----------
+# Defaults are the financial-report generator's values; other generators override
+# them with their own set to keep their original look.
 CONFIG = {
     'accent': RGBColor(0x1F, 0x4E, 0x79),
     'title_color': RGBColor(0x1F, 0x2A, 0x44),
@@ -61,7 +66,8 @@ CONFIG = {
     'footer_h': 0.35,
 }
 
-# configure() 后会同步到这几个模块级名字，供脚本 `from ppt_kit import C_ACCENT` 使用
+# After configure() these module-level names stay in sync so scripts can do
+# `from ppt_kit import C_ACCENT`.
 C_ACCENT = CONFIG['accent']
 C_TITLE = CONFIG['title_color']
 C_HEADER_BG = CONFIG['header_bg']
@@ -69,10 +75,10 @@ C_BAND_BG = CONFIG['band_bg']
 
 
 def configure(**kw):
-    """声明本脚本的排版参数。未知参数直接报错，避免拼错键名后静默失效。"""
+    """Declare this script's layout parameters. Unknown keys raise, so typos never fail silently."""
     unknown = set(kw) - set(CONFIG)
     if unknown:
-        raise KeyError('configure() 收到未知参数：%s' % sorted(unknown))
+        raise KeyError('configure() got unknown key(s): %s' % sorted(unknown))
     CONFIG.update(kw)
     global C_ACCENT, C_TITLE, C_HEADER_BG, C_BAND_BG
     C_ACCENT = CONFIG['accent']
@@ -81,8 +87,9 @@ def configure(**kw):
     C_BAND_BG = CONFIG['band_bg']
 
 
-# ---------- OOXML：按 schema 顺序写入中文字体 ----------
-# CT_TextCharacterProperties 子元素有严格顺序，写错 PowerPoint 会提示「需要修复」
+# ---------- OOXML: write fonts in schema order ----------
+# CT_TextCharacterProperties children have a strict order; getting it wrong makes
+# PowerPoint show a "needs repair" prompt.
 _RPR_ORDER = [
     'a:ln', 'a:noFill', 'a:solidFill', 'a:gradFill', 'a:blipFill', 'a:pattFill', 'a:grpFill',
     'a:effectLst', 'a:effectDag', 'a:highlight', 'a:uLnTx', 'a:uLn', 'a:uFillTx', 'a:uFill',
@@ -91,7 +98,7 @@ _RPR_ORDER = [
 
 
 def _ordered_insert(parent, tag, attrs):
-    """把 <a:tag> 按 OOXML 规定顺序插入 parent。"""
+    """Insert <a:tag> into parent at the position required by the OOXML schema."""
     el = parent.find(qn(tag))
     if el is None:
         el = parse_xml('<%s %s/>' % (tag, nsdecls('a')))
@@ -126,13 +133,13 @@ def style_run(run, size=14, bold=False, color=C_TEXT, font=FONT):
 
 
 def style_chart_cjk(chart, font=FONT):
-    """把图表内部所有文字（含 defRPr / rPr）都指向中文字体。"""
+    """Point all text inside the chart (defRPr / rPr) at the chosen font."""
     for el in chart._chartSpace.iter():
         if el.tag in (qn('a:defRPr'), qn('a:rPr')):
             _cjk_on_rpr(el, font)
 
 
-# ---------- 文本框 / 段落 / 页面样板 ----------
+# ---------- Text boxes / paragraphs / page boilerplate ----------
 def txbox(slide, x, y, w, h):
     tb = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     tf = tb.text_frame
@@ -153,7 +160,7 @@ def para(tf, text, size=14, bold=False, color=C_TEXT, align=PP_ALIGN.LEFT,
 
 
 def accent_bar(slide, x, y, w, h):
-    """标题下的主色短横线。"""
+    """Short accent bar under the title."""
     bar = slide.shapes.add_shape(1, Inches(x), Inches(y), Inches(w), Inches(h))
     bar.fill.solid()
     bar.fill.fore_color.rgb = CONFIG['accent']
@@ -172,7 +179,7 @@ def slide_title(slide, title, sub=None):
 
 
 def new_page(prs, layout, title, sub=None):
-    """新建一页并写好标题，省掉每个板块三行样板。"""
+    """Add a page and set its title so each section needs one line of boilerplate."""
     slide = prs.slides.add_slide(layout)
     slide_title(slide, title, sub)
     return slide
@@ -185,19 +192,20 @@ def footer(slide, text):
 
 
 def caption(slide, text, y=None):
-    """图表/表格下方的一句话说明。"""
+    """One-line caption under a chart or table."""
     y = CONFIG['caption_y'] if y is None else y
     tf = txbox(slide, 0.7, y, SW - 1.4, 0.55)
-    para(tf, '一句话：' + text, size=12.5, color=CONFIG['title_color'], first=True, space_after=0)
+    para(tf, 'In one line: ' + text, size=12.5, color=CONFIG['title_color'], first=True, space_after=0)
 
 
-# ---------- 表格 ----------
+# ---------- Tables ----------
 def add_table(slide, headers, rows, x=0.7, y=None, w=None, h=None,
               col_w=None, font_size=12, row_h=0.34, cell_color=None, cell_fill=None,
               max_rows=None):
-    """cell_color(text, col) -> RGBColor|None 控制文字色；
-    cell_fill(text, row, col) -> RGBColor|None 覆盖单元格底色（用于色板一类的彩色格）；
-    max_rows：行数上限。超过时截断并补一行说明 —— 否则长表会超出画布、压住页脚。
+    """cell_color(text, col) -> RGBColor|None controls text colour;
+    cell_fill(text, row, col) -> RGBColor|None overrides a cell fill (e.g. colour swatches);
+    max_rows: row cap. Extra rows are truncated with a note row, otherwise a long
+    table overflows the canvas and covers the footer.
     """
     y = CONFIG['table_y'] if y is None else y
     rows = list(rows)
@@ -205,7 +213,7 @@ def add_table(slide, headers, rows, x=0.7, y=None, w=None, h=None,
         total = len(rows)
         rows = rows[:max_rows]
         if len(headers) >= 2:
-            note = ['…', '共 %d 条，此处仅显示前 %d 条' % (total, max_rows)]
+            note = ['...', '%d items in total, first %d shown here' % (total, max_rows)]
             note += [''] * (len(headers) - 2)
             rows.append(note)
     w = (SW - 1.4) if w is None else w
@@ -248,11 +256,11 @@ def add_table(slide, headers, rows, x=0.7, y=None, w=None, h=None,
     return tbl
 
 
-# ---------- 原生图表 ----------
+# ---------- Native charts ----------
 def add_chart(slide, kind, categories, series, title, number_format='#,##0.00',
               x=0.7, y=None, w=None, h=None, legend=True, pct_labels=False,
               accent_series=False, legend_multiple_only=False):
-    """accent_series=True 时把各系列统一成主色（best-effort，失败不影响出图）。"""
+    """accent_series=True recolours every series with the accent colour (best effort)."""
     y = CONFIG['chart_y'] if y is None else y
     w = (SW - 1.4) if w is None else w
     h = (SH - y - CONFIG['chart_bottom_margin']) if h is None else h
@@ -270,7 +278,7 @@ def add_chart(slide, kind, categories, series, title, number_format='#,##0.00',
     if chart.has_legend:
         chart.legend.position = XL_LEGEND_POSITION.BOTTOM
         chart.legend.include_in_layout = False
-    chart.font.size = Pt(11)   # 放在 if 外：无图例的图表同样要设字号
+    chart.font.size = Pt(11)   # outside the if: charts without a legend still need the size
     plot = chart.plots[0]
     plot.has_data_labels = True
     if pct_labels:
@@ -300,24 +308,25 @@ def add_chart(slide, kind, categories, series, title, number_format='#,##0.00',
     return chart
 
 
-# ---------- 数据契约校验 ----------
+# ---------- Data contract validation ----------
 class DataError(Exception):
-    """数据契约校验失败：一次性列出全部问题，不静默容忍。"""
+    """Data contract validation failed: list every problem at once, never tolerate silently."""
 
     def __init__(self, problems):
         self.problems = list(problems)
-        super().__init__('数据文件有 %d 处问题' % len(self.problems))
+        super().__init__('data file has %d problem(s)' % len(self.problems))
 
 
 def _num(v, where, problems, hint=''):
-    """把值转成 float。可转换的字符串（'90'）容错通过；不可转换的记录问题并返回 None。
+    """Convert a value to float. Convertible strings ('90') pass; others are recorded
+    as problems and return None.
 
-    ⚠️ 此下划线名是**公开契约**：build_design_ppt.py 通过
-    `from ppt_kit import _num` 跨模块引用它。改名或改签名会直接断链，
-    改动前请同步更新调用方（本文件是包内唯一来源）。
+    WARNING: this underscore name is a public contract: other generators in this pack
+    import `from ppt_kit import _num`. Renaming it or changing its signature breaks
+    them; update callers together (this file is the single source).
     """
     if isinstance(v, bool) or v is None:
-        problems.append('%s：期望数值，实际是 %s' % (where, type(v).__name__ if v is not None else 'null'))
+        problems.append('%s: expected a number, got %s' % (where, type(v).__name__ if v is not None else 'null'))
         return None
     if isinstance(v, (int, float)):
         return float(v)
@@ -325,9 +334,9 @@ def _num(v, where, problems, hint=''):
         try:
             return float(v.strip())
         except ValueError:
-            problems.append('%s：期望数值，实际是字符串 %r%s' % (where, v, hint))
+            problems.append('%s: expected a number, got string %r%s' % (where, v, hint))
             return None
-    problems.append('%s：不支持的数值类型 %s' % (where, type(v).__name__))
+    problems.append('%s: unsupported numeric type %s' % (where, type(v).__name__))
     return None
 
 
@@ -335,27 +344,28 @@ def num_list(values, where, problems, hint=''):
     if values is None:
         return []
     if not isinstance(values, (list, tuple)):
-        problems.append('%s：期望数组，实际是 %s' % (where, type(values).__name__))
+        problems.append('%s: expected an array, got %s' % (where, type(values).__name__))
         return []
     return [_num(v, '%s[%d]' % (where, i), problems, hint) for i, v in enumerate(values)]
 
 
 def check_series(cats, values, cats_name, where, problems, hint=''):
-    """校验「类别 + 数值」是否对齐，返回归一化后的数值列表。"""
+    """Validate that categories and values align; return the normalised numeric list."""
     if not isinstance(cats, (list, tuple)):
-        problems.append('%s：%s 期望数组' % (where, cats_name))
+        problems.append('%s: %s should be an array' % (where, cats_name))
         return []
     nums = num_list(values, where, problems, hint)
     if len(cats) != len(nums):
-        problems.append('%s：%s %d 个与数值 %d 个不一致，图表会错位'
+        problems.append('%s: %s has %d entries but values has %d; the chart would misalign'
                         % (where, cats_name, len(cats), len(nums)))
     return nums
 
 
 def check_axis(obj, cats_key, vals_key, where, problems, hint=''):
-    """对象内「类别 ↔ 数值」成对校验：两侧都缺就跳过，否则就地归一化。"""
+    """Validate a category <-> value pair inside an object: skip if both are missing,
+    otherwise normalise the values in place."""
     if not isinstance(obj, dict):
-        problems.append('%s：期望对象' % where)
+        problems.append('%s: expected an object' % where)
         return
     cats = obj.get(cats_key)
     vals = obj.get(vals_key)
@@ -365,34 +375,35 @@ def check_axis(obj, cats_key, vals_key, where, problems, hint=''):
 
 
 def check_dict_list(container, key, problems, label=None):
-    """校验 container[key] 是「对象数组」。
+    """Validate that container[key] is an array of objects.
 
-    只查容器类型是不够的：元素不是 dict 时，后面 `x.get(...)` 会抛
-    AttributeError（'str' object has no attribute 'get'），绕过 main() 的友好错误处理。
+    Checking the container type alone is not enough: a non-dict element makes the
+    later `x.get(...)` raise AttributeError ('str' object has no attribute 'get'),
+    bypassing main()'s friendly error handling.
     """
     label = label or key
     v = container.get(key)
     if v is None:
         return
     if not isinstance(v, (list, tuple)):
-        problems.append('%s：期望数组，实际是 %s' % (label, type(v).__name__))
+        problems.append('%s: expected an array, got %s' % (label, type(v).__name__))
         return
     for i, x in enumerate(v):
         if not isinstance(x, dict):
-            problems.append('%s[%d]：期望对象，实际是 %s' % (label, i, type(x).__name__))
+            problems.append('%s[%d]: expected an object, got %s' % (label, i, type(x).__name__))
 
 
 def check_meta(data, problems):
     meta = data.get('meta')
     if meta is not None and not isinstance(meta, dict):
-        problems.append('meta：期望对象')
+        problems.append('meta: expected an object')
 
 
 def harden_streams():
-    """把 stdout / stderr 切到 UTF-8。
+    """Force stdout / stderr to UTF-8.
 
-    Windows 中文控制台默认 GBK，脚本里的 ❌ / ⚠️ 会触发 UnicodeEncodeError ——
-    「报错时报错」，用户只看到 traceback 而看不到真正的原因。
+    Windows consoles default to GBK; status glyphs in script output would raise
+    UnicodeEncodeError - an error inside error reporting, hiding the real cause.
     """
     for stream in (sys.stdout, sys.stderr):
         try:
@@ -401,24 +412,25 @@ def harden_streams():
             pass
 
 
-# ---------- 共用的命令行外壳 ----------
+# ---------- Shared command-line shell ----------
 def run_cli(build, default_out_name, doc):
-    """读 JSON → 校验 → 生成 → 原子写盘，并统一处理错误与退出码。
+    """Read JSON -> validate -> build -> atomic write, with unified errors and exit codes.
 
     build(data) -> (prs, skipped)
     default_out_name(data) -> str
-    退出码：0 --help / 1 参数错 / 2 读文件或写盘失败 / 3 数据校验未通过
+    Exit codes: 0 --help / 1 bad arguments / 2 read or write failure / 3 data validation failed
     """
     harden_streams()
 
     def usage():
         print(doc)
         print()
-        print('用法：python %s <data.json> [out.pptx]' % os.path.basename(sys.argv[0]))
-        print('      只给 <data.json> 时，输出名由数据里的 meta.doc_type 决定，')
-        print('      并与数据文件同目录；给第二个参数可指定输出路径。')
+        print('Usage: python %s <data.json> [out.pptx]' % os.path.basename(sys.argv[0]))
+        print('       With only <data.json>, the output name comes from meta.doc_type')
+        print('       and is written next to the data file; pass a second argument to override.')
+        print('       Add --selftest to run the built-in checks.')
 
-    # --help 必须在自己解析 argv 之前拦下，否则会被当成数据文件路径报「文件不存在」
+    # --help must be handled before argv parsing, or it is treated as a data file path
     if any(a in ('-h', '--help') for a in sys.argv[1:]):
         usage()
         sys.exit(0)
@@ -427,43 +439,44 @@ def run_cli(build, default_out_name, doc):
         sys.exit(1)
     src = sys.argv[1]
     if not os.path.exists(src):
-        print('❌ 数据文件不存在：%s' % src)
-        print('   （想查看用法请运行：python %s --help）' % os.path.basename(sys.argv[0]))
+        print('ERROR: data file not found: %s' % src)
+        print('   (to see usage run: python %s --help)' % os.path.basename(sys.argv[0]))
         sys.exit(1)
 
     try:
         with open(src, encoding='utf-8') as f:
             data = json.load(f)
     except json.JSONDecodeError as e:
-        print('❌ 数据文件不是合法 JSON：%s' % src)
-        print('   第 %d 行第 %d 列附近：%s' % (e.lineno, e.colno, e.msg))
-        print('   提示：中文内容里的引号请用「」或『』，不要用英文双引号（会破坏 JSON）')
+        print('ERROR: data file is not valid JSON: %s' % src)
+        print('   near line %d column %d: %s' % (e.lineno, e.colno, e.msg))
+        print('   tip: use typographic quotes inside text values so plain double quotes do not break JSON')
         sys.exit(2)
     except OSError as e:
-        print('❌ 读不到数据文件：%s（%s）' % (src, e.strerror or e))
+        print('ERROR: cannot read data file: %s (%s)' % (src, e.strerror or e))
         sys.exit(2)
 
     try:
         prs, skipped = build(data)
     except DataError as e:
-        print('❌ 数据校验未通过，共 %d 处问题：' % len(e.problems))
+        print('ERROR: data validation failed with %d problem(s):' % len(e.problems))
         for i, x in enumerate(e.problems, 1):
             print('   %d) %s' % (i, x))
-        print('   修正后重新运行即可；若整个板块没有数据，请删掉对应的键，那一页会自动跳过。')
+        print('   Fix them and rerun; if an entire section has no data, delete its key and that page is skipped.')
         sys.exit(3)
 
     out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(
         os.path.dirname(os.path.abspath(src)), default_out_name(data))
     if os.path.isdir(out):
-        print('❌ 输出路径是一个目录，请指定 .pptx 文件名：%s' % out)
+        print('ERROR: output path is a directory, pass a .pptx file name: %s' % out)
         sys.exit(2)
     try:
         os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     except OSError as e:
-        print('❌ 无法创建输出目录：%s（%s）' % (os.path.dirname(out), e.strerror or e))
+        print('ERROR: cannot create output directory: %s (%s)' % (os.path.dirname(out), e.strerror or e))
         sys.exit(2)
 
-    # 先写临时文件再原子替换：避免中途失败留下半成品，也避免并发写同一路径互相截断
+    # Write a temp file first, then replace atomically: no half-written file on failure
+    # and no concurrent writes truncating each other.
     tmp = out + '.tmp'
     try:
         prs.save(tmp)
@@ -471,24 +484,104 @@ def run_cli(build, default_out_name, doc):
     except PermissionError:
         if os.path.exists(tmp):
             os.remove(tmp)
-        print('❌ 无法写入 %s —— 文件可能正被 PowerPoint / WPS 打开。' % out)
-        print('   请先关闭该文件，或另存为其他文件名后重试。')
+        print('ERROR: cannot write %s - the file may be open in PowerPoint / WPS.' % out)
+        print('   Close the file or save under another name and retry.')
         sys.exit(2)
     except OSError as e:
         if os.path.exists(tmp):
             os.remove(tmp)
-        print('❌ 保存失败：%s（%s）' % (out, e.strerror or e))
+        print('ERROR: save failed: %s (%s)' % (out, e.strerror or e))
         sys.exit(2)
 
     charts = sum(1 for sl in prs.slides for sh in sl.shapes if sh.has_chart)
-    print('✅ 已生成：%s' % out)
-    print('   幻灯片 %d 页 ｜ 原生图表 %d 个 ｜ %.1f KB'
+    print('OK: generated %s' % out)
+    print('   slides: %d | native charts: %d | %.1f KB'
           % (len(prs.slides), charts, os.path.getsize(out) / 1024))
     if skipped:
-        print('   ⚠️ 因内容缺失跳过的板块：%s' % '；'.join(skipped))
+        print('   WARNING: sections skipped for missing data: %s' % '; '.join(skipped))
 
 
 def new_presentation():
     prs = Presentation()
     prs.slide_width, prs.slide_height = Inches(SW), Inches(SH)
     return prs, prs.slide_layouts[6]
+
+
+# ---------- Self-test ----------
+def selftest():
+    """Exercise the shared helpers with in-memory fixtures; exit code 0 pass / 1 fail."""
+    saved = dict(CONFIG)
+    cases = []
+
+    def case(name, ok):
+        cases.append((name, bool(ok)))
+
+    try:
+        configure(accent=RGBColor(0x11, 0x22, 0x33))
+        case('configure syncs C_ACCENT', C_ACCENT == RGBColor(0x11, 0x22, 0x33))
+    except Exception:
+        case('configure syncs C_ACCENT', False)
+    configure(**saved)
+    try:
+        configure(no_such_key=1)
+        case('configure rejects unknown keys', False)
+    except KeyError:
+        case('configure rejects unknown keys', True)
+
+    probs = []
+    case('_num coerces numeric strings', _num('12.5', 'x', probs) == 12.5 and not probs)
+    probs = []
+    _num(True, 'a', probs)
+    _num(None, 'b', probs)
+    case('_num rejects bool and None', len(probs) == 2)
+
+    probs = []
+    nums = check_series(['a', 'b'], [1], 'categories', 'chart', probs)
+    case('check_series flags length mismatch', len(probs) == 1 and nums == [1.0])
+
+    obj = {'cats': ['a', 'b'], 'vals': ['3', '4']}
+    probs = []
+    check_axis(obj, 'cats', 'vals', 'axis', probs)
+    case('check_axis normalises in place', obj['vals'] == [3.0, 4.0] and not probs)
+
+    probs = []
+    check_dict_list({'rows': [{'a': 1}, 'oops']}, 'rows', probs)
+    case('check_dict_list flags non-object items', len(probs) == 1)
+
+    prs, blank = new_presentation()
+    case('presentation is 16:9', round(prs.slide_width / 914400, 3) == SW and round(prs.slide_height / 914400, 3) == SH)
+    s = prs.slides.add_slide(blank)
+    slide_title(s, 'Title', 'Subtitle')
+    footer(s, 'Footer')
+    caption(s, 'caption text')
+    add_table(s, ['A', 'B'], [[1, 2], [3, 4]])
+    add_chart(s, XL_CHART_TYPE.PIE, ['a', 'b'], [('Series', [1, 2])], 'Chart')
+    buf = io.BytesIO()
+    prs.save(buf)
+    buf.seek(0)
+    prs2 = Presentation(buf)
+    charts = sum(1 for sl in prs2.slides for sh in sl.shapes if sh.has_chart)
+    case('saved deck reopens with its native chart', len(prs2.slides) == 1 and charts == 1)
+
+    s = prs.slides.add_slide(blank)
+    tbl = add_table(s, ['A', 'B'], [[1, 2], [3, 4], [5, 6]], max_rows=2)
+    texts = [tbl.cell(r, 1).text for r in range(len(tbl.rows))]
+    case('max_rows truncates with a notice row', len(tbl.rows) == 4 and 'items in total' in texts[-1])
+
+    failed = 0
+    for nm, ok in cases:
+        failed += 0 if ok else 1
+        print(('[PASS] ' if ok else '[FAIL] ') + nm)
+    print('selftest %d cases, %d failed' % (len(cases), failed))
+    return 1 if failed else 0
+
+
+def main(argv):
+    if len(argv) == 2 and argv[1] == '--selftest':
+        return selftest()
+    print('Usage: python ppt_kit.py --selftest')
+    return 1
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv))
