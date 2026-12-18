@@ -1,0 +1,541 @@
+{
+  "meta": {
+    "generatedBy": "design_tokens.py",
+    "primaryInput": "#1F6FEB",
+    "primaryAdjusted": false,
+    "inputHsl": [
+      216.5,
+      83.6,
+      52.2
+    ],
+    "style": "tech",
+    "styleNote": "科技理性",
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "thresholds": {
+      "text": 4.5,
+      "largeText": 3.0,
+      "ui": 3.0
+    }
+  },
+  "color": {
+    "brand": "#1F6FEB",
+    "primary": {
+      "50": "#f5f7fa",
+      "100": "#dee6f3",
+      "200": "#c1d2ed",
+      "300": "#96b7e9",
+      "400": "#5f95e8",
+      "500": "#1f6feb",
+      "600": "#105acc",
+      "700": "#0b47a3",
+      "800": "#073479",
+      "900": "#04214e"
+    },
+    "neutral": {
+      "0": "#ffffff",
+      "50": "#f7f7f8",
+      "100": "#eff0f1",
+      "200": "#e4e5e7",
+      "300": "#d4d6d9",
+      "400": "#b9bcc1",
+      "500": "#93989f",
+      "600": "#696f77",
+      "700": "#51565c",
+      "800": "#35373b",
+      "900": "#1d1e20"
+    },
+    "themes": {
+      "light": {
+        "surface": {
+          "bg-page": "#ffffff",
+          "bg-subtle": "#f7f7f8",
+          "bg-raised": "#ffffff",
+          "text-primary": "#35373b",
+          "text-secondary": "#51565c",
+          "text-muted": "#696f77",
+          "border-default": "#e4e5e7",
+          "border-strong": "#b9bcc1"
+        },
+        "semantic": {
+          "success": {
+            "text": "#206f41",
+            "bg": "#ebf4ef",
+            "border": "#9fd0b4"
+          },
+          "warning": {
+            "text": "#7b510a",
+            "bg": "#f7f2e9",
+            "border": "#ddc292"
+          },
+          "danger": {
+            "text": "#821c17",
+            "bg": "#f6eaea",
+            "border": "#d79c99"
+          },
+          "info": {
+            "text": "#184572",
+            "bg": "#eaf0f5",
+            "border": "#9bb8d4"
+          }
+        },
+        "roles": {
+          "link": "#105acc",
+          "linkKey": "600",
+          "buttonBg": "#105acc",
+          "buttonKey": "600",
+          "buttonText": "#ffffff"
+        }
+      },
+      "dark": {
+        "surface": {
+          "bg-page": "#1d1e20",
+          "bg-subtle": "#35373b",
+          "bg-raised": "#51565c",
+          "text-primary": "#eff0f1",
+          "text-secondary": "#d4d6d9",
+          "text-muted": "#b9bcc1",
+          "border-default": "#51565c",
+          "border-strong": "#696f77"
+        },
+        "semantic": {
+          "success": {
+            "text": "#c3dfcf",
+            "bg": "#21362a",
+            "border": "#3b684e"
+          },
+          "warning": {
+            "text": "#e7d7bc",
+            "bg": "#3c301b",
+            "border": "#745b2f"
+          },
+          "danger": {
+            "text": "#e3c1bf",
+            "bg": "#391f1e",
+            "border": "#6e3835"
+          },
+          "info": {
+            "text": "#c1d1e2",
+            "bg": "#1f2b38",
+            "border": "#37526c"
+          }
+        },
+        "roles": {
+          "link": "#5f95e8",
+          "linkKey": "400",
+          "buttonBg": "#105acc",
+          "buttonKey": "600",
+          "buttonText": "#ffffff"
+        }
+      }
+    },
+    "roles": {
+      "light": {
+        "link": "#105acc",
+        "linkKey": "600",
+        "buttonBg": "#105acc",
+        "buttonKey": "600",
+        "buttonText": "#ffffff"
+      },
+      "dark": {
+        "link": "#5f95e8",
+        "linkKey": "400",
+        "buttonBg": "#105acc",
+        "buttonKey": "600",
+        "buttonText": "#ffffff"
+      }
+    }
+  },
+  "typography": {
+    "family": {
+      "sans": "\"Inter\", \"-apple-system\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif",
+      "serif": "\"Noto Serif SC\", \"Songti SC\", \"SimSun\", Georgia, serif"
+    },
+    "basePx": 16,
+    "ratio": 1.25,
+    "scale": {
+      "2xs": {
+        "px": 10,
+        "css": "10px",
+        "lineHeight": 1.4,
+        "usage": "角标、图表刻度"
+      },
+      "xs": {
+        "px": 13,
+        "css": "13px",
+        "lineHeight": 1.5,
+        "usage": "辅助说明、版权、图注"
+      },
+      "sm": {
+        "px": 14,
+        "css": "14px",
+        "lineHeight": 1.6,
+        "usage": "表单标签、表格、次要正文"
+      },
+      "base": {
+        "px": 16,
+        "css": "16px",
+        "lineHeight": 1.7,
+        "usage": "正文基准"
+      },
+      "lg": {
+        "px": 20,
+        "css": "20px",
+        "lineHeight": 1.5,
+        "usage": "引导段、卡片标题"
+      },
+      "xl": {
+        "px": 25,
+        "css": "clamp(20px, 2.2vw, 25px)",
+        "lineHeight": 1.3,
+        "usage": "区块标题 h3"
+      },
+      "2xl": {
+        "px": 31,
+        "css": "clamp(25px, 3vw, 31px)",
+        "lineHeight": 1.25,
+        "usage": "页面标题 h2"
+      },
+      "3xl": {
+        "px": 39,
+        "css": "clamp(31px, 4vw, 39px)",
+        "lineHeight": 1.2,
+        "usage": "页面标题 h1"
+      },
+      "hero": {
+        "px": 49,
+        "css": "clamp(31px, 5.5vw, 49px)",
+        "lineHeight": 1.15,
+        "usage": "首屏主标题"
+      }
+    },
+    "weights": {
+      "regular": 400,
+      "medium": 500,
+      "semibold": 600
+    }
+  },
+  "spacing": {
+    "unit": 4,
+    "scale": {
+      "1": {
+        "px": 4,
+        "usage": "图标与文字间距、标签内边距"
+      },
+      "2": {
+        "px": 8,
+        "usage": "紧凑元素间距、按钮上下内边距"
+      },
+      "3": {
+        "px": 12,
+        "usage": "表单行内间距、列表项间距"
+      },
+      "4": {
+        "px": 16,
+        "usage": "卡片内边距（紧凑）、段落间距"
+      },
+      "6": {
+        "px": 24,
+        "usage": "卡片内边距（常规）、栅格槽宽"
+      },
+      "8": {
+        "px": 32,
+        "usage": "区块内分组间距"
+      },
+      "12": {
+        "px": 48,
+        "usage": "区块间距（移动端）"
+      },
+      "16": {
+        "px": 64,
+        "usage": "区块间距（桌面）"
+      },
+      "24": {
+        "px": 96,
+        "usage": "大区块分隔、首屏底部留白"
+      }
+    }
+  },
+  "radius": {
+    "sm": 4,
+    "md": 8,
+    "lg": 16,
+    "pill": 999
+  },
+  "shadow": {
+    "sm": "0 1px 2px rgba(29, 30, 32, 0.06), 0 1px 3px rgba(29, 30, 32, 0.08)",
+    "md": "0 2px 4px rgba(29, 30, 32, 0.06), 0 4px 12px rgba(29, 30, 32, 0.08)",
+    "lg": "0 4px 8px rgba(29, 30, 32, 0.06), 0 12px 32px rgba(29, 30, 32, 0.10)"
+  },
+  "container": {
+    "content": 1120,
+    "wide": 1240,
+    "gutter": {
+      "mobile": 16,
+      "tablet": 32,
+      "desktop": 48
+    },
+    "grid": {
+      "desktop": 12,
+      "tablet": 8,
+      "mobile": 4,
+      "gap": 24
+    }
+  },
+  "breakpoint": {
+    "xs": 480,
+    "sm": 640,
+    "md": 768,
+    "lg": 1024,
+    "xl": 1280,
+    "2xl": 1536
+  },
+  "contrast": {
+    "light": [
+      {
+        "pair": "正文 text-primary on bg-page",
+        "fg": "#35373b",
+        "bg": "#ffffff",
+        "ratio": 11.93,
+        "threshold": 4.5,
+        "autoAdjusted": false
+      },
+      {
+        "pair": "次要文字 text-secondary on bg-page",
+        "fg": "#51565c",
+        "bg": "#ffffff",
+        "ratio": 7.41,
+        "threshold": 4.5,
+        "autoAdjusted": false
+      },
+      {
+        "pair": "弱化文字 text-muted on bg-page",
+        "fg": "#696f77",
+        "bg": "#ffffff",
+        "ratio": 5.07,
+        "threshold": 4.5,
+        "autoAdjusted": false
+      },
+      {
+        "pair": "正文 text-primary on bg-subtle",
+        "fg": "#35373b",
+        "bg": "#ffffff",
+        "ratio": 11.93,
+        "threshold": 4.5,
+        "autoAdjusted": false
+      },
+      {
+        "pair": "链接 link on bg-page",
+        "fg": "#105acc",
+        "bg": "#ffffff",
+        "ratio": 6.26,
+        "threshold": 4.5,
+        "autoAdjusted": false
+      },
+      {
+        "pair": "大字标题 text-primary on bg-page",
+        "fg": "#35373b",
+        "bg": "#ffffff",
+        "ratio": 11.93,
+        "threshold": 3.0,
+        "autoAdjusted": false
+      },
+      {
+        "pair": "按钮文字 on 按钮底",
+        "fg": "#ffffff",
+        "bg": "#105acc",
+        "ratio": 6.26,
+        "threshold": 4.5,
+        "autoAdjusted": false
+      },
+      {
+        "pair": "success.text on success.bg",
+        "fg": "#206f41",
+        "bg": "#ebf4ef",
+        "ratio": 5.49,
+        "threshold": 4.5,
+        "autoAdjusted": false
+      },
+      {
+        "pair": "warning.text on warning.bg",
+        "fg": "#7b510a",
+        "bg": "#f7f2e9",
+        "ratio": 6.23,
+        "threshold": 4.5,
+        "autoAdjusted": false
+      },
+      {
+        "pair": "danger.text on danger.bg",
+        "fg": "#821c17",
+        "bg": "#f6eaea",
+        "ratio": 8.4,
+        "threshold": 4.5,
+        "autoAdjusted": false
+      },
+      {
+        "pair": "info.text on info.bg",
+        "fg": "#184572",
+        "bg": "#eaf0f5",
+        "ratio": 8.57,
+        "threshold": 4.5,
+        "autoAdjusted": false
+      },
+      {
+        "pair": "success.text on success.bg",
+        "fg": "#206f41",
+        "bg": "#ebf4ef",
+        "ratio": 5.49,
+        "threshold": 4.5,
+        "autoAdjusted": false
+      },
+      {
+        "pair": "warning.text on warning.bg",
+        "fg": "#7b510a",
+        "bg": "#f7f2e9",
+        "ratio": 6.23,
+        "threshold": 4.5,
+        "autoAdjusted": false
+      },
+      {
+        "pair": "danger.text on danger.bg",
+        "fg": "#821c17",
+        "bg": "#f6eaea",
+        "ratio": 8.4,
+        "threshold": 4.5,
+        "autoAdjusted": false
+      },
+      {
+        "pair": "info.text on info.bg",
+        "fg": "#184572",
+        "bg": "#eaf0f5",
+        "ratio": 8.57,
+        "threshold": 4.5,
+        "autoAdjusted": false
+      }
+    ],
+    "dark": [
+      {
+        "pair": "正文 text-primary on bg-page",
+        "fg": "#eff0f1",
+        "bg": "#1d1e20",
+        "ratio": 14.62,
+        "threshold": 4.5,
+        "autoAdjusted": false
+      },
+      {
+        "pair": "次要文字 text-secondary on bg-page",
+        "fg": "#d4d6d9",
+        "bg": "#1d1e20",
+        "ratio": 11.46,
+        "threshold": 4.5,
+        "autoAdjusted": false
+      },
+      {
+        "pair": "弱化文字 text-muted on bg-page",
+        "fg": "#b9bcc1",
+        "bg": "#1d1e20",
+        "ratio": 8.76,
+        "threshold": 4.5,
+        "autoAdjusted": false
+      },
+      {
+        "pair": "正文 text-primary on bg-subtle",
+        "fg": "#eff0f1",
+        "bg": "#1d1e20",
+        "ratio": 14.62,
+        "threshold": 4.5,
+        "autoAdjusted": false
+      },
+      {
+        "pair": "链接 link on bg-page",
+        "fg": "#5f95e8",
+        "bg": "#1d1e20",
+        "ratio": 5.52,
+        "threshold": 4.5,
+        "autoAdjusted": false
+      },
+      {
+        "pair": "大字标题 text-primary on bg-page",
+        "fg": "#eff0f1",
+        "bg": "#1d1e20",
+        "ratio": 14.62,
+        "threshold": 3.0,
+        "autoAdjusted": false
+      },
+      {
+        "pair": "按钮文字 on 按钮底",
+        "fg": "#ffffff",
+        "bg": "#105acc",
+        "ratio": 6.26,
+        "threshold": 4.5,
+        "autoAdjusted": false
+      },
+      {
+        "pair": "success.text on success.bg",
+        "fg": "#c3dfcf",
+        "bg": "#21362a",
+        "ratio": 9.09,
+        "threshold": 4.5,
+        "autoAdjusted": false
+      },
+      {
+        "pair": "warning.text on warning.bg",
+        "fg": "#e7d7bc",
+        "bg": "#3c301b",
+        "ratio": 9.1,
+        "threshold": 4.5,
+        "autoAdjusted": false
+      },
+      {
+        "pair": "danger.text on danger.bg",
+        "fg": "#e3c1bf",
+        "bg": "#391f1e",
+        "ratio": 9.11,
+        "threshold": 4.5,
+        "autoAdjusted": false
+      },
+      {
+        "pair": "info.text on info.bg",
+        "fg": "#c1d1e2",
+        "bg": "#1f2b38",
+        "ratio": 9.23,
+        "threshold": 4.5,
+        "autoAdjusted": false
+      },
+      {
+        "pair": "success.text on success.bg (dark)",
+        "fg": "#c3dfcf",
+        "bg": "#21362a",
+        "ratio": 9.09,
+        "threshold": 4.5,
+        "autoAdjusted": false
+      },
+      {
+        "pair": "warning.text on warning.bg (dark)",
+        "fg": "#e7d7bc",
+        "bg": "#3c301b",
+        "ratio": 9.1,
+        "threshold": 4.5,
+        "autoAdjusted": false
+      },
+      {
+        "pair": "danger.text on danger.bg (dark)",
+        "fg": "#e3c1bf",
+        "bg": "#391f1e",
+        "ratio": 9.11,
+        "threshold": 4.5,
+        "autoAdjusted": false
+      },
+      {
+        "pair": "info.text on info.bg (dark)",
+        "fg": "#c1d1e2",
+        "bg": "#1f2b38",
+        "ratio": 9.23,
+        "threshold": 4.5,
+        "autoAdjusted": false
+      }
+    ]
+  }
+}

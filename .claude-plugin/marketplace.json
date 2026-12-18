@@ -1,0 +1,14 @@
+{
+  "name": "yincheng-agent-skills",
+  "owner": {
+    "name": "银橙AI"
+  },
+  "plugins": [
+    {
+      "name": "yincheng-agent-skills",
+      "source": "./",
+      "description": "Professional Agent Skills by 银橙AI: audit, finance, engineering, design and content workflows.",
+      "version": "1.0.0"
+    }
+  ]
+}

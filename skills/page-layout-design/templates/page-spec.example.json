@@ -1,0 +1,86 @@
+{
+  "site": {
+    "name": "示例科技",
+    "goal": "让中小企业采购负责人在 30 秒内理解产品并预约演示",
+    "primaryCta": { "label": "预约演示", "href": "#demo" },
+    "tokens": "tokens.json"
+  },
+  "pages": [
+    {
+      "page": "首页",
+      "archetype": "home",
+      "goal": "引导访客预约演示",
+      "primaryCta": { "label": "预约演示", "href": "#demo" },
+      "blocks": [
+        {
+          "name": "首屏价值主张",
+          "answers": "你们是做什么的、凭什么信",
+          "grid": "7-5",
+          "focus": "主标题",
+          "elements": ["h1", "p", "button", "figure"],
+          "mobile": "图文改上下，CTA 紧跟副标题",
+          "fullBleed": false
+        },
+        {
+          "name": "三项核心能力",
+          "answers": "具体能解决什么问题",
+          "grid": "4-4-4",
+          "focus": "图标加短语",
+          "elements": ["icon", "h3", "p"],
+          "mobile": "三列变单列卡片",
+          "fullBleed": false
+        },
+        {
+          "name": "产品示意",
+          "answers": "实际用起来长什么样",
+          "grid": "12",
+          "focus": "产品截图",
+          "elements": ["figure", "figcaption"],
+          "mobile": "保持全宽，点击查看大图",
+          "fullBleed": true
+        },
+        {
+          "name": "客户证据",
+          "answers": "有谁用过、效果如何",
+          "grid": "6-6",
+          "focus": "客户名与一个数字",
+          "elements": ["quote", "logo", "stat"],
+          "mobile": "横向滑动卡片",
+          "fullBleed": false
+        },
+        {
+          "name": "合作流程",
+          "answers": "合作起来麻烦吗",
+          "grid": "4-4-4",
+          "focus": "步骤编号",
+          "elements": ["ol", "li"],
+          "mobile": "竖向时间线",
+          "fullBleed": false
+        },
+        {
+          "name": "转化收口",
+          "answers": "下一步做什么",
+          "grid": "12",
+          "focus": "主 CTA",
+          "elements": ["h2", "p", "button"],
+          "mobile": "按钮全宽，附一句低门槛说明",
+          "fullBleed": true
+        },
+        {
+          "name": "页脚",
+          "answers": "怎么联系、还有哪些页面",
+          "grid": "3-3-3-3",
+          "focus": "联系方式",
+          "elements": ["nav", "address", "small"],
+          "mobile": "折叠为手风琴，默认展开联系方式",
+          "fullBleed": true
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "所有文案为示例内容，上线前需替换为真实文案",
+    "客户证据块需取得客户授权后使用真实名称与数据",
+    "主 CTA 全页出现两次：首屏与转化收口"
+  ]
+}

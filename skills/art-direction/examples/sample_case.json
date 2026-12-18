@@ -1,0 +1,24 @@
+{
+  "project": "某二次元塔防手游 · 首轮美术评审",
+  "basis": "风格锚点 v1（低饱和国风夜景）与色号板 AD-2026-03",
+  "checks": [
+    "图标描边 2px 与 3px 混用：混排时层级错乱，统一为 2px 并按明度降级",
+    "三张立绘两张左上受光、一张右侧受光：统一改为左上 45 度",
+    "夜景底图明度过高：与角色明度差不足一档，整体压暗 12%",
+    "按钮圆角 4px 与 8px 混用：统一为 8px 并同步九宫格切片"
+  ],
+  "evidence": [
+    "icon_skill_fire.png 与 icon_skill_ice.png 描边像素实测",
+    "char_hero_01..03.png 缩略图接触表第 2 行",
+    "bg_night_city.png 明度直方图",
+    "btn_primary.png 与 btn_secondary.png 圆角实测"
+  ],
+  "conclusion": "小改：9 张通过、5 张小改、1 张重做（char_hero_02 受光方向与描边）",
+  "assumptions": [
+    "风格锚点 v1 仍为当前有效版本，未收到变更指令"
+  ],
+  "deliverables": [
+    "评审报告（Markdown）",
+    "待改项清单（按 P0/P1/P2 排序）"
+  ]
+}
