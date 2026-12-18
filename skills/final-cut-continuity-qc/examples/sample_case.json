@@ -1,28 +1,32 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
+  "project": "episode-04 final cut QC",
+  "basis": "Cut v7, 42 minutes, 612 shots; six-point checklist and defect taxonomy v1.0.1",
   "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+    "Full cut watched in real time at normal speed",
+    "Six-point check applied to every flagged shot",
+    "Deep sample of 153 shots drawn with a recorded seed",
+    "All blockers and majors fixed and rechecked with adjacent cuts"
   ],
   "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
+    "24 defects: 2 blockers, 5 majors, 11 minors, 6 notes",
+    "Defect density 0.57 per minute; deep sample 25% of shots"
   ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "conclusion": "Conditional pass: both blockers and all majors closed; two minors accepted with note, four scheduled before release",
+  "runtime_minutes": 42.0,
+  "shots_total": 612,
+  "shots_checked": 612,
+  "shots_deep_checked": 153,
+  "blockers": 2,
+  "majors": 5,
+  "minors": 11,
+  "verdict": "conditional-pass",
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "A cut contains no unresolved legal or loudness compliance items; those are reviewed separately"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "QC report",
+    "Defect log by code and severity",
+    "Rework tickets",
+    "Recheck sign-off"
   ]
 }

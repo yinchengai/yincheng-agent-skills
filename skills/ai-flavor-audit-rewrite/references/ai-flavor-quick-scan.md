@@ -1,48 +1,48 @@
-# AI味快速检测清单（ai-flavor-quick-scan）
+# AI-Flavor Quick Scan
 
-## 一、要看什么
+## Evidence
 
-在改写前把病灶找准。检测结论决定分级与执行量，不做无差别重写。本清单聚焦**爆款文案场景**的高发病灶，深度七维检测归 `deai-writer` 专家。
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| Quick-scan rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Seven defect classes, scan route, three-level grading | Verified (package internal) | 2026-12-18 |
+| humanization-playbook.md and platform-voice-guide.md in this skill | v1.0.1 | 银橙AI | 2026-12-18 | Rewrite actions and platform registers | Verified (package internal) | 2026-12-18 |
+| Draft grading fixture | package example | 银橙AI | 2026-12-18 | Issues per 1,000 characters, light/medium/heavy split | Illustrative fixture | 2026-12-18 |
 
-## 二、怎么做
+## 1. Seven high-frequency defects
 
-### 2.1 七类高频病灶
+| Code | Defect | Typical signal | What to mark |
+|---|---|---|---|
+| D1 | Template transitions | `值得一提的是`, `综上所述`, `由此可见`, `此外` stacked at paragraph starts | Phrase and paragraph number |
+| D2 | Forced triad | Three parallel nouns or adjectives with no information gap (`创新、高效、安全`) | Whole span |
+| D3 | Empty adjective | `极具潜力`, `意义重大`, `效果显著` with no number or fact | Span plus missing evidence |
+| D4 | Vague attribution | `据悉`, `有专家指出`, `业内人士认为` with no named source | Span plus source status |
+| D5 | Uniform sentence length | Every sentence within 6 characters of the mean; no short punch line | Sentence range |
+| D6 | Zero person | No first/second person or stance in a genre that expects voice | Opening and closing paragraphs |
+| D7 | Pseudo-contrast | Repeated `不是……而是……` / `不仅……更……` frames | Count and locations |
 
-| 类别 | 典型表现 | 一句话判据 |
+## 2. Scan route
+
+Scan in reading order, not by keyword search alone: title and first two paragraphs, first sentence of every paragraph, all transitions, final two paragraphs, then full-body rhythm. Count issues per 1,000 characters so drafts of different lengths are comparable. Mark each issue with code, paragraph, exact excerpt and why it weakens the reader's trust.
+
+## 3. Grading rule
+
+| Grade | Condition | Action |
 |---|---|---|
-| 套话词 | 值得一提的是、综上所述、不难发现、由此可见、总而言之 | 删掉后句子信息量不变 → 是套话 |
-| 三连排比 | "创新、高效、安全""不仅……而且……更……" | 三项强行并列且无信息差 |
-| 空洞形容词 | 极具潜力、意义重大、效果显著、备受瞩目 | 无法用数字或事实替换 |
-| 模糊归因 | 据悉、有专家指出、业内人士认为、相关数据显示 | 说不出具体是谁 / 哪份数据 |
-| 句式均质 | 句长接近、结构重复、节奏无变化 | 随机抽三句长度方差小 |
-| 零人称无态度 | 全文无"我 / 你"，无立场无情绪 | 读完不知道作者站哪边 |
-| 伪对仗与假升华 | "不是……而是……"连用、结尾拔高到"时代画卷" | 对仗超过一处或结尾空泛升华 |
+| Light | 3 or fewer issues and not clustered | Delete template phrases and inject voice in one pass |
+| Medium | 4 to 8 issues, or clustered in opening/closing | Template removal, rhythm rebuild and concrete anchors in two passes |
+| Heavy | More than 8 issues, or body rhythm is uniform throughout | Heavy process: outline rebuild first, or hand off to a deeper rewrite; label the risk |
 
-### 2.2 扫描动线
+Grade is based on density and location, not on a feeling that "it reads like AI". A long report with four issues spread across 3,000 characters is light; four issues stacked in the first 200 characters is medium.
 
-1. 先扫**开头与结尾**：AI 味最集中（开头爱铺"随着"，结尾爱"总而言之"）。
-2. 再扫**每段首句**：首句套话是全文体感的杀手。
-3. 最后扫**全文句式**：抽 5 句看长度与结构分布。
-4. 统计病灶总数与集中位置，定级。
+## Worked Example
 
-### 2.3 分级判据
+A 620-character product note has: D1 at paragraph 1 and 4 (2), D2 once ("fast, stable, secure"), D3 twice ("significant value", "broad prospects"), D4 once ("experts say"), D5 across six consecutive sentences of 21-24 characters, and D7 twice. Total 9 issues in 620 characters = 14.5 per 1,000, with D1 clustered at the opening and closing. Grade: heavy (more than 8 issues, rhythm uniform). The scan output lists each issue with paragraph number and recommends outline rebuild before sentence-level edits, because deleting phrases alone would leave the uniform rhythm and the unsupported claims.
 
-| 级别 | 病灶数 | 集中度 |
-|---|---|---|
-| 轻 | ≤3 处 | 分散 |
-| 中 | 4-8 处 | 集中在开头或结尾 |
-| 重 | >8 处 | 或全文句式均质 |
+## Common Misjudgments
 
-## 三、硬约束
-
-- 检测必须输出病灶清单（位置 + 原文 + 处置），不许只给"AI 味较重"的结论。
-- 自然写作中高频的人类用法不罚：如"不是……而是……"偶用一次是正常强调，连用三处才是病灶。
-- 检测只判表达，不判内容对错（内容对错走事实核验分级）。
-
-## 四、自检清单
-
-- 病灶清单含位置、原文、处置三要素
-- 开头、结尾、段首句均已扫描
-- 句式分布已抽查
-- 分级有据（病灶数 + 集中度）
-- 未把人类正常用法误判为病灶
+1. Grading by total count without density. A 5,000-character report with eight issues is lighter than a 400-character social post with five.
+2. Searching only for listed phrases. Uniform rhythm, zero person and stacked pseudo-contrast often survive a keyword-only scan.
+3. Flagging every long sentence as AI-flavor. One long sentence that carries a qualification is healthy; the defect is uniform length, not length itself.
+4. Treating vague attribution as a style issue only. It is also an evidence gap; mark it for source or deletion, not for a prettier paraphrase.
+5. Deleting all connectives. Logical relations such as cause, contrast and condition still need words; the defect is empty transitions stacked at paragraph starts.
+6. Skipping the title and closing. Those are the highest-visibility positions and the most common homes for template phrasing; always include them in the scan.

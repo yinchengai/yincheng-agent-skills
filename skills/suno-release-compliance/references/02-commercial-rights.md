@@ -1,94 +1,105 @@
-# 02 · 商用边界与三方权益
+# Reference 02 · Commercial Boundaries and Three-Party Rights
 
-## 要看什么
+## Evidence
 
-「这首歌能不能用」不是一个问题，是三个问题叠在一起。混成一件事回答，必然出错。
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's rights rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Three rights layers, tier table, screening separation, scenario duties, watermark facts | Verified (package internal) | 2026-12-18 |
+| Vendor subscription terms | as captured 2026-10 | vendor | 2026-10 | Tier commercial rights and download limits | Time-stamped; official page prevails | 2026-10 |
+| scripts/verify_delivery.py | selftest 9 cases | 银橙AI | 2026-12-18 | Delivery JSON contract | Verified (selftest 9 pass) | 2026-12-18 |
 
-| 层 | 要回答的问题 | 谁说了算 |
+## 1 What to look at
+
+"Is this song usable" is not one question but three stacked questions. Answer them as one and something will be wrong.
+
+| Layer | Question | Who decides |
 |---|---|---|
-| 生成方授权层 | 生成工具是否授予我把这段录音用于商业目的 | 工具的订阅条款 |
-| 分发平台层 | 我要发的平台允不允许 AI 生成内容、要不要标注 | 平台的发布规则与审核 |
-| 内容合法性层 | 歌词、旋律、人声是否侵犯他人权利 | 法律与个案判断，不由我认定 |
+| Generator licence layer | Does the generation tool grant me commercial use of this recording | The tool's subscription terms |
+| Distribution platform layer | Does the platform allow AI-generated content and require labelling | Platform publishing rules and review |
+| Content legality layer | Do lyrics, melody or voice infringe anyone's rights | Law and case-by-case judgement, not the skill |
 
-三层全部通过才能安心商用。只过第一层就宣布「可以商用」，是最常见的错误。
+All three layers must pass for confident commercial use. Passing only the first and announcing "commercial use is fine" is the most common error.
 
-## 怎么做
+## 2 Step 1: confirm the subscription tier first
 
-### 第 1 步：先确认订阅层
+The following reflects the 2026-10 check; **the current official page prevails and terms can change at any time.**
 
-以下为 2026 年 10 月核对的口径，**以官方页面当前版本为准**，条款随时可能调整。
-
-| 订阅层 | 商用权 | 下载 | 其他限制 |
+| Tier | Commercial right | Download | Other limits |
 |---|---|---|---|
-| 免费层 | 无商用权 | 不提供下载 | 仅可试听评估，不能用于任何商业目的 |
-| 付费基础层 | 有商用权 | 有月度下载额度 | 积分按月清零，不结转 |
-| 付费高阶层 | 有商用权，编辑与分轨能力更全 | 额度更高 | 同上，额度和功能更宽 |
+| Free | No commercial right | Download unavailable | Audition only; not for any commercial purpose |
+| Paid basic | Commercial right | Monthly download quota | Credits reset monthly, no rollover |
+| Paid higher | Commercial right, fuller editing and stems | Higher quota | Same reset rule; wider features |
 
-判据：**只要还在免费层，一切商用讨论都终止**，先升级再谈后面的层。这不是建议，是硬结论。
+Rule: **as long as the account is on the free tier, every commercial discussion stops** — upgrade first, then talk about the rest. This is a hard conclusion, not a suggestion.
 
-### 第 2 步：把「有商用权」与「能过筛查」分开
+## 3 Step 2: separate "has commercial right" from "passes screening"
 
-| 说法 | 是否成立 | 原因 |
+| Statement | True? | Reason |
 |---|---|---|
-| 我付费了，所以有商用权 | 成立 | 付费层的条款授予商用权 |
-| 我付费了，所以平台一定让我发 | 不成立 | 分发平台有独立的 AI 内容筛查，与生成方授权无关 |
-| 平台让我发了，所以我没有侵权风险 | 不成立 | 平台审核不承担权利认定职能 |
-| 没人来找我，所以没问题 | 不成立 | 不作为不等于授权 |
+| I paid, so I have commercial right | True | The paid tier's terms grant commercial use |
+| I paid, so the platform will certainly allow it | False | The distribution platform runs its own AI-content screening |
+| The platform allowed it, so no rights risk | False | Platform review is not a rights determination |
+| Nobody complained, so it is fine | False | Non-enforcement is not a licence |
 
-分发平台的筛查读的是文件里的统计特征，不判断音乐好坏。写得再好的一版，与写得差的一版在筛查面前没有优势。**筛查结果不可预知，我不做任何通过承诺**，只给预检项。
+Screening reads statistical features of the file, not musical quality. A well-written and a poor take have no advantage over each other in screening. **Screening outcomes cannot be predicted; no pass promise is given** — only the pre-check list.
 
-### 第 3 步：按场景核对附加义务
+## 4 Step 3: additional duties by scenario
 
-| 使用场景 | 额外要注意 | 处置 |
+| Use | Extra concern | Handling |
 |---|---|---|
-| 短视频带货 | 平台对 AI 内容可能要求标识 | 按平台发布页的标识选项勾选，不省略 |
-| 客户交付 | 客户会问权利来源 | 交付时附订阅凭证与条款页截图，写明授权范围与限制 |
-| 个人发行上架 | 分发商可能要求声明 AI 参与 | 按分发商表单如实填写，不隐去 |
-| 游戏内使用 | 需要长期、多端、可修改 | 核对条款是否允许再分发与嵌入，必要时单独取得书面确认 |
-| 广告投流 | 平台审核更严 | 预留审核时间，准备替换版本 |
+| Short-video commerce | Platform may require AI-content labelling | Tick the label option on the publishing page; never omit it |
+| Client delivery | Client will ask where the rights come from | Attach subscription proof and clause screenshot; state scope and limits |
+| Personal music-platform release | Distributor may require an AI-participation declaration | Fill the form truthfully; never hide it |
+| In-game use | Needs long-term, multi-platform, modifiable use | Check whether sublicensing and embedding are allowed; get written confirmation if needed |
+| Paid ad traffic | Stricter platform review | Allow review time; keep a replacement version ready |
 
-### 第 4 步：核对流程固定四步
+## 5 Step 4: the fixed four-step verification
 
-1. 截取当前订阅页与条款页，记录日期。
-2. 对照本资料的三层表，逐层写结论：通过、不通过、待确认。
-3. 待确认项写清缺什么信息、向谁确认。
-4. 交付时把三层结论并列写出，不给单一结论。
+1. Capture the current subscription page and clause page; record the date.
+2. Walk the three-layer table and state per layer: pass, fail, or to confirm.
+3. For open items, write what information is missing and whom to ask.
+4. Deliver the three layer conclusions side by side, never as one sentence.
 
-### 第 5 步：知道输出端水印这件事
+## 6 Step 5: know the watermark situation
 
-平台已公告把不可见水印扩展到生成结果本身。这件事对使用者的实际影响是：**水印无法自行去除，也不影响本地播放与剪辑**，但平台侧可能识别出内容来源。因此：
+The platform has announced extending invisible watermarking to generated output. Practical effect: **the watermark cannot be removed by the user and does not affect local playback or editing**, but platform-side systems may identify the source. Therefore:
 
-| 误解 | 事实 |
+| Misconception | Fact |
 |---|---|
-| 去掉水印就能规避识别 | 不可见水印不是文件头标记，转码与剪辑通常去不掉 |
-| 有水印就不能用 | 付费层的商用权与是否带水印无关 |
-| 水印能证明我侵权 | 水印只说明来源，是否侵权是另一层判断 |
+| Removing the watermark avoids detection | It is not a file-header tag; transcoding and editing usually do not remove it |
+| A watermark makes the track unusable | The paid-tier commercial right is independent of the watermark |
+| A watermark proves infringement | It only indicates source; infringement is another layer's question |
 
-## 我给不了的结论
+## 7 Conclusions this skill does not give
 
-| 问题 | 为什么给不了 | 可以给什么 |
+| Question | Why not | What can be given |
 |---|---|---|
-| 这算不算侵权 | 属法律认定，需个案判断 | 列出可能涉及的权利类型与核对方向 |
-| 平台会不会通过审核 | 审核规则不公开且逐案判断 | 预检清单与常见退回原因 |
-| 条款以后会不会变 | 无法预测 | 核对时间与「以官方页面为准」的提示 |
-| 索赔金额怎么算 | 属法律与评估范畴 | 建议咨询持牌专业人士 |
+| Is this infringement | Legal determination, case-specific | The categories of rights possibly involved and where to check |
+| Will the platform approve it | Review rules not public, decided per case | Pre-check list and common rejection reasons |
+| Will the terms change later | Unpredictable | Check date and "official page prevails" |
+| How much compensation | Legal and valuation territory | Advise consulting a qualified professional |
 
-说「给不了」不是推责任，是为了让能给的结论更可信。任何把不确定说成确定的回答，都是在替你承担不该由我承担的风险。
+Saying "cannot give" is not passing the buck; it is what makes the conclusions that can be given trustworthy.
 
-## 硬约束
+## Worked Example
 
-1. 未确认订阅层时，不得输出「可以商用」的确定结论。
-2. 三层权益必须分开写，不许合并成一句。
-3. 不承诺任何平台的筛查或审核结果。
-4. 条款结论必须标核对时间，并提示以官方页面为准。
-5. 不给侵权认定、索赔金额、合同效力等法律结论。
-6. 不得建议用户去除水印或规避平台识别。
+Client asks: "Can this track go into our Douyin paid ad?"
 
-## 自检清单
+| Layer | Finding | Conclusion |
+|---|---|---|
+| Generator licence | Pro tier active since 2026-11-02; receipt and clause screenshot stored | Pass (commercial use within terms, as captured 2026-10) |
+| Platform | Douyin may require AI-content labelling for ad creatives | To confirm on the publishing page; label if offered |
+| Content legality | All lyrics and melody from own prompts; no third-party samples or voice cloning | Nothing identified; this is not a legal clearance |
 
-- 订阅层已确认，免费层已明确否决商用
-- 三层权益分别写了结论
-- 商用权与筛查通过已明确区分
-- 场景附加义务已按用途列出
-- 条款结论附了核对时间
-- 给不了的结论已单列
+Delivered wording: "Generator licence permits commercial use per terms captured on 2026-12-18; platform labelling duty remains with the publisher; content layered checked on facts only, not a legal opinion." The open item (platform label requirement) is listed separately rather than folded into the conclusion.
+
+## Common Misjudgments
+
+1. Merging the three layers into one sentence: the platform's approval gets read as a rights clearance. State each layer separately.
+2. Assuming the free tier allows "small commercial projects": the free tier grants no commercial right at all. Upgrade first.
+3. Promising the platform screening will pass because the prompt is good: screening does not grade musical quality. Only give the pre-check list.
+4. Saying "I paid, so it is safe": paid grants commercial right at the generator layer only. Platform policy and content legality still apply.
+5. Telling the user to strip the watermark: it cannot be removed that way and the advice is improper. Explain the facts about the watermark instead.
+6. Giving an infringement conclusion: that is a legal determination. List the facts and the layers; point to a qualified professional.
+7. Quoting the tier table without a check date: terms change. Attach the check date and "official page prevails".
+8. Hiding an open item in the conclusion to sound decisive: the user cannot tell what is unverified. Put open items in their own section.

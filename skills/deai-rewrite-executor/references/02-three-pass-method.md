@@ -1,90 +1,93 @@
-# 三遍递进法
+# Reference 02 · The Three-Pass Method
 
-> 分遍改比一次改到底效果好。原因很简单：三件事互相干扰——一边补细节一边调句长，最后两件都做不好。
-> **每遍只改仍然标红的段落，已过关的段落锁定不动。**
+## Evidence
 
-## 一、三遍的分工
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's three-pass rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Pass division, actions, noise budget, metric thresholds, round discipline | Verified (package internal) | 2026-12-18 |
+| scripts/scan_ai_signals.py regression suite | 13 assertions | 银橙AI | 2026-12-18 | Metric computation and score buckets | Verified (selftest 13 pass) | 2026-12-18 |
+| scripts/verify_delivery.py regression suite | 17 cases | 银橙AI | 2026-12-18 | Scores must drop; three passes present; fidelity checklist present | Verified (selftest 17 pass) | 2026-12-18 |
 
-| 遍次 | 目标 | 典型动作 | 预期指标变化 |
+## 1 Division of the three passes
+
+Separate passes work better than one all-at-once rewrite: three concerns interfere (adding detail while tuning sentence length leaves both half-done). **Each pass edits only paragraphs still flagged; passed paragraphs stay locked.**
+
+| Pass | Goal | Typical actions | Expected metric change |
 |---|---|---|---|
-| 第一遍 | 提高信息密度 | 删套话、补实测条件、还原被压缩的细节 | 字数略降，五问得分上升 |
-| 第二遍 | 打破句长均匀 | 拆短句、长句收口、段长拉开 | 标准差与突发度上升 |
-| 第三遍 | 打破结构对称 | 合并、拆分、调序 | 段长离散度上升 |
+| 1 | Raise information density | Delete boilerplate, add measured conditions, restore compressed detail | Words slightly down; five-check score up |
+| 2 | Break sentence-length uniformity | Split short sentences, close long ones, vary paragraph lengths | SD and burstiness up |
+| 3 | Break structural symmetry | Merge, split, reorder | Paragraph CV up |
 
-## 二、第一遍：删冗与具体化
+## 2 Pass 1: delete and concretize
 
-### 动作清单
+Actions: delete information-free connectors ("in summary", "it follows that", "it should be noted", "overall"); replace abstract assertions with concrete facts in the draft or supplied by the author; restore compressed qualifiers; add causal links only where the author's content supports them.
 
-1. 删掉不承载信息的连接组织：「综上所述」「由此可见」「需要注意的是」「总的来说」。
-2. 把抽象断言换成本文的具体事实。原句「系统性能得到明显提升」，改为「在两千条测试样本上，平均响应时间由 340 毫秒降到 190 毫秒」——前提是原文真有这个数据。
-3. 还原被压缩掉的限定条件。原句「该方法效果较好」，改为「该方法在样本量低于五百时效果较好，样本再多则与基线持平」。
-4. 补因果链。原句「引入缓存后性能提升」，改为「引入缓存后，重复查询不再回表，因此在高并发下的等待时间下降」。
+Hard stop: never invent data the draft does not contain. **This is the one non-negotiable red line.** When data is missing, mark "author to supply a measured value here" and hand the ball back.
 
-### 必须停手的地方
+Acceptance: five-check score rises by at least 2; every added number traces to the draft or author-supplied material.
 
-原文没有的数据不许编。**这是唯一一条不可协商的红线**。缺数据时正确做法是标注「此处建议补充实测数据」，把球踢回给作者。
+## 3 Pass 2: burstiness injection
 
-### 验收
+Actions: split a short sentence out of a run of long ones, especially at conclusion points; vary adjacent paragraph lengths; short sentences at turns, long sentences in argument; allow one clause-only paragraph, at most two in the whole text.
 
-五问得分上升两分以上，且新增的每个数字都能在原文或作者提供材料里找到出处。
+Noise budget, per 1,000 words:
 
-## 三、第二遍：突发度注入
-
-### 动作清单
-
-1. 把连续的长句拆出一个短句，尤其在结论落点处。
-2. 让相邻段落的长度拉开，不要每段都差不多长短。
-3. 在转折处用短句，在论证处用长句，形成节奏。
-4. 允许出现一句只有一个分句的段落，但全篇不超过两处。
-
-### 噪声预算
-
-过度改写的典型症状是「读起来刻意得厉害」。为此设预算，每千字为单位：
-
-| 项目 | 预算 | 超限后的处置 |
+| Item | Budget | When exceeded |
 |---|---|---|
-| 口语化插入 | 不超过 2 处 | 删到 2 处以内 |
-| 设问句 | 不超过 1 处 | 改为陈述 |
-| 极短句（十字以内）占比 | 5% 到 15% | 低于 5% 补，高于 15% 合句 |
-| 最长段与最短段字数比 | 不小于 2 倍 | 调整段长 |
+| Colloquial insertions | At most 2 | Cut back to 2 |
+| Rhetorical questions | At most 1 | Turn into statements |
+| Very short sentences (6 words or fewer) share | 5% to 15% | Below 5% add; above 15% merge |
+| Longest/shortest paragraph word ratio | At least 2x | Adjust paragraph lengths |
 
-预算的作用是让「像人写」不等于「写得随意」。学术文本的人味体现在节奏变化，不体现在口语化程度。
+Budget's purpose: "sounds human" must not mean "sounds casual". Academic human-ness lives in rhythm variation, not in colloquialism.
 
-## 四、第三遍：结构重组
+## 4 Pass 3: structural restructuring
 
-### 动作清单
+Actions: merge fragments by argument, one claim per paragraph; split paragraphs over about 600 words into phenomenon / mechanism / boundary; adjust order — prefer phenomenon → mechanism, use general-specific-general sparingly (it is itself a high-symmetry structure); turn strictly parallel items into ranked ones.
 
-1. 合并同类碎片段落，一个论点一段，不要一句一段。
-2. 拆分超过八百字的超长段，按「现象 / 机制 / 边界」切开。
-3. 调整论证顺序：优先「现象到机制」，慎用「总—分—总」。总分总本身就是高对称结构。
-4. 把并列项从严格对仗改成有主次的排列。
+Forbidden: changing the conclusion direction; deleting unfavourable data; swapping cause and effect; ordering paragraphs by word count.
 
-### 禁止动作
+## 5 Metric thresholds
 
-| 禁止 | 原因 |
-|---|---|
-| 改变结论方向 | 改了就不是同一篇论文 |
-| 删掉不利数据 | 学术诚信问题 |
-| 调换因果顺序 | 逻辑错误比降分更严重 |
-| 把段落顺序按字数排 | 制造新的机械模式 |
+The three counts computed by the scanner are compared with this table. Ranges are empirical, not platform thresholds; they only say whether the rewrite is "there yet".
 
-## 五、指标阈值
-
-按规则算出的三个数对照下表。区间为经验值，不是平台口径，只用于判断「改到位了没有」。
-
-| 指标 | 高危区间 | 目标区间 | 过度区间 |
+| Metric | High-risk zone | Target zone | Over-rewritten zone |
 |---|---|---|---|
-| 句长标准差 | 低于 8 | 10 到 16 | 高于 20 |
-| 突发度 | 低于 0.35 | 0.45 到 0.75 | 高于 0.90 |
-| 段长离散度 | 低于 0.25 | 0.30 到 0.55 | 高于 0.70 |
+| Sentence-length SD (words) | below 3.5 | 5 to 12 | above 16 |
+| Burstiness | below 0.35 | 0.45 to 0.75 | above 0.90 |
+| Paragraph-length CV | below 0.25 | 0.30 to 0.55 | above 0.70 |
 
-三个数都在目标区间，且五问得分达标，这一轮就可以停。落在过度区间说明改过头了，回退上一版重来。
+When all three sit in target and the five-check score passes, stop. In the over-rewritten zone, roll back to the previous version and redo.
 
-## 六、轮次纪律
+## 6 Round discipline
 
-| 情况 | 处置 |
+| Situation | Handling |
 |---|---|
-| 一段改两轮仍在原等级 | 停止改措辞，判断是缺内容还是该放弃 |
-| 指标已达标但用户送检分数仍高 | 大概率是章节整体问题或平台口径不同，回诊断步重排优先级 |
-| 改后读起来别扭 | 无条件回退，宁可分数高一点也不交一份读不通的稿子 |
-| 用户要求一次改完全文 | 拒绝，按轮走；一次全改无法定位是哪一遍起了作用 |
+| A paragraph still in the same band after two rounds | Stop tuning wording; decide whether it lacks content or should be dropped |
+| Metrics on target but the user's platform score is still high | Likely a whole-chapter issue or a different platform definition; return to diagnosis and re-rank |
+| Reads awkwardly after rewriting | Roll back unconditionally; better a higher score than an unreadable draft |
+| User asks to rewrite the whole text in one go | Decline; follow the passes, otherwise you cannot tell which pass did what |
+
+## Worked Example
+
+Paragraph pair from the education analytics draft (see reference 04 for full numbers).
+
+Pass 1: "In today's fast-paced world, it is important to note that learning analytics plays a crucial role..." becomes "The problem is not that schools collect no data. It is that the data arrives as monthly exam scores..." — deleted the era opener and three connectives; added the module name, two classes, twelve weeks from the author.
+
+Pass 2: split the 30-word "Furthermore, these systems can collect data from online platforms, and therefore they can improve learning outcomes." into short sentences around the judgment "Why a day, not a lesson?"; short sentence share moved from 0.0% to 13.3%, inside the 5–15% budget.
+
+Pass 3: the original single five-sentence paragraph (mean 15.6 words, SD 2.5) became four paragraphs of 27, 42, 34 and 44 words; paragraph CV moved from 0.00 to 0.29; order changed to problem → mechanism → trial → trade-off.
+
+Measured result: risk score 100 → 28 (high → low); sentence SD 2.5 → 4.3 (still below target 5, noted as a remaining gap); burstiness 0.19 → 0.52; phrase density 128.2 → 0.0; connective density 89.7 → 6.8.
+
+## Common Misjudgments
+
+1. Rewriting everything in one pass: you cannot tell which change helped and concerns interfere. Run three passes on flagged paragraphs only.
+2. Inventing numbers to satisfy pass 1: that is fabrication and a red line. Mark the gap for the author instead.
+3. Rewriting already-passed paragraphs in pass 2: the change adds risk without need. Lock paragraphs that cleared the check.
+4. Blowing the noise budget with colloquial insertions: "sounds human" turns into "sounds sloppy". Keep at most 2 colloquialisms per 1,000 words and one rhetorical question.
+5. Chasing every metric into the target at all costs: some metrics are already in range; do not touch them. Only fix what is in a high-risk zone.
+6. Editing metrics by feel: estimates drift; thresholds are compared with scanner output only. Run `scan_ai_signals.py --compare`.
+7. Continuing after over-rewriting: over the 0.70 paragraph CV or 0.90 burstiness zone means too choppy. Roll back to the prior draft and redo the pass.
+8. Doing a fourth pass on a paragraph stuck after two rounds: further wording changes rarely help. Diagnose missing content or drop the paragraph.
+9. Changing the conclusion direction to make sentences flow better: that is a new paper. Fidelity checks forbid it; reorder within the argument only.

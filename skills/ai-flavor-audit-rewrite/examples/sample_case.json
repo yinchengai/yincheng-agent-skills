@@ -1,28 +1,44 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
+  "project": "product note de-AI rewrite",
+  "basis": "Draft v3, WeChat register; quick-scan rulebook v1.0.1",
   "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+    "Seven defect classes scanned in reading order",
+    "Grade set by density and clustering",
+    "Protected facts list created before editing",
+    "Recheck run with the same counts after rewrite"
   ],
   "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
+    "Defect density fell from 14.5 to 2.3 per 1,000 characters",
+    "Template phrases fell from 6 to 1; sentence SD rose from 4.1 to 11.2"
   ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "conclusion": "Deliver the medium-process rewrite; one residual transition is acceptable and listed",
+  "before_metrics": {
+    "template_phrases": 6,
+    "sentence_sd": 4.1
+  },
+  "after_metrics": {
+    "template_phrases": 1,
+    "sentence_sd": 11.2
+  },
+  "changes": [
+    "Deleted three opening and closing template phrases because they carried no fact",
+    "Split two 42-character sentences because rhythm was uniform",
+    "Replaced one empty adjective with the supplied same-day dispatch fact because it is checkable"
+  ],
+  "fidelity": [
+    "All four prices unchanged",
+    "Two dates unchanged",
+    "Company and product names unchanged",
+    "Claim strength kept: may was not upgraded to will",
+    "No new anecdote added"
+  ],
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "WeChat first-person register assumed because the venue was not stated"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "Rewritten draft",
+    "Defect scan table",
+    "Change log",
+    "Before/after recheck table"
   ]
 }

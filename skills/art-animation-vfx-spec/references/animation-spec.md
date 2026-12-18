@@ -1,112 +1,39 @@
-# 动画规格（帧动画、骨骼、状态接口）
+# Animation Spec: Frames, Loops, Events and Rig Export
 
-> 动画的问题很少是"画得不流畅"，而是**帧数不对、循环接缝、判定对不上、状态切不回来**。本文件把这些写成可验收的规格。
+## Evidence
 
-## 一、帧率与帧数（先定档，再排动作）
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| Animation spec rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Frame budgets, timing, loops, events, export, review | Verified (package internal) | 2026-12-18 |
+| state-machine-and-hit-feel.md in this skill | v1.1 | 银橙AI | 2026-12-18 | State contract, cancel windows, hit-feel timing | Verified (package internal) | 2026-12-18 |
+| Animation fixture | package example | 银橙AI | 2026-12-18 | 30 fps three-hit attack and loop | Illustrative fixture | 2026-12-18 |
 
-| 动作类型 | 建议帧率 | 建议帧数 | 说明 |
-|---|---|---|---|
-| 待机（呼吸） | 8–12 | 4–8 | 循环，首尾帧必须能接上 |
-| 行走 | 12 | 6–8 | 循环，左右步对称可镜像 |
-| 奔跑 | 12–15 | 8–10 | 循环，重心起伏明显 |
-| 普通攻击 | 12–15 | 8–12 | 非循环，含预备 / 出手 / 收招 |
-| 受击 | 12 | 3–4 | 短促，靠位移与缩放补强 |
-| 死亡 | 12 | 8–12 | 非循环，末帧停留 |
-| 技能 / 大招 | 15–24 | 12–24 | 可拆前后段，与特效对齐 |
-| UI 弹窗动效 | 24–30 | 6–12 | 可与界面代码解耦 |
+## 1. Frame rate and frame counts
 
-**帧率口径**：2D 帧动画常用 8 / 12 / 15，不要随意取 13、17 这类值 —— 与引擎的采样、序列帧播放器默认值都对不上。
+Pick one project animation rate: 24 fps for stylized, 30 fps for action/mobile, 60 fps only when gameplay demands it. Keep gameplay frame logic on a fixed step (commonly 60 Hz) and retime animations to it. Starting budget at 30 fps: idle loop 24-40 frames; run cycle 16-24; light attack wind-up 4-7, active 2-4, recovery 8-14; hit reaction 8-14; death 20-40. Record frame counts as inclusive ranges and mark loops.
 
-## 二、节奏：三段的帧数分配
+## 2. Timing and loops
 
-| 段 | 占比 | 作用 | 常见错误 |
-|---|---|---|---|
-| 预备（anticipation） | 25–35% | 让玩家预判 | 省略预备，动作变成"瞬移" |
-| 出手（strike） | 10–20% | 速度最快，帧间距最大 | 出手帧与预备帧差别太小 |
-| 收招（recovery） | 45–60% | 提供反馈与可取消窗口 | 收招太短，动作没有重量 |
+Divide action clips into wind-up, active and recovery; the player should read the threat before impact, feel contact on the active frame and have enough recovery to feel weight without locking control too long. Loops must match the first and last pose (or omit the duplicate frame according to project convention) and keep foot contacts planted. Root motion is either in-place plus code displacement or root-motion baked in the clip; pick one per state.
 
-**关键帧清晰度**：把关键姿势涂黑做成剪影排成一行，每个姿势都要能看出"在哪一步"。看不出区别的两帧就是白帧，删掉。
+## 3. Events, sprite sheets and skeletal export
 
-## 三、循环与接缝
+Frame events (`anim_start`, `hit_open`, `hit_close`, `vfx_spawn`, `sfx_play`, `anim_end`) sit on exact frames and are listed in the animation table. Sprite sheets use a consistent grid or explicit atlas with padding, power-of-two size, consistent pivot and `name_state_frame` naming. Skeletal exports for Spine/DragonBones/engine rigs include named slots, attachment points, sprite pivots and animation clip names; test attachment swaps on at least two frames.
 
-- 循环动作的**首帧与末帧的后续帧必须能接上**（末帧 → 首帧的位移差与其它相邻帧一致）；
-- 位移型循环（走 / 跑）**不做根位移**，由代码推进；否则会和角色控制器打架；
-- 循环点数写进规格：`loop_start = 1`、`loop_end = 8`（1 基，闭区间）；
-- 非循环动作要写 `clamp` 还是 `hold_last`（末帧停留）。
+## 4. Review
 
-## 四、帧事件与状态机接口
+Check silhouette readability, arc and spacing, contact and weight, loop seam, event alignment, sprite pivot, atlas size and draw calls per frame. A loop that pops at the seam or a hit event on the wind-up frame fails even if the poses look good individually.
 
-动画必须给程序留出这些"锚点"，否则判定只能靠猜：
+## Worked Example
 
-| 接口 | 含义 | 必填 |
-|---|---|---|
-| `hit_frame` | 判定生效帧 | 攻击类必填 |
-| `cancel_from` | 允许取消进入下一动作的起始帧 | 攻击 / 受击必填 |
-| `invincible_from` / `invincible_to` | 无敌帧区间 | 有闪避 / 翻滚时必填 |
-| `sfx_frame` | 音效触发帧 | 建议填 |
-| `fx_frame` | 特效挂点触发帧 | 建议填 |
-| `move_delta` | 动作位移量（若有） | 有冲刺时必填 |
+30 fps three-hit combo: attack A frames 0-20 (wind-up 0-6, active 7-10, recovery 11-20, cancel 14-20); attack B 0-18 (wind-up 0-5, active 6-9, recovery 10-18); finisher 0-34 (wind-up 0-9, active 10-14, recovery 15-34). Events: `hit_open` at 7/6/10, `hit_close` at 10/9/14, `vfx_spawn` at contact frames. Run cycle 20 frames loops at frame 20 to 0; first and last poses match. Sprite sheet: 8 frames x 4 frames, 256 px cells, 4 px padding, 1024 x 1024 atlas, one draw call. All events and pivots verified.
 
-**状态集固定**：`idle` / `move` / `attack` / `hurt` / `die` 五个基础态必须有；扩展态（跳跃、蓄力、眩晕）单列并写明**中断优先级**（谁可以打断谁）。
+## Common Misjudgments
 
-## 五、序列帧命名与精灵表
-
-- **命名**：`anim_<对象>_<状态>_<帧号两位以上>_v<版本>.png`，帧号从 `01` 起连续；
-- **同组同尺寸**，尺寸变化一律整组重出，不允许单帧改尺寸（播放会抖）；
-- **精灵表**：同组放一张表，行列写进规格（如 `8 列 × 2 行`），帧序按**从左到右、从上到下**；
-- 表内**不留间距或统一留 2px**，不能混着来；
-- 单表尺寸建议 ≤ 2048×2048，超过就拆表；
-- 校验用 `scripts/frame_check.py`：查缺帧、重号、尺寸混用与非 2 的幂。
-
-```bash
-python scripts/frame_check.py <dir> --fps 12 --json frames.json
-```
-
-退出码：`0` 通过 / `1` 参数错 / `2` 文件或目录问题 / `3` 发现不合规。
-
-## 六、骨骼动画（Spine / DragonBones 一类）
-
-| 项 | 要求 |
-|---|---|
-| 部件拆分 | 按**可独立运动的最小单元**拆（上臂 / 前臂 / 手），关节处留重叠区 |
-| 网格变形 | 只在需要形变（披风、裙摆、软体）时用，网格密度按变形幅度给 |
-| 贴图集 | 一个角色一张图集，尺寸 2 的幂，四周留 2px 透明缓冲 |
-| 缩放与单位 | 导出前确认缩放倍率与像素密度，和引擎内显示尺寸对齐，避免"看着大实际很小" |
-| 导出格式 | 同时导出材质图集与骨骼数据，附版本号；数据里不写绝对路径 |
-| 附件槽位 | 武器、表情、换色部件做成可替换槽位，不要烘焙进身体贴图 |
-| 动画事件 | 骨骼动画同样要标 `hit_frame` 等锚点，写在动画名后缀或事件表里 |
-
-**与帧动画的选择**：动作复用多、要换装、要程序混合 → 骨骼；帧数少、风格强（像素 / 手绘剪影）、要极致手感 → 帧动画。同一角色不要混用两种驱动。
-
-## 七、动画评审维度
-
-| 维度 | 判据 |
-|---|---|
-| 剪影变化 | 每个关键姿势涂黑后能区分，不靠颜色与细节 |
-| 节奏三段 | 预备 / 出手 / 收招的帧数比例落在 25–35 / 10–20 / 45–60 |
-| 循环接缝 | 首帧与末帧的动作趋势连续，位移无跳变 |
-| 判定对齐 | `hit_frame` 与特效 / 音效 / 受击反馈落在同一帧或 ±1 帧 |
-| 帧数预算 | 不超过规格表帧数；超了要说明是为了手感还是漏删 |
-| 命名与序号 | 帧号连续、同组同尺寸、版本号统一 |
-| 与风格锚点一致 | 线宽、比例、光照方向不变；形变幅度不破坏锚点 |
-
-## 八、常见事故与预防
-
-| 现象 | 根因 | 预防 |
-|---|---|---|
-| 播放时角色抖动 | 单帧改了画布尺寸 | 整组同尺寸，改尺寸就整组重出 |
-| 循环处一顿 | 末帧与首帧重复或缺失 | 明确 `loop_end` 后接第 1 帧，不重复放末帧 |
-| 打击感发空 | 缺预备或收招太快 | 按三段比例配帧，受击加位移与停顿 |
-| 判定与动画错位 | 没给 `hit_frame` | 规格里强制填帧事件 |
-| 骨骼动画穿模 | 部件重叠区不足 | 关节处留 10–15% 重叠 |
-| 换装后错位 | 附件烘焙进身体 | 槽位化，锚点坐标写进规格 |
-
-## 九、自检清单
-
-- 帧率取自常用档位，帧数在建议区间内
-- 三段节奏比例写了，关键姿势剪影可区分
-- 循环点数值写了，根位移交给代码
-- `hit_frame` / `cancel_from` 等锚点填了
-- 序列帧命名连续、同组同尺寸、`scripts/frame_check.py` 通过
-- 骨骼项目写了部件拆分、图集尺寸、导出格式与缩放倍率
-- 与风格锚点比对过，线宽与光照没有漂
+1. Animating at 30 fps but designing hit windows in seconds or percentages. Frame events drift; use frame numbers in the shared table.
+2. Cutting recovery frames to speed up combat. Attacks feel weightless and cancel windows collapse; adjust cancel rules separately from clip length.
+3. Having both root motion and code displacement active. The character slides or teleports; choose one mode per state and document it.
+4. Forgetting duplication conventions at loop seams. Either first and last frames match exactly or the last duplicate is excluded; mixing conventions creates a hitch.
+5. Exporting sprites with inconsistent pivots or no padding. Characters jump or bleed from neighboring cells; verify pivot and padding in an atlas.
+6. Putting events only in the animation tool and not in the shared table. The logic programmer cannot reproduce or audit timing; export the event list.
+7. Using 60 fps source clips for every action. Memory and export cost rise with limited visible gain; match fps to art style and platform budget.

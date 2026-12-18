@@ -1,65 +1,35 @@
-# 本地搜索清单
+# Local SEO Signals and Landing Pages
 
-> 本地业务的排名由「信息一致性加就近相关性加评价」三项决定。改编自 coreyhaines31/marketingskills（MIT License, Copyright (c) 2025 Corey Haines）。
+## Evidence
 
-## 要看什么
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| Local SEO rulebook | v1.0.2 | 银橙AI | 2026-12-18 | NAP consistency, local landing pages, reviews, local ranking factors | Verified (package internal) | 2026-12-18 |
+| title-tags.md, technical-crawl-and-indexing.md, content-intent-and-internal-links.md in this skill | v1.1 | 银橙AI | 2026-12-18 | Tags, crawlability, content and internal links | Verified (package internal) | 2026-12-18 |
+| Local audit fixture | package example | 银橙AI | 2026-12-18 | Multi-location dental clinic audit | Illustrative fixture | 2026-12-18 |
 
-先核对 NAP（名称、地址、电话）在官网、地图平台、目录站的写法是否逐字一致，再看本地落地页与评价。
+## 1. NAP and entity consistency
 
-## 怎么做
+Name, address and phone (NAP) must match exactly across website footer/contact page, business profile, major directories and map listings. Pick one canonical format for suite numbers, abbreviations and phone format; inconsistent variants split entity signals. Include consistent hours, service areas and appointment URL. Embed a map only if it loads accessibly and does not block content; keep contact details in text.
 
-### NAP 一致性
+## 2. Local landing pages
 
-| 项 | 核对点 | 常见错误 |
-|---|---|---|
-| 名称 | 与营业执照一致，不随意加后缀 | 一处写简称一处写全称 |
-| 地址 | 门牌号、楼层写法统一 | 有的写「三楼」有的写「3F」 |
-| 电话 | 统一用同一个号码，含区号格式 | 门店号与客服号混用 |
-| 营业时间 | 节假日单独标注 | 各平台时间不一致 |
+Create one page per real physical location or service area where the business has a genuine presence; do not mass-produce doorway pages for every city. Each location page includes unique address, phone, hours, directions/parking, staff or location-specific photos, services offered there, reviews from that location and LocalBusiness structured data matching visible content. For service-area businesses without a storefront, state the served area clearly and avoid fake addresses. Link location pages from a locations hub and from relevant service pages.
 
-做法：列出全部已登记平台（地图、点评、行业目录），逐平台截图比对，差异逐条改。
+## 3. Reviews and local signals
 
-### 本地落地页
+Ask satisfied customers for reviews after service; never gate reviews by star rating or buy fake reviews. Respond to reviews, especially negative ones, with a factual, non-defensive reply. Monitor questions and answers on the business profile; keep business categories and attributes accurate. Local citations (directories, chambers, associations) matter for consistency and discovery; quality and accuracy beat volume. Check Google Business Profile suspension risks: virtual offices, address changes and keyword-stuffed business names.
 
-| 要素 | 判据 |
-|---|---|
-| 地域词 | 标题与正文自然出现城市或商圈名 |
-| 地址与地图 | 页面内嵌地图与文字地址同时给 |
-| 服务范围 | 写清覆盖区域与不覆盖区域 |
-| 到店指引 | 交通方式、停车信息、地标 |
-| 结构数据 | 名称、地址、电话按结构化标记标注 |
+## Worked Example
 
-### 评价与引用
+A three-location dental clinic has inconsistent NAP: main site uses "Suite 4, 12 King St", one directory uses "Unit 4, 12 King Street", and two locations share the same phone. Audit finds 14 inconsistent directory listings and no separate location pages (only one "Locations" page with all three addresses). Fix: canonical NAP table, update 14 listings, build three location pages with unique photos, staff and directions, add LocalBusiness schema per page, link from a locations hub and relevant service pages. After 8 weeks, map-pack impressions for non-brand location searches rise from 1,900 to 3,400 and direction requests from 120 to 210 per month, with calls tracked via separate numbers per location.
 
-| 项 | 判据 | 动作 |
-|---|---|---|
-| 评价数量 | 与同商圈同类商家对比 | 定三个月增量目标 |
-| 评价内容 | 含具体服务与地点的评价权重更高 | 引导客户写细节 |
-| 回复率 | 好评差评全部回复 | 差评给解决方案 |
-| 引用来源 | 本地媒体、商会、行业协会收录 | 逐家提交 |
+## Common Misjudgments
 
-### 本地排名因素优先级
-
-1. 信息一致性（基础，不一致则其他无效）。
-2. 就近相关性（服务范围与地域词覆盖）。
-3. 评价数量与质量。
-4. 本地引用与媒体提及。
-
-## 硬约束
-
-1. NAP 三项必须逐字一致，包括标点与全半角。
-2. 本地落地页必须内嵌地图并给文字地址。
-3. 不得虚构门店地址或营业信息。
-4. 评价引导不得以利益交换好评，避免违规。
-5. 服务范围必须真实，不得写未覆盖区域。
-
-## 自检清单
-
-- 已列出全部登记平台
-- NAP 逐平台截图比对完成
-- 差异项已逐条修改
-- 本地落地页含地域词、地图、地址、服务范围
-- 结构化标记已加
-- 评价数量与回复率已统计
-- 本地引用来源已逐家提交
-- 服务范围与实际一致
+1. Creating a page for every nearby city with no physical presence. Search engines treat doorway pages as spam; only build for real locations or genuine service areas.
+2. Keyword-stuffing the business name on the profile. It violates platform guidelines and risks suspension; use the real legal name.
+3. Using one phone number for all locations. It prevents per-location call tracking and confuses users; use distinct local numbers where possible.
+4. Buying reviews or gating by stars. It violates platform policies and damages trust; ask all customers without screening.
+5. Copy-pasting the same content across location pages. Thin duplicates compete with each other; include unique local details, photos and reviews.
+6. Ignoring negative reviews. Unanswered complaints look worse than the complaint itself; reply factually and move resolution offline.
+7. Letting directories drift after a move or rebrand. NAP inconsistency recurs; audit quarterly and keep a canonical NAP sheet as source of truth.

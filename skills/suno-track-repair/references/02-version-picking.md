@@ -1,85 +1,99 @@
-# 02 · 多版选版的判据
+# Reference 02 · Criteria for Picking Among Versions
 
-## 要看什么
+## Evidence
 
-选版最容易犯的错不是听不准，而是**先选后找理由**。人在听完第三遍之后会锁定一版，然后开始为自己的选择找解释。所以判据必须在听之前写下来。
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's version-picking rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Five criteria, equal listening conditions, scoring table, weights by use, regenerate threshold | Verified (package internal) | 2026-12-18 |
+| scripts/verify_delivery.py | selftest 9 cases | 银橙AI | 2026-12-18 | Delivery JSON contract | Verified (selftest 9 pass) | 2026-12-18 |
+| Blind listening and order-bias practice | current practice | evaluation practice references | not re-read this session | Primacy and recency effects, loudness bias | Name-level only | 2026-12-18 |
 
-| 错法 | 后果 | 纠正 |
+## 1 What to look at
+
+The main error in version picking is **choosing first and finding reasons afterwards**. After the third listen people lock onto one take and start explaining their choice. Write the criteria down before listening.
+
+| Wrong move | Consequence | Correction |
 |---|---|---|
-| 先听再定标准 | 标准会向已选的那版倾斜 | 先写五条判据，再逐版打分 |
-| 只生成一版就定 | 无法判断是作品好还是运气好 | 至少三版，才有可比趋势 |
-| 每次都从第一版开始听 | 前几版被听得最熟，越听越顺 | 顺序随机，或从后往前听 |
-| 用响度当质量 | 更响的那版永远显得更好 | 先统一响度再比较 |
+| Listen first, set standards later | Standards bend toward the favourite | Write five criteria, then score each take |
+| Pick after one take | Cannot tell skill from luck | At least three takes for a trend |
+| Always start from take 1 | Early takes get most familiar and sound best | Randomise or reverse the order |
+| Treat loudness as quality | The louder take always seems better | Normalise loudness before comparing |
 
-## 怎么做
+## 2 Step 1: write five criteria first
 
-### 第 1 步：先定五条判据
+Each scored 0 to 2, total out of 10. The score is not the goal; it forces item-by-item listening instead of an overall feeling.
 
-每条零到二分，满分十分。分数不是目的，目的是逼自己逐项看而不是凭整体感觉。
-
-| # | 判据 | 零分 | 一分 | 二分 |
+| # | Criterion | 0 | 1 | 2 |
 |---|---|---|---|---|
-| 1 | 钩子 | 前四秒没有任何抓人的东西 | 有钩子但出现偏晚 | 前四秒就能记住一个动机 |
-| 2 | 人声可听度 | 糊、咬字不清、被伴奏压住 | 大部分能听清，个别字含糊 | 每个字都清楚，位置靠前 |
-| 3 | 段落推进 | 全曲一个能量级 | 有起伏但转折生硬 | 每次抬升都有铺垫，落点明确 |
-| 4 | 场景匹配 | 与用途和平台不搭 | 勉强能用但要大改 | 直接可用，时长与能量都对 |
-| 5 | 可修性 | 结构性问题，改不动 | 需要一处明显修补 | 无需修改即可交付 |
+| 1 | Hook | Nothing memorable in the first four seconds | Hook present but late | A motif remembered after four seconds |
+| 2 | Vocal audibility | Muddy, unclear diction, buried under backing | Mostly clear, a few blurred words | Every word clear and forward |
+| 3 | Section progression | One energy level throughout | Has rises but transitions are abrupt | Each lift is prepared and lands clearly |
+| 4 | Scene match | Wrong for the use and platform | Usable with heavy editing | Directly usable; length and energy fit |
+| 5 | Fixability | Structural problem, cannot fix | One obvious patch needed | Deliverable without edits |
 
-判据里的第 5 条经常被忽略：一版八分但需要返工，不如一版七分直接可用。短视频场景尤其如此，能发比完美重要。
+Criterion 5 is the most often ignored: an 8-point take needing rework loses to a 7-point take usable as is. In short-video work, shippable beats perfect.
 
-### 第 2 步：统一比较条件
+## 3 Step 2: equalise listening conditions
 
-| 条件 | 做法 |
+| Condition | How |
 |---|---|
-| 响度 | 先把所有版本调到同一响度再比较 |
-| 起点 | 每次都从同一个时间点开始听，通常是开头和副歌前两秒 |
-| 环境 | 用同一套回放设备，耳机与音箱不要混着比 |
-| 顺序 | 随机或反序，避免第一版被听得最熟 |
+| Loudness | Normalise all takes to the same loudness first |
+| Start point | Always start from the same point, usually the opening and two seconds before the chorus |
+| Playback | Same device for all; do not mix headphones and speakers |
+| Order | Random or reversed order so take 1 is not the most familiar |
 
-### 第 3 步：打分并留记录
+## 4 Step 3: score and keep a record
 
-| 版本 | 钩子 | 人声 | 推进 | 匹配 | 可修 | 合计 | 备注 |
+| Take | Hook | Vocal | Progression | Match | Fixability | Total | Note |
 |---|---|---|---|---|---|---|---|
-| A | 2 | 1 | 2 | 2 | 2 | 9 | 结尾略赶，可裁 |
-| B | 1 | 2 | 2 | 1 | 2 | 8 | 前奏偏长，短视频要裁 |
-| C | 2 | 1 | 1 | 2 | 1 | 7 | 副歌平，需补预副歌 |
+| A | 2 | 1 | 2 | 2 | 2 | 9 | Ending slightly rushed; can be trimmed |
+| B | 1 | 2 | 2 | 1 | 2 | 8 | Long intro; trim for short video |
+| C | 2 | 1 | 1 | 2 | 1 | 7 | Chorus flat; needs pre-chorus |
 
-记录的作用不是存档，是**逼自己在同一把尺子下比较**，也让下一轮改动能看出哪一项在进步。
+The record is not for archiving; it **forces comparison under one ruler** and lets the next iteration show which item improved.
 
-### 第 4 步：按用途调整权重
+## 5 Step 4: adjust weights by use
 
-| 用途 | 权重最高 | 可以牺牲 |
+| Use | Highest weight | Can sacrifice |
 |---|---|---|
-| 口播垫乐 | 人声可听度、场景匹配 | 钩子强度 |
-| 情绪短片 | 段落推进、场景匹配 | 可修性 |
-| 带货卡点 | 钩子、场景匹配 | 段落推进 |
-| 品牌片头 | 钩子、可修性 | 段落长度 |
+| Talking-head bed | Vocal audibility, scene match | Hook strength |
+| Emotional short film | Section progression, scene match | Fixability |
+| Commerce beat-cut | Hook, scene match | Section progression |
+| Brand ident | Hook, fixability | Section length |
 
-### 第 5 步：判断是否需要再生成
+## 6 Step 5: decide whether to generate more
 
-三到四版之后如果最高分仍在六分以下，说明不是选版问题，而是**提示词层的结构问题**，继续生成只是碰运气。这时应回到提示词铸造，改主车道或补槽位，而不是再生成十个版本。
+After three or four takes, if the best score is still below 6, the problem is not picking — it is a **structural prompt-layer problem**. Generating more only buys luck; return to prompt forging and change the main lane or fill missing slots.
 
-## 常见偏差
+## 7 Common biases
 
-| 偏差 | 表现 | 修法 |
+| Bias | Manifestation | Fix |
 |---|---|---|
-| 沉没成本 | 因为已经改了五轮而不肯换版本 | 只按分数与可修性决定，不看投入 |
-| 首因效应 | 第一版听着最顺 | 反向顺序重听一遍 |
-| 响度幻觉 | 响的那版显得更有劲 | 统一响度后重评 |
-| 近因效应 | 最后一版印象最深 | 隔一段时间再听一遍 |
+| Sunk cost | Refusing to switch after five rounds of edits | Decide only on score and fixability, not effort spent |
+| Primacy | First take sounds best | Re-listen in reverse order |
+| Loudness illusion | The louder take feels more energetic | Normalise loudness and re-score |
+| Recency | Last take leaves the strongest impression | Listen again after a break |
 
-## 硬约束
+## Worked Example
 
-1. 判据必须在听之前写下来，五条固定，不许临时加。
-2. 至少三到四版才有可比性，单版不作为结论。
-3. 比较前必须统一响度。
-4. 最高分低于六分时，判定为提示词层问题，不再靠增加版本解决。
-5. 交付时说明选了哪版、为什么、放弃了什么。
+Four takes of a 45-second commerce beat-cut clip, 2026-12-18. Loudness normalised to −14 LUFS; order shuffled; criteria written before listening.
 
-## 自检清单
+| Take | Hook | Vocal | Progression | Match | Fixability | Total |
+|---|---|---|---|---|---|---|
+| A | 2 | 1 | 2 | 2 | 2 | 9 |
+| B | 1 | 2 | 2 | 1 | 2 | 8 |
+| C | 2 | 1 | 1 | 2 | 1 | 7 |
+| D | 1 | 1 | 2 | 2 | 2 | 8 |
 
-- 五条判据在听之前已定
-- 比较前已统一响度
-- 至少比较了三版
-- 打分记录已落表
-- 已说明选择理由与放弃的理由
+Result: A highest at 9, chosen; D tied with B at 8, kept as the backup. Rationale recorded: A has the strongest hook and needs only a trim; B's long intro costs scene match. Since the best score is above 6, generate no more takes. Delivery notes state which take was chosen, why, and what was given up (A's vocal is less clear than B's).
+
+## Common Misjudgments
+
+1. Listening first and writing criteria afterwards: the criteria bend to the favourite. Write the five criteria before listening.
+2. Deciding after one or two takes: there is no trend to compare. At least three to four takes.
+3. Comparing takes at their original loudness: the louder one wins. Normalise to the same loudness first.
+4. Always listening in the same order from take 1: familiarity favours early takes. Shuffle or reverse.
+5. Ignoring fixability: a higher score that needs rework may cost more than a usable lower score. Include criterion 5 and weight it for short-video work.
+6. Generating ten more takes when the best is below 6: that is a prompt-layer problem, not a picking problem. Return to prompt fixes.
+7. Letting sunk effort pick the version: past edits do not change the current sound. Decide on score and fixability.
+8. Recording only the winner: the next iteration cannot tell what improved. Keep the full scoring sheet and the reasons for what was dropped.

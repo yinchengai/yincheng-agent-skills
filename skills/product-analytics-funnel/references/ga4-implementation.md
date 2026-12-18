@@ -1,80 +1,41 @@
-# 埋点实施与数据质量校验
+# Analytics Implementation and Data Quality Checks
 
-> 埋点不是开发任务，是「需求到验收」的完整流程。改编自 coreyhaines31/marketingskills（MIT License, Copyright (c) 2025 Corey Haines）。
+## Evidence
 
-## 要看什么
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| Implementation rulebook | v1.0.2 | 银橙AI | 2026-12-18 | Setup steps, QA checks, common implementation errors | Verified (package internal) | 2026-12-18 |
+| event-library.md, funnel-math-and-cohorts.md, privacy-and-data-governance.md in this skill | v1.1 | 银橙AI | 2026-12-18 | Event schema, funnel math, privacy governance | Verified (package internal) | 2026-12-18 |
+| Implementation fixture | package example | 银橙AI | 2026-12-18 | Signup and purchase event validation | Illustrative fixture | 2026-12-18 |
 
-五步走完才算实施完成：需求、命名、部署、调试、校验。任何一步跳过，后面都要返工。
+## 1. Implementation sequence
 
-## 怎么做
+1. Write event schema (names, triggers, properties, privacy class) and get owner sign-off.
+2. Configure data stream, consent mode/banner, retention and IP settings; document data location.
+3. Implement via tag manager or SDK; centralize a thin tracking wrapper, not ad hoc calls scattered in UI code.
+4. Test in debug view and a QA property; use a test user/device and mark internal traffic.
+5. Register conversions/key events, built-in audiences and custom dimensions; limit high-cardinality dimensions.
+6. Validate in reports: event count, unique users, property values, funnel order and totals vs source system.
+7. Document changes and version the schema; review quarterly.
 
-### 第一步：需求
+## 2. Data quality checks
 
-| 要产出 | 判据 |
-|---|---|
-| 决定清单 | 每个埋点对应一个要看的数据决定 |
-| 指标卡 | 主指标与护栏指标的分子分母 |
-| 事件表 | 事件名、触发时机、属性、阶段 |
+Freshness: latest event arrives within expected latency. Duplicates: same `event_id` not counted twice. Missing IDs: `user_id` absent on logged-in events. Cross-device: login stitching works when user signs in on another device. Bot/internal traffic: excluded or flagged. Time zone: reporting calendar matches business day. Consent: no analytics request before consent where required. Purchase parity: analytics purchase count and amount reconcile with billing/payment processor within a stated tolerance (for example 2-5%, explained by refunds, failed payment or tracking gaps).
 
-### 第二步：命名与评审
+## 3. Common implementation errors
 
-1. 按 event-library.md 命名。
-2. 与产品或运营评审一次，确认没有同义事件。
-3. 冻结命名，写入文档，后续变更走映射表。
+Hard-coded event names in multiple places; duplicate initialization on route changes in single-page apps; enhanced-measurement events duplicating custom events; missing currency/value on purchase; wrong decimal handling for amounts; sending PII in page paths or query strings; firing events before consent; testing only on desktop; not filtering internal IPs; changing schema without announcing to dashboard owners.
 
-### 第三步：部署
+## Worked Example
 
-| 平台 | 落地方式 |
-|---|---|
-| 网页 | 数据层推事件，标签管理器转发 |
-| 小程序 | 平台自定义分析接口，事件名与属性对齐同一张表 |
-| 应用 | 客户端埋点加服务端校验，支付类以服务端为准 |
+QA launch for a signup page: debug view shows `signup_started` once per form view, `signup_completed` once on success, `project_created` once on first project. A refresh after success repeats `signup_completed` because the success URL reload fires the event; fix adds an event_id/server confirmation and removes duplicate. Purchase validation: 120 purchases in analytics vs 118 in payment processor; 2 refunds explain the gap (1.7%), within tolerance. Consent test: analytics request does not fire until banner accepted. Internal traffic filter excludes office IP; report counts drop 14 test events. Data quality checklist passes; residual risk: country field derived from IP may be inaccurate for VPN users, noted.
 
-关键原则：同一事件只在一个位置上报，避免客户端与服务端双发。
+## Common Misjudgments
 
-### 第四步：调试
-
-1. 逐事件触发一次，确认上报与属性正确。
-2. 检查重复上报（同一动作出现两条记录）。
-3. 检查时序（支付成功必须晚于下单创建）。
-4. 检查空值率（关键属性空值率高于一成即有部署问题）。
-
-### 第五步：校验清单
-
-| 校验项 | 方法 | 通过标准 |
-|---|---|---|
-| 事件覆盖 | 对照事件表逐条触发 | 覆盖率百分之百 |
-| 重复上报 | 同一动作触发三次看记录数 | 记录数等于触发数 |
-| 属性完整 | 抽查一百条记录 | 关键属性空值率低于一成 |
-| 口径一致 | 报表数字与后台对账 | 差异低于百分之一 |
-| 时序合理 | 检查事件先后 | 无倒序记录 |
-
-### 常见实施错误
-
-| 错误 | 后果 | 修法 |
-|---|---|---|
-| 客户端与服务端双发 | 转化率虚高 | 只保留一个上报点 |
-| 事件名带版本号 | 历史数据断裂 | 版本放属性 |
-| 支付事件用客户端 | 漏报退款与失败 | 改服务端上报 |
-| 属性塞自由文本 | 无法聚合 | 改枚举下拉 |
-| 埋点上线不校验 | 报表全错才发现 | 上线前跑五步校验 |
-
-## 硬约束
-
-1. 每个埋点必须对应一个数据决定，无决定的埋点删除。
-2. 同一事件只允许一个上报点。
-3. 支付与退款类事件以服务端上报为准。
-4. 上线前必须跑完五项校验，未跑不得对外引用数字。
-5. 事件命名冻结后变更必须留新旧映射表。
-6. 关键属性空值率高于一成视为部署失败，需回退修复。
-
-## 自检清单
-
-- 决定清单与指标卡已产出
-- 事件表已评审并冻结命名
-- 同一事件只有一个上报点
-- 支付类事件服务端上报
-- 五项校验全部通过
-- 关键属性空值率低于一成
-- 报表与后台对账差异低于百分之一
-- 命名映射表已归档
+1. Firing analytics before consent loads. Data already sent cannot be undone by a later banner click; gate the tag initialization on consent where required.
+2. Tracking page views in a single-page app only on full reload. Route changes are missed; trigger page_view on history changes and avoid double counting initial load.
+3. Letting enhanced measurement and custom events both fire for the same action. Counts double; audit event names and disable the redundant measurement.
+4. Reporting a purchase count without amount and currency. Conversion value becomes meaningless; send value and currency with purchase events.
+5. Skipping purchase reconciliation with billing. A 10% gap may indicate failed event fires or test transactions; reconcile monthly.
+6. Leaving internal and QA traffic in production reports. Test events distort small funnels; filter internal IPs and test devices.
+7. Treating event count as unique users. One user can trigger many events; funnel conversion needs user-level deduplication and identity stitching.

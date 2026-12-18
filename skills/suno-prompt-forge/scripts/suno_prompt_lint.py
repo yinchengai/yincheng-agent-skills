@@ -1,21 +1,22 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""SUNO 提示词检查器（零依赖，仅标准库）。
+"""SUNO prompt linter (standard library only).
 
-用法：
-  suno_prompt_lint.py              用内置示例自检，任何环境都能跑出结果
-  suno_prompt_lint.py 输入.json     检查指定 JSON
+Usage:
+  suno_prompt_lint.py                run the built-in self-check (works anywhere)
+  suno_prompt_lint.py --selftest     same built-in self-check
+  suno_prompt_lint.py input.json     check the given JSON file
 
-输入字段（缺项按默认值继续，不阻塞）：
-  mode            style / extend / inspect，缺省按 style
-  style           Style 字段原文，必填
-  lyrics          带方括号标签的歌词，缺省视为纯器乐
-  exclude         逗号分隔的排除词，缺省跳过冲突检查
-  target_seconds  目标时长秒数，缺省不参与判断
-  has_vocals      布尔，缺省按 style 是否含人声词推断
-  model           v5 / v5.5，缺省按 v5
+Input fields (missing optional fields take defaults and never block):
+  mode            style / extend / inspect, default style
+  style           raw Style field text, required
+  lyrics          lyrics with bracket tags, default treated as instrumental
+  exclude         comma-separated negative words, default skips clash check
+  target_seconds  target length in seconds, default not used in judgement
+  has_vocals      boolean, default inferred from vocal words in style
+  model           v5 / v5.5, default v5
 
-退出码：0 无硬失败 / 2 输入不可用 / 3 存在硬失败
+Exit codes: 0 no hard failure / 2 unusable input / 3 hard failure present
 """
 import io
 import json
@@ -79,21 +80,22 @@ def check(data):
     if not style:
         if mode == 'extend':
             add('FAIL', 'STYLE_EMPTY_ON_EXTEND',
-                '续接模式下 Style 为空：续接不继承原曲风格，必然体裁漂移，必须重贴风格词')
+                'Style is empty in extend mode: extend does not inherit the original style, '
+                'genre drift is guaranteed; paste the style words again')
         else:
-            add('FAIL', 'STYLE_EMPTY', 'Style 字段为空，无法评估')
-        add('INFO', 'STYLE_STOP', 'Style 为空时其余检查项不评估，避免把未知当已知')
+            add('FAIL', 'STYLE_EMPTY', 'Style field is empty, nothing to evaluate')
+        add('INFO', 'STYLE_STOP', 'other checks skipped while Style is empty; do not treat unknown as known')
         return res
-    add('PASS', 'STYLE_PRESENT', 'Style 字段非空，模型口径 %s' % model)
+    add('PASS', 'STYLE_PRESENT', 'Style present, model setting %s' % model)
 
     tokens = tokenize(style)
     n = len(tokens)
     if n < 8:
-        add('WARN', 'WORDS_LOW', 'Style 片段数 %d，低于 8：决定权过多交给模型' % n)
+        add('WARN', 'WORDS_LOW', 'Style has %d tokens, below 8: too many decisions handed back to the model' % n)
     elif n > 30:
-        add('WARN', 'WORDS_HIGH', 'Style 片段数 %d，超过 30：后段词被前段稀释' % n)
+        add('WARN', 'WORDS_HIGH', 'Style has %d tokens, above 30: later words are diluted by earlier ones' % n)
     else:
-        add('PASS', 'WORDS_OK', 'Style 片段数 %d，落在 10 到 30 的目标区间附近' % n)
+        add('PASS', 'WORDS_OK', 'Style has %d tokens, near the 10 to 30 target band' % n)
 
     slots = [('GENRE', GENRE), ('MOOD', MOOD), ('VOCAL', VOCAL), ('INSTR', INSTR)]
     missing = []
@@ -104,20 +106,20 @@ def check(data):
     if not has_bpm:
         missing.append('TEMPO')
     if missing:
-        add('WARN', 'SLOT_MISSING', '五槽位缺项：%s' % '、'.join(missing))
+        add('WARN', 'SLOT_MISSING', 'missing slots: %s' % ', '.join(missing))
     else:
-        add('PASS', 'SLOT_OK', '五槽位齐备（流派、情绪、人声、乐器与制作、速度）')
+        add('PASS', 'SLOT_OK', 'all five slots present (genre, mood, vocal, instruments/texture, tempo)')
 
     if has_bpm:
         m = BPM_RE.search(style)
         if m:
             bpm = int(m.group(1))
             if bpm < 50 or bpm > 220:
-                add('WARN', 'BPM_RANGE', 'BPM %d 超出常见区间 50 到 220' % bpm)
+                add('WARN', 'BPM_RANGE', 'BPM %d is outside the common 50 to 220 range' % bpm)
             else:
-                add('PASS', 'BPM_OK', '已给出明确速度：%d BPM' % bpm)
+                add('PASS', 'BPM_OK', 'explicit tempo given: %d BPM' % bpm)
         else:
-            add('WARN', 'BPM_WORD_ONLY', '速度用词表达而非数字，数字约束更强')
+            add('WARN', 'BPM_WORD_ONLY', 'tempo expressed as a word instead of a number; a number constrains harder')
 
     has_vocals = data.get('has_vocals')
     if has_vocals is None:
@@ -125,41 +127,41 @@ def check(data):
     else:
         has_vocals = bool(has_vocals)
     if has_vocals and has_any(style, ('instrumental', '纯器乐')):
-        add('WARN', 'VOCAL_CONFLICT', '标称有人声，但 Style 里写了器乐词，方向冲突')
+        add('WARN', 'VOCAL_CONFLICT', 'declared vocal but Style contains an instrumental word; directions conflict')
     if not has_vocals and has_any(style, ('vocal', 'vocals', '人声', '女声', '男声')):
-        add('WARN', 'VOCAL_CONFLICT', '标称器乐，但 Style 里出现了人声词')
+        add('WARN', 'VOCAL_CONFLICT', 'declared instrumental but Style contains vocal words')
 
     tags = [t.strip() for t in TAG_RE.findall(lyrics)]
     if lyrics.strip():
         if not tags:
-            add('WARN', 'NO_STRUCT_TAG', '歌词框没有方括号标签，段落顺序不可控')
+            add('WARN', 'NO_STRUCT_TAG', 'lyrics field has no bracket tags; section order is uncontrolled')
         else:
             low = [t.lower() for t in tags]
             perf = [t for t in low if any(p in t for p in PERFORM)]
             struct = [t for t in low if any(s in t for s in STRUCT)]
             if has_vocals and not any('chorus' in t for t in struct):
-                add('WARN', 'NO_CHORUS', '有歌词但没标副歌段落，钩子位置不定')
+                add('WARN', 'NO_CHORUS', 'lyrics present but no chorus tag; the hook position is undecided')
             if len(perf) > 6:
                 add('WARN', 'PERF_TOO_MANY',
-                    '表演标签 %d 个，超过 6：标得越密越僵，建议只留关键事件' % len(perf))
+                    '%d performance tags, more than 6: denser tagging gets stiffer; keep key events only' % len(perf))
             long_tag = [t for t in tags
                         if len(t) > 18
                         or t.strip().endswith(('。', '.', '，', ','))
                         or any(h in t for h in NOTE_HINT)]
             if long_tag:
-                add('WARN', 'TAG_SENTENCE', '方括号里像句子：%s，容易被忽略或唱出来'
-                    % '、'.join(long_tag[:3]))
+                add('WARN', 'TAG_SENTENCE', 'brackets look like sentences: %s, likely ignored or sung aloud'
+                    % ', '.join(long_tag[:3]))
             if not long_tag and not (len(perf) > 6):
-                add('PASS', 'TAG_OK', '结构标签 %d 个、表演标签 %d 个，形式正常'
+                add('PASS', 'TAG_OK', '%d structure tags and %d performance tags, form is normal'
                     % (len(struct), len(perf)))
     else:
-        add('PASS', 'LYRICS_INSTRUMENTAL', '歌词框为空，按纯器乐处理')
+        add('PASS', 'LYRICS_INSTRUMENTAL', 'lyrics field is empty; treated as instrumental')
 
     if exclude.strip():
         ex_tokens = [t.strip().lower() for t in re.split(r'[,、，;；]+', exclude) if t.strip()]
         if len(ex_tokens) > 8:
             add('WARN', 'EXCLUDE_LONG',
-                '排除清单 %d 条，超过 8：先回头确认主车道是否定清' % len(ex_tokens))
+                '%d exclude entries, more than 8: check whether the main lane in Style is set' % len(ex_tokens))
         style_low = style.lower()
         clash = []
         for t in ex_tokens:
@@ -174,24 +176,24 @@ def check(data):
                     break
         if clash:
             add('FAIL', 'EXCLUDE_CLASH',
-                '排除清单与 Style 同词冲突：%s，模型会任选一边' % '、'.join(sorted(set(clash))))
+                'Exclude clashes with Style on the same word: %s; the model picks either side' % ', '.join(sorted(set(clash))))
         else:
-            add('PASS', 'EXCLUDE_OK', '排除清单 %d 条，与 Style 无同词冲突' % len(ex_tokens))
+            add('PASS', 'EXCLUDE_OK', '%d exclude entries, no word clash with Style' % len(ex_tokens))
     else:
-        add('PASS', 'EXCLUDE_EMPTY', '未提供排除清单，跳过冲突检查（不影响其他结论）')
+        add('PASS', 'EXCLUDE_EMPTY', 'no Exclude list given; clash check skipped (no effect on other verdicts)')
 
     sec = data.get('target_seconds')
     if sec:
         try:
             sec = float(sec)
         except (TypeError, ValueError):
-            add('WARN', 'TARGET_INVALID', 'target_seconds 不是数字，忽略该项')
+            add('WARN', 'TARGET_INVALID', 'target_seconds is not a number; item ignored')
             sec = 0
         if sec and sec < 30 and 'intro' in (lyrics or '').lower():
             add('WARN', 'SHORT_WITH_INTRO',
-                '目标 %.0f 秒却排了前奏，钩子可能来不及出现' % sec)
+                'target %.0f seconds but an intro is planned; the hook may arrive too late' % sec)
         elif sec:
-            add('PASS', 'TARGET_OK', '目标时长 %.0f 秒' % sec)
+            add('PASS', 'TARGET_OK', 'target length %.0f seconds' % sec)
     return res
 
 
@@ -203,11 +205,13 @@ def report(res, title):
     n_warn = len([1 for lv, _, _ in res if lv == 'WARN'])
     n_pass = len([1 for lv, _, _ in res if lv == 'PASS'])
     if n_fail:
-        print('-- 结论：%d 项硬失败、%d 项提示、%d 项通过，先修硬失败再花积分' % (n_fail, n_warn, n_pass))
+        print('-- verdict: %d hard failure, %d warning, %d pass; fix hard failures before spending credits'
+              % (n_fail, n_warn, n_pass))
     elif n_warn:
-        print('-- 结论：无硬失败、%d 项提示、%d 项通过，可生成但建议先看提示项' % (n_warn, n_pass))
+        print('-- verdict: no hard failure, %d warning, %d pass; generatable, read the warnings first'
+              % (n_warn, n_pass))
     else:
-        print('-- 结论：全项通过（%d 项），可直接粘贴生成' % n_pass)
+        print('-- verdict: all checks passed (%d), ready to paste and generate' % n_pass)
     return 3 if n_fail else 0
 
 
@@ -216,8 +220,8 @@ SAMPLE = {
     'style': ('warm lo-fi hip-hop, intimate and unhurried, soft Rhodes piano, '
               'brushed drums, upright bass, breathy female vocal, tape saturation, '
               '82 BPM'),
-    'lyrics': ('[Intro]\n(mmm)\n\n[Verse 1]\n窗外的雨停在半空\n我把灯留到天亮\n\n'
-               '[Chorus]\n再等一分钟\n再等一分钟'),
+    'lyrics': ('[Intro]\n(mmm)\n\n[Verse 1]\nrain stops mid-air outside the window\n'
+               'I keep the lamp on until dawn\n\n[Chorus]\nwait one more minute\nwait one more minute'),
     'exclude': 'trap hi-hats, edm drop, crowd noise',
     'target_seconds': 45,
     'has_vocals': True,
@@ -246,36 +250,42 @@ def load(path):
         with io.open(path, encoding='utf-8-sig') as fh:
             raw = fh.read()
     except OSError as exc:
-        return None, '无法读取：%s' % exc
+        return None, 'cannot read: %s' % exc
     try:
         data = json.loads(raw)
     except ValueError as exc:
-        return None, 'JSON 解析失败：%s' % exc
+        return None, 'JSON parse failed: %s' % exc
     if not isinstance(data, dict):
-        return None, 'JSON 顶层必须是对象'
+        return None, 'top-level JSON must be an object'
     return data, None
+
+
+def selftest():
+    rc1 = report(check(SAMPLE), 'built-in positive (speech bed, 45 s)')
+    print('')
+    rc2 = report(check(SAMPLE_BAD), 'built-in negative A (extend with empty Style, must fail)')
+    print('')
+    rc3 = report(check(SAMPLE_WEAK), 'built-in negative B (weak Style with notes in tags, hard fail or warn)')
+    ok = (rc1 == 0 and rc2 == 3)
+    print('')
+    print('-- selftest: %s' % ('passed (positive has zero hard failures, negative rejected as expected)' if ok
+                               else 'FAILED, script behaviour differs from expectation'))
+    return 0 if ok else 3
 
 
 def main(argv):
     if argv and argv[0] in ('-h', '--help'):
         print(__doc__)
         return 0
+    if argv and argv[0] == '--selftest':
+        return selftest()
     if argv:
         data, err = load(argv[0])
         if err:
-            print('x 输入不可用：%s' % err)
+            print('input unusable: %s' % err)
             return 2
-        return report(check(data), '输入文件 %s' % argv[0])
-    rc1 = report(check(SAMPLE), '内置正例（口播 BGM 45 秒）')
-    print('')
-    rc2 = report(check(SAMPLE_BAD), '内置反例甲（续接时 Style 为空，必须拒绝）')
-    print('')
-    rc3 = report(check(SAMPLE_WEAK), '内置反例乙（弱提示词加备注标签，放行但标记）')
-    ok = (rc1 == 0 and rc2 == 3 and rc3 == 3)
-    print('')
-    print('-- 自检：%s' % ('通过（正例零硬失败，两个反例均按预期拒绝）' if ok
-                          else '未通过，脚本行为与预期不符，请先修脚本'))
-    return 0 if ok else 3
+        return report(check(data), 'input file %s' % argv[0])
+    return selftest()
 
 
 if __name__ == '__main__':

@@ -1,149 +1,155 @@
-# 07 · 判断回溯录（正册与反册）
+# Reference 03 · Judgment Ledger (Error Book and Success Book)
 
-## 要看什么
+An ordinary retrospective records "this time I hit a pit". Looking back later you see only the result, not how the thinking went wrong, so the same pit returns under new wording — because **what gets compared is the surface wording, and the wording is different every time**.
 
-一般的复盘记的是「这次踩了个坑」，回头翻只看到结果，看不到当时是怎么想错的。于是同一个坑换个说法就会再踩一次——因为**比对的是字面，而字面每次都不一样**。
+This reference changes the unit of record from "pit" to "judgment": not only where it went wrong, but **what was wrongly trusted, what was ignored, and why it was not thought of**. Next time the lookup compares the shape of the misjudgment, not the words.
 
-这一份把记录单位从「坑」改成「判断」：不只记错在哪，还要记**当时误信了什么、忽略了什么、为什么没想到**。下次回查时比对的就不是字面，而是**想错的形状**。
+It also adds an easy-to-miss column: recording only failures makes people more and more conservative, so good practice is recorded too — **something done right that was not obvious goes in the success book as well**, with the condition under which it stops working.
 
-再补一个容易缺的口：只记失败会让人越来越保守，所以好用的做法也要记——**做对了而且不是显而易见的，同样入册**，并写清它在什么情况下会失效。
+## Evidence
 
-## 怎么做
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's ledger rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Two error types, entry template, eight-step loop, outcome gate, cross-references | Verified (package internal) | 2026-12-18 |
+| Initial registered entries in this file | ERR-001 to ERR-003, SUC-001 | 银橙AI | 2026-12-18 | Real misses and one reusable method from earlier deliveries | Verified (package internal) | 2026-12-18 |
 
-### 第 1 步：两类错误分开记
+Any entry added later must pass the outcome gate in section 5 and be numbered from the current maximum; never number from memory.
 
-| 类型 | 什么时候用 | 要写什么 |
+## 1 Step 1: record the two error types separately
+
+| Type | When it applies | What to write |
 |---|---|---|
-| 事实型 | 某样东西的真实行为跟想的不一样 | 原因与正确做法 |
-| 判断错型 | 当时看错了证据，或者忽略了反面例子 | 原因、正确做法，外加三栏 |
+| Factual | Something in the world behaves differently from what was believed | Cause and correct practice |
+| Judgment error | The evidence was misread, or a counterexample was ignored | Cause, correct practice, plus three columns |
 
-三栏指：**当时看错了什么**（误信了哪个信号、忽略了哪个反面例子）、**正确的判断标准**（要能证伪）、**为什么没想到**（认识上的缺口）。
+The three columns: **what was misread** (which signal was trusted, which counterexample ignored), **the correct standard** (falsifiable), **why it was not thought of** (the gap in reasoning).
 
-不许把判断错型标成事实型来跳过三栏——那三栏正是防止「同样形状的错判再犯」的关键。
+Never downgrade a judgment error to a factual one to skip the three columns — those columns are what prevents the same-shaped misjudgment from recurring.
 
-### 第 2 步：条目模板
+## 2 Step 2: entry template
 
-| 字段 | 内容 |
+| Field | Content |
 |---|---|
-| 编号 | 反册用 ERR 加序号，正册用 SUC 加序号；新编号先翻一遍已有条目取最大号加一，不许凭记忆接着写 |
-| 标题 | 一句话说清「什么场景加什么原因加什么后果」 |
-| 类型 | 事实型或判断错型 |
-| 什么时候会碰上 | 做哪类事的时候会触发 |
-| 原因 | 真实原因，不是表面现象 |
-| 当时看错了什么 | 判断错型必填 |
-| 正确的判断标准 | 判断错型必填，且要能被推翻 |
-| 为什么没想到 | 判断错型必填 |
-| 错的做法与对的做法 | 分别写清，累计犯过几次 |
-| 下次怎么提前避开 | 具体动作 |
-| 还作不作数 | 作数、待复核或已失效，附最近复核日期 |
+| ID | ERR plus number in the error book, SUC plus number in the success book; scan existing entries first and take the maximum plus one, never number from memory |
+| Title | One sentence: scenario + cause + consequence |
+| Type | Factual or judgment error |
+| When it is hit | Which kind of work triggers it |
+| Cause | The real cause, not the surface symptom |
+| What was misread | Required for judgment errors |
+| Correct standard | Required for judgment errors; must be falsifiable |
+| Why not thought of | Required for judgment errors |
+| Wrong practice vs right practice | Each stated separately; count how many times it has happened |
+| How to avoid next time | A concrete action |
+| Still valid? | Valid, pending review or expired, with the last review date |
 
-正册比反册多一栏：**什么时候会失效**（什么情况变了这条就不管用了）。
+The success book has one field the error book does not: **when it stops being valid** (what change makes the entry no longer apply).
 
-### 第 3 步：八步闭环
+## 3 Step 3: the eight-step loop
 
-| # | 环节 | 做什么 | 不做的后果 |
+| # | Stage | What to do | Consequence if skipped |
 |---|---|---|---|
-| 1 | 动手前先查 | 碰上哪类事就先翻册再动手 | 同样的坑换个说法再踩一次 |
-| 2 | 定向翻 | 按关键词只翻命中的那几条，不全量翻 | 翻一堆无关条目，或者漏读导致误判「没这个坑」 |
-| 3 | 新坑当场记 | 过门槛就落条目，不等到对话末尾 | 挣扎过程丢了，下次重来 |
-| 4 | 编号不撞车 | 翻一遍取最大号加一，落盘后确认没重复 | 撞号，翻到别人的条目 |
-| 5 | 索引是入口 | 条目与索引保持一致，靠索引找 | 条目找不到等于白写 |
-| 6 | 翻到就复核 | 顺手确认「正确做法」现在还作不作数 | 条目悄悄失效，越常用的错内容越没人发现 |
-| 7 | 归档评审 | 只在批次收尾或单条太长时评审；常用的不因为条数被挪走 | 册子越来越臃肿，或者常用的被误挪 |
-| 8 | 处置出口 | 每个候选条目都要有结论，可撤销 | 候选每轮重复提示，变成噪音没人看 |
+| 1 | Look up before acting | Check the ledger before starting the kind of work it covers | The same pit, reworded, is stepped in again |
+| 2 | Targeted lookup | Search by keyword and read only matching entries, not the whole book | Noise, or a missed entry leads to "this pit does not exist" |
+| 3 | Record a new pit on the spot | Write the entry as soon as it clears the gate, not at the end of the chat | The struggle is lost and repeated next time |
+| 4 | No colliding IDs | Scan existing entries, take max plus one, verify after writing | Duplicate IDs; looking up hits someone else's entry |
+| 5 | Index is the entry point | Keep entries and index consistent; find by index | An entry that cannot be found is as good as unwritten |
+| 6 | Review when read | On reading an entry confirm the correct practice still holds | Entries silently expire; the most-used wrong content is noticed last |
+| 7 | Archive review | Only at batch close or when an entry gets too long; do not move common entries because of count | The book bloats, or common entries are misplaced |
+| 8 | Disposal exit | Every candidate entry gets a conclusion and is revocable | The same candidates reappear every round as noise |
 
-### 第 4 步：成果门槛（一票否决）
+## 4 Step 4: outcome gate (one-vote veto)
 
-事没做成、没解决、验证没过、被退回要大改、反复试没形成闭环的，**一律不入册**。理由很简单：**挣扎过程不是经验，「花了很久」不构成记录的理由。**
+If the thing was not done, not solved, failed verification, sent back for a major redo, or went through repeated attempts without closing the loop, **it is never recorded**. Reason: **the struggle is not experience; "it took a long time" is not a reason to record.**
 
-过了成果门槛，再满足任一条才写：排查耗时长、来回次数多、或者**导致了返工的错误**（不管花了多久）。
+After passing the outcome gate, one of these must also hold: the investigation took long; there were many back-and-forth rounds; or **it caused a rework-causing error** (regardless of time spent).
 
-入册还要同时满足四条：有明确的复用价值；能让下次更快定位或决策；含不是显而易见的信息；能抽象成换个项目也用得上的方法或标准。**抽象不等于删内容**——具体内容留着当证据，被抽象的只是结论的适用范围。
+Recording also requires four conditions at once: clear reuse value; makes the next lookup or decision faster; contains non-obvious information; can be abstracted into a method or standard usable in another project. **Abstraction does not mean deleting detail** — concrete content stays as evidence; only the scope of the conclusion is generalized.
 
-### 第 5 步：翻到就复核
+## 5 Step 5: review when read
 
-每次翻到并读取条目时，顺手确认「正确做法」现在还作不作数：系统版本、软件版本、他的机器环境变了，条目可能已经失效。失效或记错就当场改；还作数就只刷新复核日期；这次真的又碰上了就把碰上次数加一。没翻到不用挨个查，也不自动改。
+Each time an entry is read, confirm its "correct practice" still holds: system version, software version or the user's environment may have changed and the entry may have expired. If expired or wrong, fix it on the spot; if still valid, refresh the review date; if it was actually hit again, increment the hit count. Do not audit all entries every time, and do not edit automatically.
 
-两条结论打架时**不许粗暴二选一**：先判断是不是适用情况本来就不一样（版本、系统、前提、触发条件），确实不一样就各自写清适用边界并互相引用；只有一条被证明错了而且没有适用场景时才改或合并。
+When two conclusions conflict, **do not choose one bluntly**: first check whether their conditions differ (version, system, premise, trigger). If they do, write each scope and cross-reference them; only when one is proven wrong with no applicable scenario may it be changed or merged.
 
-### 第 6 步：指标要有出口
+## 6 Step 6: every reminder needs an exit
 
-**新增任何会「列出候选」的检查项或提醒，必须自带出口**：能消掉、能撤销，而且消掉过几次要看得见。判定不处理的，要在条目后追加一段写明理由，删掉那段就恢复候选。
+**Any new check or reminder that "lists candidates" must come with its own exit**: it can be dismissed, it can be revoked, and how many times it was dismissed must be visible. A dismissed item gets a reason appended; deleting that paragraph restores the candidate.
 
-理由：没有出口的提醒，每轮都会把同一批候选翻出来念一遍，用不了几轮就没人看了。**没有出口的提醒等于没做完。**
+Reason: a reminder with no exit re-lists the same candidates every round; after a few rounds nobody reads it. **A reminder without an exit is unfinished work.**
 
-### 第 7 步：两册互相补
+## 7 Step 7: the two books reference each other
 
-落反册条目时，如果它的「正确做法」已经满足正册准入（验证过、不显而易见、可复用三条全中），就必须同步落一条正册，两册互相引用编号；只有那个正确做法依赖这次的具体情况、换个场景就不成立时才免，免了要在反册里注明「正解不单独成条」。
+When writing an error-book entry, if its "correct practice" already satisfies success-book admission (verified, non-obvious, reusable — all three), add a success-book entry and cross-reference the IDs. Only when the practice depends on this specific situation and fails elsewhere may it be omitted, and then the error entry states "right answer not recorded separately".
 
-## 已登记条目
+## 8 Registered entries
 
-下面这些来自真实的历次交付，作为初始册内容。
+These come from real past deliveries and form the initial book.
 
-### ERR-001 · 用户说「没反应」就当成程序崩了
+### ERR-001 · "No response" treated as a crash
 
-- 类型：判断错型
-- 什么时候会碰上：用户反馈「运行没反应」「点了没动静」时
-- 原因：程序可能是正常执行完但没输出、输出被刷走了、或者压根没启动成功
-- 当时看错了什么：把「没看到结果」等同于「程序出错」，直接去找代码里的错
-- 正确的判断标准：先确认程序到底有没有跑起来、跑完退出码是多少、输出去了哪里，再谈修
-- 为什么没想到：习惯从报错入手，而这里根本没有报错
-- 错的做法：拿着「没反应」去猜代码哪里写错，反复改了不相干的地方
-- 对的做法：先让他把运行后屏幕上出现的**全部内容**原样贴回来，含命令行窗口里的每一行；再判断是没启动、没输出还是输出看不见
-- 下次怎么提前避开：交付时就写清「跑完之后应该看到哪几行」，他一比对就知道有没有跑起来
-- 还作不作数：作数
+- Type: judgment error
+- When hit: when the user reports "it did nothing" or "clicked and nothing happened"
+- Cause: the program may have finished normally with no output, output was scrolled away, or it never started
+- What was misread: treating "no visible result" as "the program errored" and going straight to code bugs
+- Correct standard: first confirm whether it started, what the exit code was and where output went; only then talk about fixes
+- Why not thought of: habit starts from an error message, and here there was none
+- Wrong practice: guessing at code while "no response" was only a symptom
+- Right practice: ask the user to paste everything on screen after running it, every line; then decide: not started, no output, or invisible output
+- How to avoid next time: every delivery states "after running, you should see exactly these lines" so the user can compare
+- Still valid: yes
 
-### ERR-002 · 只在自己造的样例数据上试通就交付
+### ERR-002 · Tested only on self-made sample data before delivering
 
-- 类型：判断错型
-- 什么时候会碰上：程序在自己造的数据上跑得很顺时
-- 原因：样例数据是自己按程序能处理的方式造的，天然绕开了真实数据的毛病
-- 当时看错了什么：把「样例跑通」当成「他的数据也能跑通」
-- 正确的判断标准：必须用他真实数据的一段跑一遍才算；拿不到真实数据就明说这一项没验证
-- 为什么没想到：造样例时无意识地避开了麻烦，看起来一切正常
-- 错的做法：交付时说「已测试通过」
-- 对的做法：要么要一段真实数据试，要么在交付里写明「只用了样例数据试过，你的真实数据请先验一份」
-- 下次怎么提前避开：交付说明里必须写清「用的是什么数据试的」
-- 还作不作数：作数
+- Type: judgment error
+- When hit: when the program runs smoothly on samples made by the author
+- Cause: the sample was shaped to fit what the program handles, naturally bypassing problems in real data
+- What was misread: taking "sample passed" as "their data will pass"
+- Correct standard: must run one piece of the user's real data; if unavailable, say the item is unverified
+- Why not thought of: the sample avoided trouble unconsciously, so everything looked normal
+- Wrong practice: delivering with "tested and passed"
+- Right practice: either obtain a piece of real data, or write in the delivery "tested only on sample data; check one real input first"
+- How to avoid next time: delivery notes state which data was used for testing
+- Still valid: yes
 
-### ERR-003 · Windows 上中文内容与换行导致的隐性故障
+### ERR-003 · Hidden failures on Windows with non-ASCII content and line endings
 
-- 类型：事实型
-- 什么时候会碰上：程序在中文环境的 Windows 上读写文件时
-- 原因：默认编码与换行符在不同系统下不一致，中文路径与中文内容可能被静默写坏
-- 正确做法：读写文件时显式指定编码；跨系统交付的文件统一换行符；路径含中文时先做一次最小验证
-- 下次怎么提前避开：交付前用一段中文数据实跑一次，并回读确认内容没变
-- 还作不作数：作数
+- Type: factual
+- When hit: reading and writing files in a Chinese-locale Windows environment
+- Cause: default encoding and line endings differ across systems; non-ASCII paths and content can be silently corrupted
+- Correct practice: specify encoding explicitly on file I/O; normalize line endings for cross-system deliverables; run a minimal test first when paths contain non-ASCII characters
+- How to avoid next time: run once with a non-ASCII sample and read it back to confirm the content is unchanged
+- Still valid: yes
 
-### SUC-001 · 先探测环境再决定用什么
+### SUC-001 · Probe the environment first, then choose what to use
 
-- 类型：方法型
-- 场景：要决定用什么语言或运行时来实现时
-- 做法：先跑环境探测，列出他机器上现成可用的运行时，优先选用已有的而不是要他新装，同时准备一条不用装东西的退路
-- 验证证据：历次交付中，走这条路的都在他机器上一次跑通；跳过探测直接选型的，多次出现「装不上」或「装完跑不起来」
-- 什么时候会失效：他要的东西确实只能用特定运行时实现，或他明确表示可以接受新装环境
+- Type: method
+- Scenario: when deciding which language or runtime to implement in
+- Practice: probe first, list the runtimes already on the user's machine, prefer what exists to installing something new, and prepare a path that needs no install
+- Evidence: in past deliveries, all that followed this path ran first time on the user's machine; those that skipped probing repeatedly failed to install or failed after install
+- When it expires: the deliverable truly can only be built on a specific runtime, or the user agrees to install new software
 
-## 硬约束
+## Worked Example
 
-1. 判断错型必须写全三栏，不得降级为事实型来逃避。
-2. 没过成果门槛的不得入册。
-3. 新编号须翻一遍已有条目取最大号加一，不得凭记忆接着写。
-4. 翻册须定向读取命中条目，不得全量翻。
-5. 翻到条目须顺手确认其正确做法是否仍作数。
-6. 两条结论打架须先判断是否适用情况不同，不得粗暴二选一。
-7. 新增检查项或提醒必须自带出口，消掉次数可见。
-8. 正解满足准入的须同步落正册并互相引用。
-9. 不得记录密码、口令、个人信息与内部路径。
+A batch rename of 12 files was done in place; 3 files without a baseline were overwritten and the originals were unrecoverable. The author wants to record it.
 
-## 自检清单
+| Field | Value |
+|---|---|
+| ID | Scan shows current maximum ERR-003 and SUC-001; next error entry is ERR-004 |
+| Title | "Batch rename treated as low-risk: 3 unbacked-up files overwritten with no rollback" |
+| Type | Judgment error (not factual: nothing about the file system was unknown) |
+| What was misread | Trusted "rename is a simple operation" as a low-risk signal; ignored that 3 files had no copy |
+| Correct standard | Any operation that overwrites existing user files requires a baseline copy and a rollback line first |
+| Why not thought of | Routine operations are assumed harmless, so the overwrite scenario was never checked |
+| Cross-ref | The correct practice already satisfies success-book admission → write SUC-002 and reference ERR-004 in both entries |
+| Outcome gate | The task closed after restore of the remaining 9 files from the source directory; verification passed → gate open |
 
-- 这次若踩了坑，已分清是事实型还是判断错型
-- 判断错型三栏已写全，判断标准能被推翻
-- 成果门槛已过（已解决、已验证、已形成闭环）
-- 编号已翻过一遍取最大号加一，没撞号
-- 条目已落入索引，能定向找到
-- 翻到时已确认正确做法是否还作数
-- 若与既有条目打架，已判断是否适用情况不同
-- 若新增了检查项，已配好出口
-- 正解满足准入的已跨册互相引用
-- 没写入密码、口令、个人信息与内部路径
+## Common Misjudgments
+
+1. Recording a judgment error as factual: then the three columns (misread / standard / why not thought of) are skipped, and the same shape returns. The type is decided by whether evidence was misread, not by how simple the cause sounds.
+2. Numbering from memory: collisions and gaps appear silently. Scan the file, take max plus one, verify after writing.
+3. Recording work that failed outright: a struggle that never closed is not experience. Pass the outcome gate first; only then apply the extra conditions.
+4. Recording only failures: the book drifts conservative and the user loses the practices that actually worked. Add the success book, including its expiry condition.
+5. Reading the whole ledger before every task: slow and noisy. Search by keyword, read the hits, confirm validity.
+6. Letting an expired entry stand because it was not hit recently: the oldest entries mislead the most. On reading, confirm the correct practice still holds and update or fix it.
+7. Adding a standing reminder with no way to dismiss it: every round repeats the same list until ignored. Give it an exit, record dismissals and reasons, make it revocable.
+8. Bluntly picking one of two conflicting entries: one gets deleted while its scenario still exists. Check whether the conditions differ first, then keep both with scopes and cross-references.

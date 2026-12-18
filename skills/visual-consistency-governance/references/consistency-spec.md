@@ -1,59 +1,44 @@
-# 画面一致性规范（六维度）
+# Consistency Spec: Six Dimensions and Lock Points
 
-## 一、六个维度的定义与判据
+## Evidence
 
-一致性的比较单位是「同一要素在相邻两镜之间是否可被观众认作同一物」。六个维度按下表逐项判定，每一项都必须落到可量化依据。
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| Consistency rulebook | v1.0.2 | 银橙AI | 2026-12-18 | Six weighted dimensions, asset lock points, delivery interface | Verified (package internal) | 2026-12-18 |
+| rework-threshold.md, color-and-lighting-continuity.md, character-and-camera-continuity.md in this skill | v1.1 | 银橙AI | 2026-12-18 | Thresholds, color/lighting, character/camera rules | Verified (package internal) | 2026-12-18 |
+| Consistency fixture | package example | 银橙AI | 2026-12-18 | Four-shot sequence review | Illustrative fixture | 2026-12-18 |
 
-| 维度 | 判定对象 | 可量化判据 | 责任成员 |
+## 1. Six dimensions and weights
+
+| ID | Dimension | What is judged | Weight |
 |---|---|---|---|
-| 面部 | 脸型、五官比例、肤色、年龄感 | 与角色设定卡正面参考的相似度，眼距与下颌线是否可辨为同一人 | 角色资产工程师 |
-| 造型 | 发型、发色、妆造、配饰 | 发际线形状、刘海分缝方向、饰品数量与位置 | 角色资产工程师 |
-| 服装 | 款式、颜色、材质、状态 | 领型、袖长、纽扣数量、污损与褶皱位置 | 角色资产工程师 |
-| 场景 | 空间结构、家具、墙面、门窗 | 家具相对位置、门窗开合、墙面装饰数量 | 场景连续性设计师 |
-| 道具与光位 | 手持物、桌面物、光源方向、时态 | 道具数量与左右手、影子朝向、窗外天色 | 场景连续性设计师 |
-| 色调与风格 | 色板、对比度、质感、颗粒 | 主色色值区间、黑位、饱和度区间、质感类型 | 色调风格锁定 |
+| C1 | Character identity | Face, proportions, age, hairstyle, distinctive marks | 25% |
+| C2 | Costume and props | Costume states, accessories, carried items, injury/status marks | 15% |
+| C3 | Color and lighting | Palette, key/fill direction, color temperature, grade, exposure | 15% |
+| C4 | Environment and set | Layout, architecture, time of day, weather, background action | 15% |
+| C5 | Camera and screen direction | Axis, eyeline, shot size, lens/height, movement direction | 15% |
+| C6 | Style and rendering | Line weight, shading, texture, UI/VFX language, finish | 15% |
 
-判定顺序固定为：先面部与造型，再服装，再场景与道具，最后色调。原因很实际：前三项决定观众是否认得出人，后三项决定观众是否相信这个地方。人认不出，后面的比对没有意义。
+Scores per dimension 0-4 (0 broken, 4 fully consistent); weighted total maps to pass / conditional / rework. Weights can be adjusted per production with written approval, and the chosen weights appear on every report.
 
-## 二、资产锁定时点
+## 2. Asset lock points
 
-资产不是「有空再整理」，而是必须在下一个环节开始前完成。错过时点，后面所有镜头都建立在流沙上。
+Lock reference sheets before shot production: character model/state sheet at script lock; costume/prop states at storyboard lock; environment layout and color script at set lock; style guide and render samples at pipeline lock. A lock is a dated artifact with an owner and version. Changes after lock need a change request that lists affected shots and cost; urgent fixes are still allowed but logged. Shot lists reference state IDs and setup IDs, not prose descriptions.
 
-| 时点 | 必须完成的锁定 | 未完成的后果 |
-|---|---|---|
-| 开机前 | 角色设定卡（正面、侧面、背面、三种表情） | 每个镜头重新描述长相，必然漂移 |
-| 进场前 | 场景资产包（主视角、平面关系、材质与色板） | 同一空间每次生成都重新发明 |
-| 分镜定稿前 | 每镜参照物清单（站位、持物、背景锚点） | 生成结果无法判对错，只能靠感觉 |
-| 生成前 | 提示词白名单与注入参数 | 模型自由发挥，风格随机 |
-| 剪辑前 | 六项检查全过或已开返工单 | 带病进入剪辑，返工成本翻倍 |
+## 3. Delivery interface and cross-discipline handoff
 
-## 三、跨环节交付接口
+Each department delivers a consistency package: design state sheets (character, costume, props, color script), shot list with setup logs, camera map with axis and eyeline notes, light log per setup, and a change log. 2D, 3D, VFX and UI teams compare against the same locked references at the same pipeline stage (raw/pre-grade/final). Mixed-media productions define how 2D, 3D and live plates are matched: shared color script, same grade stage, shared lens/scale reference. Any deliberate deviation is recorded with narrative reason and approved by the director or supervisor.
 
-成员之间不靠口头传递，靠固定文件。接口字段一旦定下，上游不得随意增删。
+## Worked Example
 
-| 上游 | 交付物 | 下游 | 下游怎么用 |
-|---|---|---|---|
-| 角色资产工程师 | 角色资产包 | 分镜审校 | 取角色标识写入每镜锁定清单 |
-| 场景连续性设计师 | 场景资产包与道具表 | 分镜审校 | 取场景标识与锚点物写入锁定清单 |
-| 分镜审校 | 每镜锁定清单 | 生成执行 | 按清单逐项注入参照 |
-| 色调风格锁定 | 风格锁定包 | 生成执行与剪辑 | 统一色板与 LUT，不逐镜调 |
-| 成片质检 | 质检报告与返工单 | 总控 | 判定放行或退回 |
+Four-shot dialogue scene, weights as above. Review: C1 character identity 4 (same face/hair model, no drift); C2 costume 3 (cuff unbuttoned in shot 3, deviation); C3 color/light 2 (key light flips screen side in shot 2, shadow direction inconsistent); C4 environment 4; C5 camera 3 (eyeline matches, one 20-degree cut below 30-degree rule); C6 style 4. Weighted: 4x.25 + 3x.15 + 2x.15 + 4x.15 + 3x.15 + 4x.15 = 1.0+0.45+0.30+0.60+0.45+0.60 = 3.40/4 = 85%. C3 is below acceptable threshold (score 2 = major inconsistency) so verdict conditional/rework for C3 and C2; shot 2 is re-lit or regraded, cuff fixed before final.
 
-## 四、口径约定
+## Common Misjudgments
 
-1. 颜色一律写色值区间，不写「偏冷」「偏暖」。
-2. 位置一律写相对关系，例如「沙发在门的左手边」，不写绝对坐标。
-3. 数量一律写整数，不写「若干」。
-4. 朝向一律以观众视角描述，避免左右混淆。
-5. 时间态一律写「日、夜、黄昏、雨」，不写「晚上一点」这类无法在画面中验证的表述。
-
-## 五、混合形态的额外约定
-
-真人拍摄与AI生成混用时，一致性判定以真人素材为参照基准，AI 片段向真人靠，不允许反向让真人迁就模型。原因是真人素材不可重拍，模型可以重渲。
-
-## 六、禁止事项
-
-1. 禁止用「同一个提示词」当作一致性保证，提示词相同不等于结果相同。
-2. 禁止跨镜头复用同一张图当作不同机位，观众能看出是同一张。
-3. 禁止在未锁定的场景里追加新道具，新道具必须回写道具表。
-4. 禁止用后期磨皮与换脸掩盖资产缺失，越掩越假。
+1. Treating consistency as a feeling rather than a scored decision. Without dimension-level scores, feedback becomes taste arguments; use the sheet and weights.
+2. Locking character sheets before the script is stable. Late design changes invalidate every approved shot; lock at the stated milestone and version artifacts.
+3. Applying one weight set silently for a stylized show vs realistic show. Make weights explicit and approved; do not change them retroactively to pass a shot.
+4. Comparing departments at different pipeline stages. VFX graded before plate LUT will drift; define the shared stage for all comparisons.
+5. Flagging deliberate narrative changes as errors. Record approved deviations with reason; unreviewed deviation is a defect.
+6. Using only average score to pass a shot. A very low dimension score (for example C1 = 1) triggers rework even if total is high; use both threshold and average.
+7. Forgetting to update references after an approved change. The old sheet keeps causing false defects; version the reference pack and notify all teams.

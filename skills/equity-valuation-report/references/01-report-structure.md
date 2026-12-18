@@ -1,62 +1,44 @@
-# 估值报告结构
+# Equity Valuation Report Structure
 
-报告固定十段，顺序不随意调整。每段先给结论句，再给依据。
+## Evidence
 
-## 一、封面
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| Report structure rulebook | v1.0.2 | 银橙AI | 2026-12-18 | Cover, disclaimer, conclusion, chapters 1-6 and appendices | Verified (package internal) | 2026-12-18 |
+| 02-chart-and-layout.md, 03-valuation-bridge-and-assumptions.md, 04-exhibits-and-appendix-templates.md in this skill | v1.1 | 银橙AI | 2026-12-18 | Charts, bridge, exhibits and QA | Verified (package internal) | 2026-12-18 |
+| Report outline fixture | package example | 银橙AI | 2026-12-18 | 18-page report map | Illustrative fixture | 2026-12-18 |
 
-公司全称 + 「股权估值报告书」+ 品牌/背景一行 + 估值机构 + 报告日期。封面不放数据指标。
+## 1. Fixed chapter order
 
-## 二、声明
+1. Cover: company, valuation date, currency, report title, version, preparer.
+2. Important notices and limiting conditions: purpose, basis of information, no duty to update, limits on use.
+3. Valuation conclusion: range, selected value, per-share value, method weighting, key assumptions.
+4. Chapter 1 Company overview: business, ownership, history, management, share data.
+5. Chapter 2 Industry and market: size, growth, competition, regulatory basics.
+6. Chapter 3 Valuation framework: methods selected and rejected, why.
+7. Chapter 4 Model and calculations: forecast, multiples, DCF, sensitivity.
+8. Chapter 5 Financial analysis: historical performance, margins, cash flow, balance sheet.
+9. Chapter 6 Risks and conclusion: key risks, falsifiers, next steps.
+10. Appendices: statements, assumptions register, peer set, cap table, sources.
 
-六条固定声明：机构独立客观、结论受假设限制、不构成准确性保证、仅基于提供资料、可比公司非完全相同、数据基准日。
+## 2. Writing rules
 
-## 三、估值结论
+Conclusion first, evidence second. Every number in the text appears in an exhibit; each exhibit is referenced in the text. Do not introduce new numbers in the conclusion that never appeared earlier. Use "we" or "this report" consistently, define acronyms at first use, and keep units and currency on every table. Separate facts, forecasts and market inputs with explicit labels; avoid adjectives such as conservative unless measured against a stated benchmark.
 
-必含五项，缺一不可：
+## 3. Length and reader fit
 
-1. 估值区间（低—高，亿元）。
-2. 取中值（亿元）。
-3. 适用倍数（区间 + 口径说明）。
-4. 估值基准年及其净利润（万元）。
-5. 方法（PE 为主，PS 交叉验证）。
+A valuation report should read in 15-30 minutes: 12-25 pages for a standard private-company valuation, with detailed tables in appendix. Executives read cover, conclusion and risks first. Put the one-page value bridge near the summary so the reader can see how enterprise value becomes per-share value before reading the model.
 
-可加一行估值锚定（如最近一轮融资投后估值与本次的溢价关系）。
+## Worked Example
 
-## 四、第一章 企业基本信息
+A 20-page report map: conclusion on page 2; company and industry chapters 3-6; valuation framework page 7; model and calculations pages 8-13; financial analysis pages 14-16; risks and next steps page 17; appendix exhibits 1-14 pages 18-20. QA finds the summary cites a 9.6% WACC not present in the model or exhibit; corrected to 10.0% before delivery. Units are USD millions on every financial table; per-share values in USD.
 
-工商信息表（名称、统一社会信用代码、法定代表人、注册资本/实缴、成立日期、注册地址、所属行业、员工人数）、企业资质、企业简介、主营业务与商业模式、股权结构、融资历程。
+## Common Misjudgments
 
-## 五、第二章 行业分析
-
-市场规模（逐年数据 + 复合增速）、政策拐点、竞争格局（集中度、国产替代）。
-
-## 六、第三章 估值图谱
-
-五维评分：行业环境、产品竞争力、管理团队、技术竞争力、风险管理，各给分与依据，最后给综合分。
-
-## 七、第四章 估值模型与测算
-
-方法对比表（PE 主、PS 交叉、DCF 参考及各自适用性）、可比上市公司表、估值测算表（PE → 估值）、敏感性矩阵。方法选择要说明为何不用 PB/DCF。
-
-## 八、第五章 收入与利润预测
-
-预测假设（增速、毛利率、费用率、税率）、2025—2029 利润预测表（收入到净利润逐行）。
-
-## 九、第六章 财务分析
-
-盈利能力（毛利率、净利率、销售费用率）、偿债能力（资产负债率、流动比率）、运营与资本结构、杜邦分析。
-
-## 十、第七章 关键假设与风险提示
-
-关键假设 4—5 条；风险提示 3—5 条（增长不及预期、利润率不及预期、倍数下移、数据待坐实）。
-
-## 十一、附件
-
-资产负债表、利润表关键科目（近一期）。
-
-## 结构与口径纪律
-
-- 估值结论必须与估值引擎测算一致，不得二次改数。
-- 预测年份统一加「E」后缀（2026E），已实现年份不加。
-- 金额单位统一（万元/亿元），倍数统一「x」。
-- 文末声明「仅为决策参考，不构成投资建议」。
+1. Starting the report with company history and burying the valuation conclusion. Readers want the value range and basis first; history supports it later.
+2. Writing numbers in the narrative that never appear in an exhibit. The report becomes unauditable and inconsistent versions slip through.
+3. Calling a point estimate "the value" without range or basis. Include low/base/high or a sensitivity range and explain the selected point.
+4. Using vague disclaimers that conflict with a firm conclusion. State scope and limits precisely; do not bury the disclaimer so deep that it is missed.
+5. Mixing currencies or units across chapters. A single currency and unit convention, repeated in table headers, avoids silent errors.
+6. Adding an appendix that no chapter references. Every appendix item should be cited where it matters; otherwise it is clutter.
+7. Leaving placeholder names or dates in a client-ready file. Run a final text pass for client name, valuation date, draft tags and version.

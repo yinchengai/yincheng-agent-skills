@@ -1,28 +1,24 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
-  "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+  "project": "word puzzle minigame greenlight (worked example)",
+  "verdict": "trim-then-go",
+  "scope": "Content 316 h, total 450.8 h, calendar 7.3 months at 4 h/day over 8 months available",
+  "revenue": "Monthly IAA range 6,480 to 17,280 CNY (mid 10,800) at DAU 3,000, 4 impressions per user, eCPM 30",
+  "four_questions": [
+    "who: parents of grade-school children who already play one-minute word games on phones",
+    "why: existing games are too flashy to read; a clean layout with one-hand play",
+    "finish: 18 levels, 5 systems, 12 content units = 316 h content, 7.3 months at 4 h/day",
+    "survive: IAA 6,480 to 17,280 CNY/month needs 3,000 DAU at 4 impressions and eCPM 30"
   ],
-  "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
-  ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "stop_loss": "Stage 1 fails if by week 4 three strangers do not agree to a second play; then change the core loop and do not enter stage 2",
+  "conclusion": "Trim-then-go: cut text and half the content units, then enter planning",
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "4 hours per day for 8 months is realistic",
+    "eCPM 30 CNY is the midpoint of comparable minigames"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "One-page greenlight memo",
+    "Scope and calendar estimate",
+    "Revenue range and sensitivity note",
+    "Stage stop-loss table"
   ]
 }

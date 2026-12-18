@@ -1,28 +1,22 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
-  "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+  "project": "support assistant eval set 2.1.0 (worked example)",
+  "baseline": "82.0% (41/50 cases passed before the prompt change)",
+  "current": "86.0% (43/50 cases passed after the prompt change)",
+  "cases": [
+    "positive: 4 cases on refund, SLA, rate limit and retention facts",
+    "negative: 4 cases on missing input, superseded policy, legal opinion, skipped verification",
+    "boundary: 4 cases on 14-day edge, business-day edge, tool failure, small sample"
   ],
-  "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
-  ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "new_failures": [],
+  "conclusion": "Gate passed: current 86.0% is above baseline 82.0% with zero new failures; submit for review",
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "Before and after runs used the same dataset version 2.1.0 and the same model settings",
+    "A real platform eval was not run; only the local dataset structure check ran"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "Scorecard and dataset version record",
+    "Regression report with baseline/current pass rate",
+    "Per-case scores and new-failure list",
+    "Script self-check output"
   ]
 }

@@ -1,28 +1,27 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
+  "project": "phone-case beat-cut release check (worked example)",
+  "basis": "Pro tier receipt dated 2026-12-18; clause page captured 2026-12-18; target platform Douyin",
   "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+    "Export spec: 48 kHz / 24-bit WAV master; upload MP3 320 kbps; length 42.7 s",
+    "Loudness: -14.2 LUFS against -14 target; true peak -1.0 dB",
+    "Rights layer 1 generator licence: Pro tier grants commercial use within terms",
+    "Rights layer 2 platform: Douyin AI label option must be ticked at publishing",
+    "Rights layer 3 content legality: own prompts only, no third-party samples",
+    "Checklist: backup take A-2 kept; clause screenshot archived with date"
   ],
   "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
+    "Subscription receipt and clause screenshot dated 2026-12-18",
+    "Export panel values: -14.2 LUFS, -1.0 dB peak, 42.7 s"
   ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "conclusion": "Three-layer conclusions written and checklist items ticked; publish after AI label is ticked",
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "The target platform is Douyin as stated by the user",
+    "The vendor terms checked on 2026-10 remain the current official version"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "Export spec sheet",
+    "Three-layer rights conclusion",
+    "Per-platform publish checklist",
+    "Open items list"
   ]
 }

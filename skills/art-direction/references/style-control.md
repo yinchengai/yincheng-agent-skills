@@ -1,96 +1,114 @@
-# 风格把控与色彩规范
+# Style Control and Color Standards
 
-## 一、风格锚点（一段话，逐字复用）
+## Evidence
 
-风格锚点是**唯一风格来源**。写出来后，所有提示词、评审与外包 Brief 都以它为依据，不允许"这次先这样"。
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's style-control rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Style anchor template, palette rules, luminance ladder, consistency checks, iteration convergence, reference images | Verified (package internal) | 2026-12-18 |
+| references/review.md | v1.0.1 | 银橙AI | 2026-12-18 | Review uses the anchor text verbatim as its basis | Verified (package internal) | 2026-12-18 |
+| scripts/verify_delivery.py | selftest 11 cases | 银橙AI | 2026-12-18 | Review basis and findings validation | Verified (selftest 11 pass) | 2026-12-18 |
+
+## 1 Style anchor (one paragraph, reused verbatim)
+
+The style anchor is the **single source of style**. Once written, every prompt, review and outsourcing brief refers to it; "let us do it differently this time" is not allowed.
 
 ```
-【风格锚点 v1】
-画风：<如 2D 手绘卡通 / 像素 / 国风水墨剪影 / 厚涂写实 / 低多边形 3D>
-视角：<正交侧视 / 45 度俯视 / 正面四分之三>
-光照：<左上主光 + 暖色补光 / 月光冷调背光 / 无方向平光>
-线宽：<统一 3px 手绘描边，外深内浅>
-质感：<哑光平涂 + 少量手绘笔触，无高光反射>
-比例：<Q 版三头身，头部占整体 40%>
-色彩倾向：<低饱和暖色为主，冷色仅用于阴影与背景>
-禁忌：<不出现在世艺术家的个人风格；不用渐变光晕；不写实解剖>
+[Style anchor v1]
+Art style:      <e.g. 2D hand-drawn cartoon / pixel / ink-wash silhouette / painterly realistic / low-poly 3D>
+View:           <orthographic side view / 45-degree top-down / three-quarter front>
+Lighting:       <top-left key + warm fill / cool moonlight backlight / flat even light>
+Line weight:    <uniform 3px hand-drawn outline, darker outside lighter inside>
+Texture:        <matte flat fill + light brush strokes, no specular reflection>
+Proportion:     <chibi three-head-tall, head about 40% of total height>
+Colour bias:    <low-saturation warm dominant; cool colours only for shadow and background>
+Taboos:         <no living artist's personal style; no gradient glow; no realistic anatomy>
 ```
 
-**检查项**：禁忌必须写，否则后续生成会漂。风格锚点不分 2D 与 3D，但 3D 项目的锚点要额外写**面数倾向**（低多边形硬边 / 次世代高模）与**材质倾向**（哑光 / 金属度强弱）。
+Check: taboos are mandatory, or later generation drifts. The anchor applies to both 2D and 3D, but a 3D project's anchor additionally states polygon tendency (low-poly hard edges / next-gen high poly) and material tendency (matte / metalness level).
 
-## 二、色彩板
+## 2 Palette
 
-| 角色 | 用途 | 色号（示例，实际以项目锚点为准） | 明度 |
+| Role | Use | Hex (example; project anchor prevails) | Luminance |
 |---|---|---|---|
-| 主色 | 主角 / 主按钮 | `#C97B3A` | 高 |
-| 辅色 | 次要元素 | `#5A6B4A` | 中 |
-| 强调色 | 交互反馈 / 高亮 | `#E8EDF2` | 最高 |
-| 危险色 | 伤害 / 警告 | `#C0392B` | 高 + 高饱和 |
-| 背景色 | 场景底色 | `#39485A` | 低（比主体低 2 档以上） |
-| 阴影色 | 统一暗部 | `#141A20` | 最低 |
+| Primary | Hero / main button | `#C97B3A` | High |
+| Secondary | Secondary elements | `#5A6B4A` | Mid |
+| Accent | Interaction feedback / highlight | `#E8EDF2` | Highest |
+| Danger | Damage / warning | `#C0392B` | High + high saturation |
+| Background | Scene base | `#39485A` | Low (at least 2 steps below subject) |
+| Shadow | Unified dark parts | `#141A20` | Lowest |
 
-**硬规则**：
+Hard rules:
 
-1. **主体与背景必须落在不同明度区间**（至少差 2 档），否则缩略图下必然糊；
-2. 同屏出现超过 3 种高饱和色 = 视觉噪音，压掉多余的；
-3. 同族对象（同一类怪物）**共用同一组辅色**，只换主色区分个体；
-4. 色号写进规格文档，不允许"凭感觉调"；
-5. **状态不能只靠颜色区分**：危险 / 禁用 / 增益除颜色外必须再有形状或图标差异，照顾色觉障碍玩家；
-6. 色值统一定义一次（十六进制），3D 项目还需注明用 sRGB 还是线性空间取值。
+1. **Subject and background must fall in different luminance bands** (at least 2 steps apart), or the thumbnail will blur.
+2. More than 3 high-saturation colours on one screen = visual noise; remove the extras.
+3. Same-family objects (one monster family) **share one secondary group** and differ only in primary.
+4. Hex values go into the spec document; "adjust by feel" is not allowed.
+5. **States never rely on colour alone**: danger / disabled / buff need a second difference in shape or icon for colour-vision-deficient players.
+6. Define each colour once (hex); for 3D state whether values are sRGB or linear.
 
-**提取现有资产色板**：按 2D 资产产出技能的色板提取口径取主色与占比（取前 8 色），用于对齐已有资产。
+Extracting a palette from existing assets: take the top 8 colours and their proportions per the 2D asset generation palette procedure, then align to them.
 
-## 三、明度阶梯（比色相更重要）
+## 3 Luminance ladder (more important than hue)
 
-| 层级 | 明度区间（L，0–100） | 用途 |
+| Layer | Luminance range (L, 0-100) | Use |
 |---|---|---|
-| 高光 | 80–95 | 金属 / 水面 / 强调 |
-| 主体亮面 | 60–80 | 受光面 |
-| 主体中间调 | 40–60 | 固有色 |
-| 主体暗部 | 20–40 | 背光面 |
-| 背景 | 10–35 或 75–90 | 与主体错开 |
-| 阴影 / 描边 | 5–20 | 统一轮廓 |
+| Highlight | 80-95 | Metal / water / accent |
+| Subject lit face | 60-80 | Lit side |
+| Subject mid-tone | 40-60 | Local colour |
+| Subject shadow | 20-40 | Shaded side |
+| Background | 10-35 or 75-90 | Kept apart from the subject |
+| Shadow / outline | 5-20 | Unified contour |
 
-**验证方法**：把成品图转灰度，若主体与背景仍清晰可分，明度层级就是合格的。3D 项目用同样的方法检查贴图灰度值，避免"渲染出来一片灰"。
+Verification: convert the finished image to grayscale; if subject and background remain clearly separable, the luminance hierarchy passes. For 3D, check texture grayscale the same way, to avoid "renders out all grey".
 
-## 四、一致性检查（三道）
+## 4 Consistency checks (three gates)
 
-| 检查 | 做法 | 不合格处理 |
+| Check | Method | On failure |
 |---|---|---|
-| **同族比对** | 同一类怪物全部排在一张图上看 | 统一线宽、比例与辅色 |
-| **同对象状态比对** | 常态 / 受击 / 攻击 三态并排 | 统一光照方向与描边策略 |
-| **跨类别比对** | 角色 + 场景 + UI + 特效同屏拼一张 | 统一色彩倾向与质感，避免 UI 与特效比角色更抢眼 |
+| Same-family comparison | Put one family of monsters on one sheet | Unify line weight, proportion and secondary colour |
+| Same-object state comparison | Normal / hurt / attack side by side | Unify light direction and outline strategy |
+| Cross-category comparison | Character + scene + UI + VFX on one screen | Unify colour bias and texture; keep UI and VFX from outshining characters |
 
-**工具**：按 2D 资产产出技能的接触表生成口径产出缩略图总览，正是为这三道检查服务的。
+Tooling: the thumbnail contact sheet produced per the 2D asset generation procedure serves these three checks.
 
-## 五、迭代收敛机制
+## 5 Iteration convergence
 
-用户反复迭代时，最容易出的问题是**改了这个忘了别的 / 已确认的又被改回去**。固定流程：
+When a user iterates repeatedly, the common failures are **fixing one thing and forgetting another / a confirmed item being changed back**. Fixed process:
 
-1. **版本号**：每次迭代 `_v1` → `_v2`，**旧版保留**（供回溯对比）。
-2. **只改指定部分**：用户说"只调头部比例"，就只动头部；不得顺手改配色或线宽。
-3. **已确认项冻结**：风格锚点中已确认的条目，未经明确要求**不得变更**；确需变更时先说明"这会推翻之前哪几项"。
-4. **变更记录**：每次改完记录「改了什么 / 为什么 / 影响哪些已产出资产」。
-5. **收敛判据**：连续两轮用户无实质修改意见 → 视为定稿，写入风格锚点版本号并冻结。
+1. **Version number**: each iteration `_v1` → `_v2`, keep the old version for comparison.
+2. **Change only what was asked**: if the user says "only adjust head proportion", touch only the head; do not also change palette or line weight.
+3. **Freeze confirmed items**: confirmed anchor entries do not change without an explicit request; if a change is truly needed, state first which earlier items it overturns.
+4. **Change record**: after each iteration record what changed, why, and which produced assets are affected.
+5. **Convergence criterion**: two consecutive rounds without substantive user comment → treated as final; write the anchor version number and freeze.
 
-> 一条经验：**先调好一张，再推进下一张**。批量生成 20 张再来回改风格，成本是单张迭代的十倍。
+One lesson: **get one image right first, then move to the next**. Generating 20 images and then revising the style costs ten times a single-image iteration.
 
-## 六、参考图使用方式
+## 6 Using reference images
 
-| 用户给的参考 | 正确用法 | 禁止 |
+| Reference given | Correct use | Forbidden |
 |---|---|---|
-| 某款游戏截图 | 提取**结构性特征**（视角、光照、比例、色彩区间）写成锚点 | 直接仿画该游戏的角色或场景 |
-| 某位画师作品 | 提取可描述的技法（线宽、笔触、明度处理） | 指定"模仿某画师个人风格" |
-| 受版权保护的 IP 形象 | 指出风险，给原创替代方向 | 生成或"换个颜色"规避 |
-| 3D 资产或引擎内截图 | 提取材质倾向与光照方案，换算成贴图与材质参数 | 直接把引擎截图当贴图用 |
+| A game screenshot | Extract **structural features** (view, lighting, proportion, colour range) into the anchor | Redrawing that game's characters or scenes |
+| An artist's work | Extract describable technique (line weight, brush, luminance handling) | Specifying "imitate that artist's personal style" |
+| A protected IP character | Point out the risk; offer an original alternative | Generating it or "changing the colour to avoid it" |
+| 3D asset or in-engine screenshot | Extract material tendency and lighting plan into texture and material parameters | Using the screenshot directly as a texture |
 
-**参考图定位**：参考图是**需求沟通工具**，不是生成目标。锚点才是我要复现的东西。
+**Position of reference images**: they are a **communication tool for requirements**, not the generation target. The anchor is what gets reproduced.
 
-## 七、风格锚点自检
+## Worked Example
 
-- 八个字段（画风 / 视角 / 光照 / 线宽 / 质感 / 比例 / 色彩倾向 / 禁忌）都写了，没有空项
-- 禁忌清单至少 3 条，且能对应到具体的失败表现
-- 色彩板 6 色都有色号与明度档，主体与背景差 ≥ 2 档
-- 状态类信息有颜色之外的第二种区分方式
-- 3D 项目已补面数倾向与材质倾向
-- 锚点原文能整段复制进提示词与外包 Brief，不需要二次改写
+Moonlit melon-field project, 2026-12-18.
+
+Style anchor v1 (excerpt): `Art style: Chinese ink-wash silhouette; View: orthographic side view, side-scrolling; Lighting: cool moonlight backlight + warm lantern points; Line weight: no outline, luminance separation, 1px rim on key contours; Texture: matte flat + light ink wash, no specular; Proportion: chibi three-head-tall, hero about 45% height; Colour bias: low-saturation cool overall, warm only for lanterns and interaction prompts; Taboos: no living artist's style; no gradient glow; no realistic anatomy; no high-saturation green.`
+
+Palette: Moon White `#E8EDF2` (highlight, highest), Ink Cyan `#2B3A44` (subject local, mid-low), Far Mountain `#39485A` (background, low), Lantern `#C97B3A` (accent, high), Inkstone `#141A20` (shadow, lowest), Bamboo Green `#5A6B4A` (vegetation, mid). Subject local L≈30 vs background L≈24 would be too close; the team moved Far Mountain to L≈20 and subject highlight to 65, giving a gap of 2 steps. Grayscale check: subject silhouette still separable at 10% thumbnail. State differences on buttons use shape (lantern icon) plus colour — passes rule 5.
+
+## Common Misjudgments
+
+1. Writing a style anchor without taboos: later generation drifts back to generic looks. Taboos are mandatory (at least three, each tied to a visible failure).
+2. Leaving subject and background less than 2 luminance steps apart: the thumbnail turns to mush. Test in grayscale and adjust one side.
+3. Letting the user "try another colour feel" mid-iteration and rewriting the whole anchor: earlier produced assets stop matching. Change only the requested part; record what it affects.
+4. Description-only palette with no hex values: two artists cannot hit the same colour. Write hex and luminance band into the spec doc.
+5. Encoding state only by colour: colour-blind players lose it. Add shape or icon differences.
+6. Treating a reference game screenshot as the target to copy: risk of infringing assets. Extract structural features into the anchor only.
+7. Allowing the reference artist's name to be written into prompts: that is imitation of a living artist's personal style and prohibited. Describe technique, not the person.
+8. Not keeping old versions: you cannot compare or roll back. Keep `_v1`, `_v2` and record the change log.

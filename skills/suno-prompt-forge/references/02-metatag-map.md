@@ -1,84 +1,112 @@
-# 02 · 段落与标签分级
+# Reference 02 · Sections and Tag Tiers
 
-## 要看什么
+## Evidence
 
-歌词框里两件事同时发生：写词，和给模型下指令。这两件事靠方括号标签区分，而标签的可信度分两档——**结构标签基本会被执行，表演标签只是被参考**。用错档位，就会出现「我明明写了要爆发，它还是平」的情况。
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's tag rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Section maps by duration, structure tags, performance tags, placement rules | Verified (package internal) | 2026-12-18 |
+| scripts/suno_prompt_lint.py | built-in self-check | 银橙AI | 2026-12-18 | Missing structure tag, missing chorus, too many performance tags, sentence-like tags | Verified (built-in sample) | 2026-12-18 |
+| SUNO lyrics-field tag conventions | current practice | SUNO community references | not re-read this session | Bracket tag syntax, section names | Name-level only | 2026-12-18 |
 
-| 档位 | 类型 | 例子 | 可靠度 |
+## 1 What to look at
+
+Two things happen at once in the lyrics field: writing words, and instructing the model. Bracketed tags separate them, and tags have two reliability tiers — **structure tags are mostly executed, performance tags are only referenced as suggestions.** Using the wrong tier produces "I wrote that it should explode but it stays flat".
+
+| Tier | Type | Examples | Reliability |
 |---|---|---|---|
-| 一档 | 结构标签 | 主歌、副歌、桥段、间奏、尾奏 | 高，段落骨架基本照做 |
-| 二档 | 表演标签 | 轻声、念白、合唱、停顿、半速 | 中低，视为建议，可能被忽略 |
-| 三档 | 描述性语句 | 「这里要很有感情地唱」 | 低，容易被当成歌词或直接忽略 |
+| 1 | Structure tags | verse, chorus, bridge, instrumental break, outro | High; the section skeleton is followed |
+| 2 | Performance tags | whispered, spoken, group vocal, pause, half-time | Medium to low; treated as suggestion, may be ignored |
+| 3 | Descriptive sentences | "sing this part with a lot of emotion" | Low; often read out as lyrics or ignored |
 
-## 怎么做
+## 2 Step 1: section map first, tags after
 
-### 第 1 步：先画段落地图，再贴标签
+Pick the template by target duration; section count must match length. Do not use a three-and-a-half-minute structure for a 45-second clip.
 
-按目标时长选模板，段落数与时长相匹配，别用三分半的结构去做四十五秒的片子。
-
-| 目标时长 | 段落地图 | 备注 |
+| Target length | Section map | Note |
 |---|---|---|
-| 15 秒 | 钩子段 + 尾音收 | 不要主歌，直接进最抓耳的四小节 |
-| 30 秒 | 前奏 + 主歌 + 副歌 | 副歌要落在第十五秒前后 |
-| 45 秒 | 前奏 + 主歌 + 预副歌 + 副歌 | 口播场景把副歌压到第二十秒后 |
-| 60 秒 | 主歌 + 副歌 + 短桥 + 副歌 | 第二次副歌要加层，否则听着没进展 |
-| 180 秒 | 前奏 + 主歌 + 预副歌 + 副歌 + 主歌 + 副歌 + 桥段 + 末副歌 + 尾奏 | 第三次副歌前必须有一次能量下探 |
+| 15 s | Hook section + tail | No verse; go straight to the catchiest four bars |
+| 30 s | Intro + verse + chorus | Chorus lands around second 15 |
+| 45 s | Intro + verse + pre-chorus + chorus | For speech beds, push the chorus after second 20 |
+| 60 s | Verse + chorus + short bridge + chorus | Second chorus must add a layer or it feels static |
+| 180 s | Intro + verse + pre-chorus + chorus + verse + chorus + bridge + final chorus + outro | A dip in energy is required before the third chorus |
 
-### 第 2 步：结构标签这样用
+## 3 Step 2: how to use structure tags
 
-| 标签 | 作用 | 写法要点 |
+| Tag | Role | Writing notes |
 |---|---|---|
-| Intro | 建立氛围 | 只在开场有明确任务时用；器乐前奏写清有没有人声 |
-| Verse | 叙事、低能量 | 句数控制在四到八句，长句会让咬字变赶 |
-| Pre-Chorus | 抬能量 | 四句以内，最后一句留白给副歌进 |
-| Chorus | 主题句 | 重复率要高，句短，别塞新信息 |
-| Bridge | 换视角 | 前后必须与副歌有明显对比，否则等于多一段主歌 |
-| Instrumental Break | 给器乐留空间 | 短视频场景常用来压时长 |
-| Outro | 收尾 | 收尾段不引入新素材，否则结束感被破坏 |
+| Intro | Establish atmosphere | Only when the opening has a clear job; state whether there are vocals |
+| Verse | Narrative, low energy | Four to eight lines; long lines rush the diction |
+| Pre-Chorus | Lift energy | At most four lines; last line leaves room for the chorus |
+| Chorus | Theme line | High repetition, short lines, no new information |
+| Bridge | Change of perspective | Must contrast clearly with the chorus, or it is just another verse |
+| Instrumental Break | Give instruments room | Often used for length control in short-video cuts |
+| Outro | Close | No new material in the outro, or the sense of ending breaks |
 
-### 第 3 步：表演标签放在事件之前
+## 4 Step 3: performance tags go before the event
 
-| 标签 | 什么时候用 | 放置位置 |
+| Tag | When to use | Placement |
 |---|---|---|
-| Whispered | 需要私密感的一句 | 紧贴那一句之前 |
-| Spoken | 念白段落 | 整段之前，不要逐句标 |
-| Group Vocal | 需要齐唱的副歌 | 副歌标签之后 |
-| Call and Response | 主唱与和声对答 | 对答段之前 |
-| Build-Up | 需要抬到落点 | 落点前一段 |
-| Drop | 需要重拍落下 | 紧跟抬升段 |
-| Half-Time | 需要突然变宽 | 段落开头 |
-| A Cappella | 需要清唱一刀 | 事件之前单独一行 |
+| Whispered | One line needing intimacy | Immediately before that line |
+| Spoken | Spoken-word section | Before the whole section, not per line |
+| Group Vocal | Chorus needing unison singing | After the chorus tag |
+| Call and Response | Lead and backing alternate | Before the alternating section |
+| Build-Up | Lift toward a landing | The section before the landing |
+| Drop | Heavy beat drop | Right after the build-up section |
+| Half-Time | Sudden widening | Start of the section |
+| A Cappella | A clean vocal-only break | Its own line before the event |
 
-### 第 4 步：遵守四条放置规则
+## 5 Step 4: four placement rules
 
-1. **一行一个标签**，标签独占一行，歌词写在下一行开始。
-2. **方括号里只放短标签**，不要写句子。句子式标签会被唱出来或直接忽略。
-3. **删掉给自己的备注**。写「这里先不要鼓」这种说明留在框里，模型很可能当歌词念出来。
-4. **表演标签不超过六个**。标得越密，整首越僵，反而不如少标几个关键位置。
+1. **One tag per line**; the tag owns its line and lyrics start on the next.
+2. **Only short tags in brackets**; no sentences. Sentence-like tags get sung or ignored.
+3. **Delete notes to yourself.** A remark like "no drums here yet" inside brackets is likely read out as lyrics.
+4. **At most six performance tags.** Denser tagging makes the whole track stiff; fewer, placed at key events, works better.
 
-## 常见误用
+## 6 Common misuse
 
-| 现象 | 根因 | 修法 |
+| Symptom | Cause | Fix |
 |---|---|---|
-| 副歌起不来 | 副歌歌词密度与主歌一样，或没有预副歌抬升 | 副歌减句、加重复、前面插四句预副歌 |
-| 标签被唱出来 | 方括号里写了句子或带标点 | 换成两三个词的短标签 |
-| 段落顺序乱 | 歌词框是一整段没有标签 | 先补结构标签再生成 |
-| 结尾很突然 | 有 Outro 但里面塞了新旋律 | 尾奏只减不加，重复尾句或纯器乐收 |
-| 整首平 | 表演标签贴满每一句 | 只保留三到六个关键事件 |
+| Chorus does not lift | Chorus has the same lyric density as the verse, or no pre-chorus | Shorten the chorus, add repetition, insert a four-line pre-chorus |
+| Tags sung out loud | Sentences or punctuation inside brackets | Replace with two- or three-word tags |
+| Section order scrambled | The lyrics field is one unlabelled block | Add structure tags first, then generate |
+| Ending is abrupt | An outro exists but contains new melody | Outro only subtracts: repeat the last line or end instrumentally |
+| Whole track is flat | Performance tags on every line | Keep three to six key events only |
 
-## 硬约束
+## Worked Example
 
-1. 结构标签是骨架，必须先标全；表演标签只在关键事件上标。
-2. 标签一律用方括号短词，禁止句子式标签与带标点的说明。
-3. 歌词框里不留任何给自己的备注。
-4. 段落数必须与目标时长匹配，不用长曲结构做短素材。
-5. 副歌的信息量必须低于主歌，否则副歌听不出是副歌。
+45-second commercial beat-cut clip. Structure map: Intro (2 s) + Verse 1 (4 lines) + Pre-Chorus (2 lines) + Chorus (4 lines) + Outro (tail).
 
-## 自检清单
+```
+[Intro]
+[Verse 1]
+sample lyric line one
+sample lyric line two
+sample lyric line three
+sample lyric line four
+[Whispered]
+sample lyric line five
+[Pre-Chorus]
+sample lift line one
+sample lift line two
+[Build-Up]
+[Chorus]
+short hook line
+short hook line
+short hook line again
+short hook line again
+[Outro]
+hook line repeated
+```
 
-- 段落地图与目标时长匹配
-- 结构标签齐全、顺序合理
-- 表演标签不超过六个，且都贴在事件前
-- 方括号里没有句子与标点
-- 歌词框里没有残留备注
-- 副歌比主歌更短、更重复
+Structure tags: 5 (`Intro`, `Verse 1`, `Pre-Chorus`, `Chorus`, `Outro`). Performance tags: 2 (`Whispered` immediately before one verse line, `Build-Up` right before the chorus) — under the cap of six. All tags are single short words without punctuation; no notes remain in brackets. Chorus lines are shorter and more repetitive than verse lines; the outro repeats the hook rather than adding material.
+
+## Common Misjudgments
+
+1. Writing descriptive sentences in brackets ("sing this with deep emotion"): they get read aloud or ignored. Use two-word tags like `[Whispered]` or `[Build-Up]`.
+2. Tagging every line with a performance tag: the track becomes stiff and the tags fight each other. Cap at six key events.
+3. Using the same structure for a 45-second clip as for a three-minute song: later sections get cut mid-phrase. Match the section map to the target length.
+4. Leaving the lyrics field as one unlabelled block: section order becomes uncontrolled. Add structure tags before generating.
+5. Treating `[Build-Up]` as a reliable command to raise energy alone: structure tags carry the skeleton; put the pre-chorus and shorter lines in place too.
+6. Adding new melody or lyrics in the `[Outro]`: the ending stops feeling like an ending. Only repeat or go instrumental.
+7. Leaving personal notes inside brackets: the model may sing them. Put notes outside the generated field.
+8. Writing the chorus longer and denser than the verse: it no longer reads as a chorus. Chorus is shorter and more repetitive.

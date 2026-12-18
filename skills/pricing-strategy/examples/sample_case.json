@@ -1,28 +1,53 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
+  "project": "doc portal pricing ladder",
+  "basis": "Self-serve SaaS, 3-20 person teams; pricing rulebook v1.0.2; illustrative fixture",
   "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+    "Value metric tied to converted documents",
+    "Three public tiers with clear buyer",
+    "Annual discount within 25% ceiling",
+    "Usage triggers communicate limits before block"
   ],
   "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
+    "Tiers $9 / $29 / $99 monthly; annual Pro $290 (16.7% off)",
+    "WTP survey suggests acceptable range $15-$38 for Pro-equivalent tier"
   ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "conclusion": "Test $29 Pro with annual discount 17%; grandfather existing customers for 60 days on any change",
+  "value_metric": "Converted documents per month, predictable from normal usage and grows with customer value",
+  "tiers": [
+    {
+      "name": "Starter",
+      "price_monthly": 9,
+      "features": [
+        "5 projects",
+        "30-day history"
+      ]
+    },
+    {
+      "name": "Pro",
+      "price_monthly": 29,
+      "features": [
+        "Unlimited projects",
+        "1-year history",
+        "Integrations"
+      ]
+    },
+    {
+      "name": "Team",
+      "price_monthly": 99,
+      "features": [
+        "5 seats",
+        "SSO and audit log",
+        "Priority support"
+      ]
+    }
+  ],
+  "annual_discount_pct": 16.7,
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "Self-serve buyer assumed; enterprise tier deferred until sales capacity exists"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "Model rationale",
+    "Tier table",
+    "Price test plan"
   ]
 }

@@ -1,28 +1,36 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
+  "project": "EXP-042 annual billing default",
+  "basis": "Baseline from billing dashboard last 28 days; card v1.0.2",
   "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+    "Hypothesis names single variable and audience",
+    "Primary metric and window fixed before launch",
+    "Guardrails and decision thresholds written on the card",
+    "Instrumentation QA completed with a test signup"
   ],
   "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
+    "Baseline annual-plan share 59%; MDE 6 pp; sample target 2,100 per arm",
+    "Checkout abandonment baseline 31.0%; guardrail limit 34.0%"
   ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "conclusion": "Run the 7-day card; ship if annual share rises at least 4 pp with abandonment under 34%",
+  "hypothesis": "Because 41% of monthly visitors choose monthly billing and churn at 6.8% monthly, making annual billing the visual default for new visitors will raise the annual-plan share of new paid subscriptions from 59% to 65% within 14 days without raising checkout abandonment above 32%",
+  "primary_metric": "Annual-plan share of new paid subscriptions within 14 days",
+  "baseline_pct": 59.0,
+  "mde_pp": 6.0,
+  "sample_per_arm": 2100,
+  "duration_days": 7,
+  "guardrails": [
+    "Checkout abandonment at or below 34%",
+    "Refund rate does not rise more than 0.3 pp"
+  ],
+  "decision_rule": "Ship if lift >= 4 pp and guardrails hold; iterate if 1-4 pp; stop if negative or guardrail breach",
+  "owner": "Growth PM",
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "Traffic estimate 300 per arm per day holds",
+    "Existing customers excluded from assignment"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "Completed experiment card",
+    "Sample-size calculation",
+    "Decision and rollout record"
   ]
 }

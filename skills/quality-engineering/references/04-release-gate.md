@@ -1,45 +1,81 @@
-# 04 · 回归基线与上线门禁
+# Reference 04 · Regression Baseline and Release Gate
 
-## 要看什么
+## Evidence
 
-回归基线管「重构与升级前别把好的改坏」，上线门禁管「别把坏的发出去」。两者都是清单活：清单之外不靠临场发挥。
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's release gate rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Baseline, four gate blocks, rollback three questions, observation window | Verified (package internal) | 2026-12-18 |
+| scripts/verify_delivery.py regression suite | 13 cases | 银橙AI | 2026-12-18 | Gate must cover regression, canary, monitoring, rollback | Verified (selftest 13 pass) | 2026-12-18 |
+| Release readiness practice (SRE / DORA references) | current | SRE and DORA references | not re-read this session | Progressive rollout, canary, rollback readiness | Name-level only | 2026-12-18 |
 
-## 怎么做
+## 1 What to look at
 
-### 第 1 步：回归基线
+The regression baseline guards against breaking what worked during refactors and upgrades; the release gate guards against shipping what is broken. Both are checklist work: outside the checklist, nothing is improvised on the spot.
 
-改动动手前先跑一轮现状检查并留档：关键路径手工清单或自动化用例、关键接口的输入输出快照。改完同口径复跑，结论只写「多了什么、少了什么」——不写「没问题」，问题要列名。基线覆盖不到的盲区明说在哪，不假装全绿。
+## 2 Step 1: regression baseline
 
-### 第 2 步：上线门禁四块
+Run the current state before touching anything and record it: the critical-path manual checklist or automated cases, input/output snapshots for key interfaces. Re-run with the same setting after the change; the conclusion states only "what increased, what decreased" — never "looks fine", problems are named. Say plainly where the baseline has blind spots instead of painting everything green.
 
-| 块 | 最低要求 |
+## 3 Step 2: four release gate blocks
+
+| Block | Minimum requirement |
 |---|---|
-| 回归范围 | 主链路全过，改动影响面覆盖 |
-| 灰度比例 | 明确首批比例与观察时长 |
-| 监控指标 | 延迟、错误量、业务关键指标就位 |
-| 回滚预案 | 回滚三问全部有答案 |
+| Regression scope | Main paths all pass; changed impact area covered |
+| Canary ratio | First batch ratio and observation duration stated |
+| Monitoring metrics | Latency, error volume and business key metrics wired |
+| Rollback plan | All three rollback questions answered |
 
-逐项打勾，任何一项不过直接说「不许上线」，不和稀泥、不「先上了再说」。
+Tick item by item. Any item failing means saying plainly "do not ship" — no softening, no "ship first and see".
 
-### 第 3 步：回滚三问
+## 4 Step 3: the rollback three questions
 
-能否撤回（旧版本还能不能独立运行）、怎么撤回（步骤与负责人、预计时长）、多久撤回（观察多久确认异常后执行）。三问答不全，上线暂缓。数据迁移类变更额外确认：回滚后新写入的数据怎么办。
+Can it be reverted (is the old version still independently runnable), how is it reverted (steps, owner, estimated time), how long before reverting (how long to observe before deciding). If any answer is missing, the release waits. For data-migration changes add one more: after rollback, what happens to data written during the new version.
 
-### 第 4 步：发布后观察窗口
+## 5 Step 4: post-release observation window
 
-发布不是结束：观察窗口内盯指标与告警，窗口结束时给一份简报——指标正常与否、有没有触发回滚预案讨论。窗口长度与灰度比例在门禁时定好，不临场拍。
+Release is not the end: watch metrics and alerts during the observation window, and produce a brief at its close — whether metrics are normal and whether a rollback discussion should be triggered. The window length and canary ratio are fixed in the gate, not improvised after release.
 
-## 硬约束
+## 6 Hard constraints
 
-1. 动手前先取基线并留档；改后同口径复跑。
-2. 门禁四块逐项打勾，不过不发。
-3. 回滚三问答不全不许上线。
-4. 发布后观察窗口与简报不可省。
+1. Capture and record the baseline before acting; re-run with the same setting afterwards.
+2. Tick all four gate blocks; any failing item means no release.
+3. No release without all three rollback questions answered.
+4. The post-release observation window and brief are never skipped.
 
-## 自检清单
+## 7 Self-check list
 
-- 基线覆盖与盲区已写明
-- 改后比对只陈述「多了什么、少了什么」
-- 门禁四块逐项有勾选记录
-- 回滚三问有答案，迁移类有数据回滚说明
-- 观察窗口与简报已排定
+- Baseline coverage and blind spots are stated
+- The after-comparison states only what increased and what decreased
+- Four gate blocks each have a tick record
+- Rollback three questions answered; migrations have a data-rollback note
+- Observation window and brief are scheduled
+
+## Worked Example
+
+Checkout release `2.4.0`, 2026-12-18.
+
+Regression baseline: recorded before the change on build `2.3.9` — automated suite 48 passed / 0 failed, checkout manual checklist 9 of 9, payment interface snapshot 12 cases. Re-run after the change on `2.4.0-rc2`: 52 passed / 0 failed (4 tests added), manual checklist 9 of 9, interface snapshot 12 cases identical except the added `refund` endpoint. Statement: "more: 4 tests and one endpoint; less: nothing". Blind spots named: mobile Safari not covered by automation; manual check done once on iOS 17 only.
+
+Gate checklist:
+
+| Block | Entry | Status |
+|---|---|---|
+| Regression scope | Main flows and refund impact area passed | Pass |
+| Canary ratio | First batch 5% of traffic for 60 minutes | Pass |
+| Monitoring metrics | p95 latency, 5xx rate, order-creation count, refund-failure count wired | Pass |
+| Rollback plan | Previous build independently runnable; revert steps 5 minutes; trigger after 5 continuous minutes over the error threshold | Pass |
+
+Rollback three questions: can it be reverted — yes, `2.3.9` image still runs and database migrations are backward compatible; how — flip routing to `2.3.9` and run the documented revert job (owner: on-call, about 5 minutes); how long — trigger after 5 minutes of sustained errors. Data written by `2.4.0` during canary (new `refund` records) remain readable by `2.3.9`; new refund rows are not visible to the old build — recorded and accepted for the canary period.
+
+Observation window: 60 minutes at 5% canary; brief at close: p95 unchanged, error rate 0.08%, one refund-failure alert that resolved in 2 minutes — metrics normal, no rollback discussion needed.
+
+## Common Misjudgments
+
+1. Skipping the pre-change baseline: afterwards there is nothing to compare and "looks fine" replaces evidence. Run the baseline first and record the numbers.
+2. Comparing across different test settings: a changed environment makes the numbers meaningless. Use the same build configuration, data and checklist for both runs.
+3. Painting everything green while the baseline has blind spots: uncovered platforms become surprises in production. Name the uncovered area in the release note.
+4. Answering only "rollback is possible": the who, the steps and the time are what an incident needs. Answer all three questions and name the owner.
+5. Having no data-rollback answer for a migration: rolling back the code leaves the new-version data orphaned or breaks the old version. State what happens to new writes after rollback.
+6. Setting the canary ratio and observation window after release: "5% for a while" is not a gate. Fix the ratio and the duration in the gate checklist.
+7. Ignoring the observation window because the deploy succeeded: failures often appear after minutes of traffic. Watch metrics until the window closes and write the brief.
+8. Letting one failing gate item slide because the release date is fixed: the gate exists for exactly this moment. Keep it failed, state "do not ship", and escalate the decision.

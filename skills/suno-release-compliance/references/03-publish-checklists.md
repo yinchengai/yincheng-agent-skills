@@ -1,88 +1,101 @@
-# 03 · 分平台发布清单
+# Reference 03 · Per-Platform Publishing Checklists
 
-## 要看什么
+## Evidence
 
-清单的作用是**发布前一次打勾，避免上传到一半才发现缺材料**。下面每一项都是可判定的，不打勾就知道缺什么，不用凭感觉。
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's checklist rulebook | v1.0.1 | 银橙AI | 2026-12-18 | General pre-check, per-platform additions, covers and metadata, timing, rejection handling | Verified (package internal) | 2026-12-18 |
+| references/02-commercial-rights.md | v1.0.1 | 银橙AI | 2026-12-18 | Three rights layers and tier facts used by the general pre-check | Verified (package internal) | 2026-12-18 |
+| Platform publishing pages | current pages | platforms | checked per release | Required materials, labels, review behaviour | Re-verify per publish; platform page prevails | 2026-12-18 |
 
-## 怎么做
+## 1 What to look at
 
-### 第 1 步：先过通用预检
+The checklist exists so that everything is prepared **before upload**, not discovered halfway through. Every item is decidable: an unticked item tells you exactly what is missing, without relying on a feeling.
 
-| # | 检查项 | 判据 |
+## 2 Step 1: ten-item general pre-check
+
+| # | Check | Criterion |
 |---|---|---|
-| 1 | 订阅层已确认 | 非免费层，且已截图存档 |
-| 2 | 授权三层结论已出 | 生成方、平台、内容三层各有结论 |
-| 3 | 响度达标 | 与场景目标误差不超过一分贝 |
-| 4 | 真峰达标 | 不高于负一分贝 |
-| 5 | 头尾干净 | 开头无静音，结尾有淡出 |
-| 6 | 时长符合用途 | 与目标时长误差不超过半秒 |
-| 7 | 无第三方素材残留 | 没有人声克隆他人、没有未授权采样 |
-| 8 | 文件命名清楚 | 名称含用途与版本，不含特殊字符 |
-| 9 | 备用版本已出 | 至少一版可替换，防止审核退回 |
-| 10 | 条款页截图已存 | 含日期，便于日后举证 |
+| 1 | Subscription tier confirmed | Not free tier; screenshot archived |
+| 2 | Three-layer rights conclusions written | Generator, platform and content layers each have a conclusion |
+| 3 | Loudness on target | Within 1 dB of the scene target |
+| 4 | True peak on target | Not above −1 dB |
+| 5 | Clean head and tail | No leading silence; ending fades out |
+| 6 | Length fits the use | Within 0.5 s of the target length |
+| 7 | No third-party material residue | No cloned voices, no unauthorised samples |
+| 8 | File naming clear | Name contains use and version; no special characters |
+| 9 | Backup version exists | At least one replaceable version against a review hold |
+| 10 | Clause page screenshot stored | Dated, for later evidence |
 
-### 第 2 步：按投放平台补项
+## 3 Step 2: additions by platform
 
-| 平台 | 要额外准备 | 容易漏的点 |
+| Platform | Extra preparation | Easy to miss |
 |---|---|---|
-| 抖音 | 竖屏封面、标题文案、音乐使用方式 | AI 内容的标识选项要按发布页勾选，不省略 |
-| 视频号 | 封面、简介、原创相关声明 | 视频与音频要一起上传，避免音画不同步 |
-| 公众号 | 音频素材需先托管到可引用的位置 | 文中插入音频不占用正文字数，但需要素材链接 |
-| 音乐平台 | 封面图、曲目元数据、参与者信息 | 分发商表单里的 AI 参与项要如实填写 |
-| 客户交付 | 授权说明、条款截图、可编辑工程或分轨 | 交付包里要写清授权范围，不只给音频 |
+| Douyin | Vertical cover, title copy, music-use description | Tick the AI-content label option on the publishing page; never omit it |
+| Channels | Cover, description, originality declaration | Upload video and audio together to avoid desync |
+| WeChat article | Audio material must be hosted at a referenceable location first | Inline audio does not count toward the article word count, but needs a material link |
+| Music platforms | Cover image, track metadata, contributor information | Fill the AI-participation item on the distributor form truthfully |
+| Client delivery | Licence summary, clause screenshot, editable project or stems | State the scope of the licence in the package; do not deliver audio only |
 
-### 第 3 步：封面与元数据
+## 4 Step 3: cover and metadata
 
-| 项 | 要求 |
+| Item | Requirement |
 |---|---|
-| 封面比例 | 视频用竖版，音乐平台用正方 |
-| 封面分辨率 | 音乐平台按分发商要求的大图，宁大不小 |
-| 曲名 | 与文件命名一致，不含表情符号与特殊字符 |
-| 参与者 | 作曲、制作按实际情况填写，AI 参与按表单要求声明 |
-| 文案 | 不在文案里宣称「完全人工创作」这类与事实不符的表述 |
+| Cover ratio | Vertical for video; square for music platforms |
+| Cover resolution | Follow the distributor's large-image spec; larger rather than smaller |
+| Track title | Matches the file name; no emoji or special characters |
+| Contributors | Composer and producer as actually credited; AI participation declared per form |
+| Copy | Never claim "fully human-made" or anything contrary to fact |
 
-### 第 4 步：发布时段与时长匹配
+## 5 Step 4: posting time and length matching
 
-| 用途 | 时长建议 | 理由 |
+| Use | Suggested length | Reason |
 |---|---|---|
-| 口播开场 | 十五到三十秒 | 超过三十秒观众开始等正题 |
-| 情绪混剪 | 四十五到六十秒 | 需要一次完整的情绪抬升与收束 |
-| 带货卡点 | 十五到二十秒 | 卡点密度决定节奏感，长了会散 |
-| 公众号内嵌 | 六十到九十秒 | 阅读场景容忍度更高，但仍需收束明显 |
+| Speech opening | 15 to 30 s | Over 30 s and viewers start waiting for the point |
+| Emotional montage | 45 to 60 s | Needs one complete emotional lift and close |
+| Commerce beat-cut | 15 to 20 s | Beat density carries it; long versions go loose |
+| WeChat article embed | 60 to 90 s | Reading context tolerates more, but still needs a clear close |
 
-### 第 5 步：被退回时怎么改
+## 6 Step 5: when rejected
 
-| 退回原因 | 处置 |
+| Rejection reason | Handling |
 |---|---|
-| AI 内容未标识 | 按发布页要求补标识后重发，不改内容 |
-| 音频与画面不同步 | 重新渲染，音轨起始对齐到零帧 |
-| 音量被压或被判异常 | 按目标响度重导，避免过响 |
-| 封面不合规 | 换图，文字占比降下来 |
-| 疑似权利问题 | 提供订阅凭证与条款截图，说明来源；同时准备替换版本 |
+| AI content not labelled | Add the label per the publishing page and repost; do not change the content |
+| Audio and picture out of sync | Re-render; align the audio track to frame zero |
+| Volume judged abnormal or compressed | Re-export at the target loudness; avoid over-loud masters |
+| Cover non-compliant | Replace the image; reduce text coverage |
+| Suspected rights issue | Provide subscription proof and clause screenshot; explain the source; have the replacement version ready |
 
-## 常见漏项
+## 7 Common omissions
 
-| 漏项 | 后果 | 补法 |
+| Omission | Consequence | Fix |
 |---|---|---|
-| 没截条款页 | 日后无法举证授权来源 | 发布前截图并注明日期 |
-| 只有一版 | 退回后没有替换方案 | 每次至少留一版备用 |
-| 忘记标识 AI | 视频被限流或下架 | 发布页勾选标识项 |
-| 封面拉伸 | 观感差，点击率低 | 按比例重裁，不拉伸 |
-| 文件命名含空格与符号 | 上传失败或乱码 | 用字母数字与连字符 |
+| Clause page not screenshotted | Cannot prove licence source later | Screenshot before publishing and note the date |
+| Only one version exists | No replacement when a review hold happens | Keep one backup take for every release |
+| Forgot the AI label | Video limited or taken down | Tick the label option on the publishing page |
+| Cover stretched | Looks poor and click-through drops | Crop to ratio; never stretch |
+| File name with spaces or symbols | Upload fails or garbles | Use letters, digits and hyphens only |
 
-## 硬约束
+## Worked Example
 
-1. 清单逐项打勾，不允许「大概都准备了」。
-2. 平台规则一律注明「以发布页当前要求为准」，不冒称固定规则。
-3. 不得建议隐去 AI 参与事实。
-4. 每次发布至少留一版备用。
-5. 授权凭证必须留档，含日期。
+45-second vertical clip for Douyin, 2026-12-18.
 
-## 自检清单
+| Block | Item | Status |
+|---|---|---|
+| General pre-check | Tier Pro (screenshot dated 2026-12-18); three-layer conclusions written; loudness −14.2 LUFS; peak −1.0 dB; head trimmed, 200 ms fade; 42.7 s; no third-party material; file named `phonecase-beatcut-v2.mp3`; backup take A-2 kept; clause page stored | 10 / 10 ticked |
+| Douyin additions | Vertical cover 1080×1920, title copy, music-use description, AI-content label option ticked | Pass |
+| Cover and metadata | Vertical cover not stretched; title matches file name; contributor fields filled; copy does not claim "fully human-made" | Pass |
+| Length vs use | 42.7 s is inside the 15 to 20 s commerce band? No — flagged: trim to 18 s (4 bars at 90 BPM ≈ 10.7 s plus hook repeat) before posting | Open |
 
-- 通用预检十项全部打勾
-- 平台附加项已按实际投放平台补齐
-- 封面比例与分辨率符合要求
-- 元数据与文件命名一致
-- 已留备用版本
-- 条款页截图已存档并注明日期
+Result: eight of the ten pre-check items and all Douyin additions pass; the length item is open and returned to the editor, so publishing waits until the 18-second cut is exported and re-checked.
+
+## Common Misjudgments
+
+1. Tick everything from memory ("should all be ready"): the checklist exists to be ticked item by item. Mark each item with its evidence.
+2. Treating platform rules as fixed: they change. Always add "platform publishing page prevails" with the check date.
+3. Leaving out the AI label because the track sounds human: omitting it risks takedown. Tick the label where the platform asks.
+4. Publishing without a backup version: a review hold leaves nothing to ship. Keep at least one replacement take.
+5. Renaming metadata to look fully human: inconsistent with facts and with the generation record. Keep the record truthful.
+6. Storing the clause screenshot nowhere: when a complaint arrives there is no evidence. Save dated screenshots with the release record.
+7. Checking length only after upload: codes fail or clips get trimmed automatically. Verify duration against the use before export.
+8. Delivering "audio only" to a client but stating scope verbally: the scope is not recorded. Attach a written licence summary and screenshot to the package.

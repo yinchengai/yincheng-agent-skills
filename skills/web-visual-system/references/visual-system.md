@@ -1,151 +1,35 @@
-# 网页视觉系统 · 数值规范
+# Visual System: Color, Type, Spacing and Breakpoints
 
-本手册是 `视觉系统` 技能的判据库，所有数值都可直接写入 CSS，也可按规则读取校验。
+## Evidence
 
-## 一、色阶推导算法
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| Visual system rulebook | v1.0.2 | 银橙AI | 2026-12-18 | Color scale, semantic roles, type, spacing, grid, themes, contrast | Verified (package internal) | 2026-12-18 |
+| component-patterns.md, 03-grid-spacing-and-layout.md, 04-theming-motion-and-data-viz.md in this skill | v1.1 | 银橙AI | 2026-12-18 | Components, layout, theming, motion, data viz | Verified (package internal) | 2026-12-18 |
+| Token fixture | package example | 银橙AI | 2026-12-18 | Ten-step primary ramp and semantic contrast checks | Illustrative fixture | 2026-12-18 |
 
-一个主色要变成十级色阶，靠的是**固定明度锚点 + 饱和度修正**，不是简单加减亮度。
+## 1. Color scales and semantic roles
 
-| 级位 | 目标明度 L（HSL） | 饱和度修正 | 典型用途 |
-|---|---|---|---|
-| 50 | 97% | 主色 S × 0.45 | 大面积浅底、选中行 |
-| 100 | 94% | 主色 S × 0.55 | 卡片浅底、标签底 |
-| 200 | 88% | 主色 S × 0.65 | 分割线、禁用边框 |
-| 300 | 78% | 主色 S × 0.78 | 图表浅色系列 |
-| 400 | 66% | 主色 S × 0.90 | 次要按钮悬停 |
-| 500 | 52% | 主色 S | 品牌主色，主按钮底 |
-| 600 | 43% | 主色 S × 1.02 | 主按钮悬停、链接文字 |
-| 700 | 34% | 主色 S × 1.04 | 深色标题、强调文字 |
-| 800 | 25% | 主色 S × 1.06 | 暗底标题、页脚底 |
-| 900 | 16% | 主色 S × 1.08 | 深色主题背景层 |
+Derive a 10-step ramp (50-900) from the brand primary in a perceptual color space (for example OKLCH) so lightness steps are even and hue stays stable. Keep neutrals slightly tinted toward brand hue for cohesion; add success, warning, danger and info ramps. Semantic tokens map roles: `surface`, `surface-raised`, `text-primary`, `text-muted`, `border`, `action`, `action-hover`, `focus-ring`, and status backgrounds/foregrounds. Components reference semantic tokens only; dark theme remaps semantic tokens, not component CSS.
 
-**两条修正规则**：
+## 2. Type and spacing scales
 
-1. **饱和度两端收敛**：明度高于 88% 时饱和度必须下降，否则浅色端会发荧光；明度低于 25% 时饱和度略升，否则深色端发灰。
-2. **明度单调**：相邻级位的明度差不得小于 5 个百分点，否则两级在屏幕上分不出来——这时应减少级位数，而不是硬凑十级。
+Type: use a modular scale (for example 1.125-1.25 ratio) with named steps caption 12, small 14, body 16, lead 20, h3 24, h2 30, h1 36-40, display clamp up to 56-64; line heights: body 1.5-1.6, headings 1.15-1.25. Limit to one or two font families; body 16 px minimum, line length 45-75 characters. Spacing: base 4/8 scale (`space-1` 4, `space-2` 8, `space-3` 12, `space-4` 16, `space-5` 24, `space-6` 32, `space-7` 48, `space-8` 64, `space-9` 96). Grid/breakpoints: mobile 4 columns 16 px margins; tablet 8 columns 20-24 px gutters; desktop 12 columns 24 px gutters, container 1200-1280 px.
 
-中性色不用纯灰。取主色色相 H，饱和度固定 4%–8%，明度从 100% 到 8% 生成灰阶，用于背景、边框、正文。带微色相的灰与彩色同处一屏时更协调。
+## 3. Contrast and theme mapping
 
-## 二、语义色配方
+Check every foreground/background pair: body text >= 4.5:1, large text (>= 24 px regular or 18.66 px bold) and UI boundaries/focus >= 3:1. Do not assume a ramp step works on both light and dark: map explicit light/dark semantic pairs and test with a contrast function, not visually. Focus ring 2 px with 2 px offset and >= 3:1 against adjacent colors. Test status colors, disabled text, link vs body distinction (not color only in body copy; underline links or add weight).
 
-语义色不能直接拿标准红绿黄，要按主题重新配，且每个状态都要有「文字 / 背景 / 边框」三件套。
+## Worked Example
 
-| 语义 | 色相参考 | 文字色（亮底） | 背景色 | 边框色 | 适用场景 |
-|---|---|---|---|---|---|
-| 成功 | 145° 绿 | `#116B3D` | `#E6F4EC` | `#A9D9BC` | 提交成功、通过、正常 |
-| 警告 | 38° 橙黄 | `#895200` | `#FDF1DC` | `#F0CF93` | 待处理、注意、即将到期 |
-| 危险 | 3° 红 | `#A32016` | `#FCE9E7` | `#F2B5AE` | 错误、删除、失败 |
-| 信息 | 210° 蓝 | `#14507F` | `#E7F0F9` | `#AFCDE8` | 提示、说明、帮助 |
+Primary #1F6FEB -> ramp 50 #EEF5FF, 100 #D9E8FF, 200 #B5D1FF, 300 #84B2FF, 400 #4F8EFF, 500 #1F6FEB, 600 #1658C4, 700 #10459C, 800 #0C3578, 900 #082454. Generated in OKLCH with lightness steps; verify contrast: body text neutral 900 #111827 on surface #FFFFFF = 17.7:1; muted #4B5563 on white = 7.6:1; action #1658C4 on white = 6.9:1, white text on action = 6.9:1. Dark theme: surface #0B1220, raised #152033, text #E5EAF2 (contrast 15.2:1), muted #A8B3C7 (8.1:1), action #84B2FF with dark text #082454 (7.2:1). Type scale: 12/14/16/20/24/30/38/48; spacing 4-96; breakpoints 480, 768, 1024, 1280. Automated contrast check passes 48/48 tested token pairs; manual focus review passes 6/6.
 
-**硬判据**：上表文字色压在同组背景色上，对比度必须 ≥ 4.5:1；达不到就加深文字色，不许减淡背景色（浅底是状态色的识别特征）。
+## Common Misjudgments
 
-**红绿不单独承载语义**：错误与成功必须同时有图标或文字说明。色觉障碍用户对红绿的分辨不可靠。
-
-## 三、字号阶梯
-
-以 16px 为基准，比例 1.25（大三度）。八级足够覆盖网页全部文本，超过八级说明层级失控。
-
-| Token | 值（px） | 流体写法 | 用途 | 行高 |
-|---|---|---|---|---|
-| `--text-2xs` | 10 | 固定 | 角标、图表刻度 | 1.4 |
-| `--text-xs` | 13 | 固定 | 辅助说明、版权、图注 | 1.5 |
-| `--text-sm` | 14 | 固定 | 表单标签、表格、次要正文 | 1.6 |
-| `--text-base` | 16 | 固定 | 正文基准 | 1.7 |
-| `--text-lg` | 20 | 固定 | 引导段、卡片标题 | 1.5 |
-| `--text-xl` | 25 | `clamp(20px, 2.2vw, 25px)` | 区块标题（h3） | 1.3 |
-| `--text-2xl` | 31 | `clamp(25px, 3vw, 31px)` | 页面标题（h2） | 1.25 |
-| `--text-3xl` | 39 | `clamp(31px, 4vw, 39px)` | 首屏主标题（h1，次级） | 1.2 |
-| `--text-hero` | 49 | `clamp(31px, 5.5vw, 49px)` | 首屏主标题（h1，主用） | 1.15 |
-
-**标题与正文比**：`--text-hero` ÷ `--text-base` = 49 ÷ 16 ≈ 3.06 倍，落在推荐区间上沿，适合营销型首屏；信息密集型站点（后台、文档）取 2.0–2.4 倍，用 `--text-2xl` 做 h1。
-
-**字重只用三档**：400 正文、500 界面标签与按钮、600 标题。700 以上在多数中文字体里会糊，除首屏主标题外不用。
-
-## 四、间距刻度
-
-只允许取刻度值。出现 18px、27px、35px 这类值，通常意味着「感觉差一点」，而不是真的需要新值。
-
-| Token | 值（px） | 典型用途 |
-|---|---|---|
-| `--space-1` | 4 | 图标与文字间距、标签内边距 |
-| `--space-2` | 8 | 紧凑元素间距、按钮上下内边距 |
-| `--space-3` | 12 | 表单行内间距、列表项间距 |
-| `--space-4` | 16 | 卡片内边距（紧凑）、段落间距 |
-| `--space-6` | 24 | 卡片内边距（常规）、栅格槽宽 |
-| `--space-8` | 32 | 区块内分组间距 |
-| `--space-12` | 48 | 区块之间的间距（移动端） |
-| `--space-16` | 64 | 区块之间的间距（桌面） |
-| `--space-24` | 96 | 大区块分隔、首屏底部留白 |
-
-**垂直节奏**：同一页面里，区块间距只能出现两种值（如移动端 48、桌面 64），组内间距只能出现两种（如 16、24）。三种以上就乱了。
-
-## 五、容器、栅格与断点
-
-| 项 | 桌面（≥ 1280） | 平板（768–1279） | 手机（< 768） |
-|---|---|---|---|
-| 内容最大宽度 | 1120px（内容型）/ 1240px（展示型） | 100% | 100% |
-| 左右安全边距 | 48px | 32px | 16px |
-| 栅格列数 | 12 | 8 | 4 |
-| 槽宽 | 24px | 20px | 16px |
-| 正文字号 | 16–17px | 16px | 15–16px |
-| 首屏主标题 | 39–49px | 31–39px | 25–31px |
-
-**断点写法**：移动优先，一律用 `min-width`，不要在 `max-width` 与 `min-width` 之间来回切：
-
-```css
-/* 基准：手机 */
-.container { padding-inline: var(--space-4); }
-/* 768 起：平板 */
-@media (min-width: 768px) { .container { padding-inline: var(--space-8); } }
-/* 1024 起：桌面 */
-@media (min-width: 1024px) { .container { max-width: 1120px; margin-inline: auto; padding-inline: var(--space-12); } }
-```
-
-**容器查询优先于媒体查询**：组件在不同容器里表现不同时，用 `@container`，不要为每个页面写一套媒体查询。
-
-## 六、亮暗主题映射
-
-暗色不是亮色取反。层级关系要重新排：
-
-按以下顺序逐项推进：
-
-- `#FFFFFF`
-- `#FFFFFF` + 阴影
-- `#F6F7F9`
-- `#1A1D21`
-- `#5A6169`
-- `#E3E6EA`
-- 500 级
-- 三档可用
-**切换方式**：`html[data-theme="dark"]` 覆盖变量，配合 `prefers-color-scheme` 做默认；不在组件里写死颜色。
-
-## 七、对比度计算与常见坑
-
-对比度公式（WCAG 2.1）：
-
-```
-相对亮度 L = 0.2126R + 0.7152G + 0.0722B   （R/G/B 需先做 sRGB 线性化）
-对比度 = (L1 + 0.05) / (L2 + 0.05)          （L1 为较亮者）
-```
-
-sRGB 线性化：通道值 c ÷ 255 后，若 ≤ 0.03928 则 c ÷ 12.92，否则 ((c + 0.055) ÷ 1.055) ^ 2.4。
-
-| 常见坑 | 为什么错 | 正确做法 |
-|---|---|---|
-| 用主色 500 做正文 | 主色通常只有 3:1 左右 | 正文用中性灰 800 级，主色只做链接与强调 |
-| 白字放在 500 级主色按钮上判 4.5:1 | 按钮文字属于「界面文本」，阈值同样是 4.5:1 | 按钮底色用 600 级，或文字用 900 级 |
-| 浅灰提示文字 | 常低到 2.5:1 | 提示文字 ≥ 4.5:1，或改用标签而非灰字提示承载信息 |
-| 只在设计软件里目测 | 屏幕亮度、色域都会骗眼睛 | 按规则或工具实测比值 |
-| 暗色主题直接复用亮色文字 | 亮底深字反成暗底深字 | 按上表重新映射 |
-| 图片上压文字不做处理 | 图亮时完全不可读 | 加 40%–60% 遮罩，或改用色块承载文字 |
-
-## 八、本模块的验收判据
-
-- token 覆盖 color / typography / spacing / radius / shadow / container / breakpoint 七类，无缺项
-- 色阶明度单调，相邻级位差 ≥ 5 个百分点
-- 非中性色 ≤ 4 种，语义色四组齐全且各带三件套
-- 字号档位 ≤ 8 档，标题正文比 ≥ 2
-- 间距全部落在刻度上，无临时值
-- 断点用 `min-width` 写，容器宽度与安全边距按上表
-- 亮暗双主题各自通过对比度校验
-- 说明表里每个 token 都有用途，不是只有名字和值
+1. Generating a color ramp by simply lightening/darkening HSL. Perceived brightness and saturation shift unpredictably; use OKLCH or LCH and check contrast steps.
+2. Using the same brand blue for text and filled buttons on dark themes. Contrast fails in one direction; define separate action and on-action pairs per theme.
+3. Letting teams use ramp values directly in components. Ramp token changes ripple unpredictably; components should use semantic tokens.
+4. Too many type sizes. Eight steps cover most marketing/product pages; 15 arbitrary sizes create inconsistent rhythm.
+5. Skipping focus and status colors in the token set. Teams invent ad hoc values; include focus-ring, disabled, error/success/warning backgrounds and foregrounds.
+6. Assuming 16 px body is readable with 1.2 line height. Dense leading hurts readability; use 1.5+ for body and 1.15-1.25 for headings.
+7. Claiming "accessible palette" without testing actual pairs. Check text on tinted surfaces, buttons, alerts and both themes with measured contrast ratios.

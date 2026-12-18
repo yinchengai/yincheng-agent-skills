@@ -1,45 +1,65 @@
-# 04 · 代码卫生与交付前清理
+# Reference 04 · Code Hygiene and Pre-Delivery Cleanup
 
-## 要看什么
+The last gate before delivery covers "is there anything in the code that should not be there": marker residue, suspected hardcoded credentials, machine-specific absolute paths, oversized files and temporary probes. None is fatal alone; together they read as "nobody maintains this repository" and carry real risk.
 
-交付前最后一道关，管的是「代码里有没有不该留下的东西」：标记残留、疑似硬编码凭据、本机绝对路径、超长文件、临时探针。这些问题单个都不致命，堆在一起就是「这个仓库没人管」的观感与实际风险。
+## Evidence
 
-## 怎么做
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's hygiene rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Four scan criteria, dispositions, silencing register, clean-state rerun | Verified (package internal) | 2026-12-18 |
+| scripts/scan_code_hygiene.py regression suite | 8 assertions | 银橙AI | 2026-12-18 | Marker, secret, absolute path, oversized file, clean file, missing path | Verified (selftest 8 pass) | 2026-12-18 |
+| scripts/scan_code_hygiene.py on this skill folder | live scan 2026-12-18 | 银橙AI | 2026-12-18 | Self-scan of the packaged skill | Verified (`0 finding(s) active, 0 silenced`) | 2026-12-18 |
 
-### 第 1 步：跑卫生扫描
+Any rule or threshold added later must come from a verified source.
 
-交付前运行 scripts/scan_code_hygiene.py，对目标目录出报告。四类判据：标记残留（计划类词与占位记号）、疑似硬编码凭据（凭据类字段赋了字面量）、本机绝对路径、超过阈值行数的文件。
+## 1 Step 1: run the hygiene scan
 
-### 第 2 步：逐条处置
+Before delivery run `scripts/scan_code_hygiene.py` against the target directory. Four criteria:
 
-| 发现项 | 处置 |
+| Criterion | What it detects |
 |---|---|
-| 标记残留 | 真待办转任务清单编号；已完成删掉 |
-| 疑似凭据 | 立即转环境变量或密钥管理，并视为已泄露处理 |
-| 本机绝对路径 | 改相对路径或配置项 |
-| 超长文件 | 评估拆分，不强行拆；说明理由 |
+| Marker residue | Four conventional plan or patch markers (built into the script) |
+| Suspected hardcoded credential | A password, api_key, secret, token or similar field assigned a non-empty string literal |
+| Machine-specific absolute path | User-home style hardcoded paths such as drive-specific user profile directories or Unix home-directory prefixes |
+| Oversized file | Line count above the threshold (default 800) |
 
-疑似凭据是四类里唯一按事故处理的：出现即换密钥，不心存侥幸。
+## 2 Step 2: dispose of each finding
 
-### 第 3 步：消音要有登记
+| Finding | Disposition |
+|---|---|
+| Marker residue | Convert a real item into a tracked task id; delete if already done |
+| Suspected credential | Treat as leaked: rotate the key first, move to environment variables or a secret store |
+| Absolute path | Replace with a relative path or a config value |
+| Oversized file | Assess a split; do not force one, state the reason |
 
-确属误报的条目可消音，但必须在脚本顶部消音登记表写四样：文件、命中的判据、误报理由、消音期限。到期自动恢复告警。没有登记的消音等于未处置；消音条目在报告里仍然可见，可随时撤销。
+Suspected credentials are the only one of the four handled as an incident: when it appears, rotate the key; do not gamble on it being fake.
 
-### 第 4 步：临时物清理与原样重跑
+## 3 Step 3: silencing must be registered
 
-交付前清掉调试打印、临时脚本、探针文件，然后在干净状态下重跑一遍验收——临时物在旁边跑出来的「通过」不作数。清理动作写进交付清单，不靠记忆。
+A confirmed false positive may be silenced, but it must be registered in the SILENCED table at the top of the script with four fields: file, matched criterion, reason it is a false positive, and expiry. At expiry the warning returns automatically. An unregistered silence counts as not handled; silenced items stay visible in the report and can be revoked at any time.
 
-## 硬约束
+## 4 Step 4: remove temporary objects and rerun on the clean state
 
-1. 交付前必须跑卫生扫描，发现项逐条处置。
-2. 疑似硬编码凭据按已泄露处理：先换密钥再改代码。
-3. 消音必须登记理由与期限，到期自动恢复。
-4. 交付前清临时物并在干净状态重跑验收。
+Before delivery remove debug prints, temporary scripts and probe files, then rerun acceptance in the clean state — a "pass" obtained with temp files sitting nearby does not count. Write the cleanup action into the delivery checklist instead of relying on memory.
 
-## 自检清单
+## Worked Example
 
-- 卫生扫描报告已生成并归档
-- 发现项逐条处置，凭据类已换密钥
-- 消音条目在登记表可查、可撤销
-- 临时打印、脚本、探针已清除
-- 干净状态下重跑验收通过
+Run of 2026-12-18 on the packaged skill folder and on the regression fixture:
+
+| Command | Observed output | Reading |
+|---|---|---|
+| `python scripts/scan_code_hygiene.py .` (in the skill folder) | `-- 0 finding(s) active, 0 silenced` and exit code 0 | The shipped folder is clean; the script does not match itself |
+| `python scripts/scan_code_hygiene.py --selftest` | 8 of 8 PASS, including `marker_found`, `secret_found`, `abspath_found`, `longfile_found`, `clean_file_ok` | Each criterion has a positive fixture and a clean control |
+| Same fixture scanned with `--selftest` default threshold | `-- 3 finding(s) active, 0 silenced` | Three planted defects in one file were all reported |
+
+The fixture used by the selftest contains one planted marker line, one credential assignment and one absolute path in a single file, plus one clean control file and one 40-line file. The 40-line file exceeds the default 800-line threshold only when `--max-lines 10` is passed; the selftest confirms that path as well.
+
+## Common Misjudgments
+
+1. Shipping without scanning because "I wrote it myself": authors are blind to their own leftovers. Run the scan on the delivered directory and read every line of the report.
+2. Treating a hardcoded credential as a style issue: by the time it is noticed the value has usually been copied. Rotate the key first, then move it to a secret store.
+3. Silencing a finding without registration: the warning disappears and nobody can tell why. Register file, rule, reason and expiry; keep it visible and revocable.
+4. Ignoring that the scanner can match its own source: a scanner that flags itself gets muted by habit. Build criteria from concatenated pieces and keep the self-scan at zero findings.
+5. Splitting an oversized file by reflex: a split may hurt readability more than length does. Assess first, state the reason when keeping it whole.
+6. Rerunning acceptance while temp probes are still present: the pass may depend on them. Remove the probes, then run acceptance on the clean state.
+7. Chasing zero lines rather than zero active findings: silenced false positives are allowed to stay visible. The goal is `active = 0` with registered exceptions, not an empty output achieved by ignoring the report.

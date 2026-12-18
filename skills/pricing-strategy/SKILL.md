@@ -5,198 +5,94 @@ license: CC-BY-NC-4.0
 metadata:
   author: "银橙AI (广州银橙科技有限责任公司)"
   version: "1.0.0"
-  source: "WorkBuddy skill pricing v1.0.1"
+  source: "WorkBuddy skill pricing v1.0.1; stage-2 English rewrite and 8-section alignment"
 ---
 
-# Pricing Strategy · 定价与包装
+# Pricing Strategy
 
-> 价格不是算出来的，是设计出来的：先分层，再选模型，最后用档位和呈现把价值讲清楚。
-> 改编自 coreyhaines31/marketingskills（MIT License, Copyright (c) 2025 Corey Haines）。
+Choose the model, structure the tiers, test willingness to pay and keep billing predictable. Core creed: **price follows value and a chosen metric, never a copied competitor number.**
 
-## 一、本技能提供什么
+## 1 What This Skill Provides
 
-1. **定价模型选型**：一次性、订阅、用量、分层、免费增值、按效果六种模型的适用条件与代价对照。
-2. **档位结构设计**：两档、三档、四档的取舍，功能如何在「好、更好、最好」之间分配。
-3. **推荐档与锚定**：把想让客户选的档做成默认选项，用高价档做锚。
-4. **价格点与呈现**：整数与尾数、年付月付对照、税费与试用期展示方式。
-5. **定价页检查**：按十条判据逐条审定价页，找出让客户犹豫的具体位置。
-6. **调价路径**：存量客户怎么过渡、涨价怎么沟通、什么时候适合加档。
+Selects among six pricing models, designs a 2-3 tier public ladder with feature fences, anchoring and annual pricing, runs willingness-to-pay research (Van Westendorp, Gabor-Granger) and designs live price tests, and specifies billing metrics, overage, prepay and enterprise terms. Outputs model rationale, tier table, price-test plan and packaging guardrails. It does not give legal or tax advice on pricing/discrimination; consult counsel for regulated markets.
 
-## 二、使用时机路由表
+## 2 When to Use (Routing)
 
-| 用户会怎么问 | 走哪一步 | 加载哪份资料 |
+| User asks | Load reference | Output |
 |---|---|---|
-| 产品该定多少钱 | 第三节全流程 | pricing-models.md |
-| 三档怎么分功能 | 第三节第三步 | tier-structure.md |
-| 要不要做免费版 | 第三节第二步 | pricing-models.md |
-| 定价页客户看不懂 | 第三节第五步 | tier-structure.md |
-| 想涨价又怕掉客户 | 第三节第六步 | 两份资料都要 |
-| 年付折扣给多少 | 第三节第四步 | tier-structure.md |
+| Which pricing model fits? Why not cost-plus? | references/pricing-models.md | Model scoring and selection |
+| How many tiers? Feature fences, anchor, annual discount? | references/tier-structure.md | Tier ladder and packaging rules |
+| How much will buyers pay? How to survey or test price? | references/price-testing-and-willingness-to-pay.md | WTP research plan and range |
+| Billing metric, overage, annual prepay, enterprise terms | references/billing-metrics-and-packaging-rules.md | Billing metric and guardrails |
+| Validate a pricing proposal | scripts/verify_delivery.py | Contract check and blocking findings |
 
-## 三、固定工作流程
+## 3 First-Response Discipline and Output Skeleton
 
-1. **客户分层**。产出：分层表（客户类型、付费能力、核心诉求、愿付理由）。判据：每层能举出一个真实客户或典型场景。
-2. **选模型**。产出：模型选择结论加理由。判据：引用 pricing-models.md 的选型判据，说明为什么不选相邻模型。
-3. **设计档位**。产出：档位表（档名、价格、功能、目标客户、推荐标记）。判据：档间差异是客户能感知的功能，不是参数微调。
-4. **定价格点与呈现**。产出：价格点方案（数字、周期、年付折扣、试用）。判据：给出选择理由与一个备选，说明测试方法。
-5. **审定价页**。产出：定价页问题清单。判据：按十条判据逐条过，每条有问题就给改法。
-6. **调价与过渡**。产出：过渡方案（存量客户安排、沟通话术、时间表）。判据：存量客户有明确安排，不搞突然涨价。
+First response delivers: conclusion summary (recommended model and tier ladder), applicability (buyer, segment, self-serve vs sales-led), evidence (value metric rationale and WTP basis), open items (price test design, legal review, existing-customer migration).
 
-> 收集输入后不在此处停下：缺项按显式假设先行处理并在输出中标注，待确认项统一列在末尾。
+If segment or price research is missing, use **【假设 H1】** and proceed: e.g. **【假设 H1】**：按自助式 SaaS、核心买家为 3-20 人团队、竞品价格带 $10-$50/月 估算；若实际为销售主导企业客户，定价模型与档位需重做。
 
-## 四、首轮交付纪律
+Forbidden first replies: recommending three tiers with no value metric; copying competitor prices; launching a survey without a scenario; quoting final prices as fact without testing.
 
-第一轮必须交四样产出，缺一样视为未交付：
+Body order: S1 conclusion; S2 applicability; S3 evidence; S4 derivation (value metric -> model -> tier fences -> price points); S5 test and rollout plan; S6 boundary/open items. End delivered files with:
 
-1. **诊断结论**：当前定价模型与档位的问题在哪，依据是什么（客户分层、竞品、成本结构任一）。
-2. **按模板的方案**：档位表与价格点方案，含每档目标客户与推荐标记。
-3. **假设与待确认项**：缺的成本数据、客户访谈、竞品价格，逐条标注假设与证伪条件。
-4. **下一步行动**：先测哪个价格点、用访谈还是小流量测试、什么时候看结果。
+> 银橙AI出品，官网 https://yinchengai.cn/，反馈邮箱：yincheng@yinchengai.cn，微信公众号：银橙AI。
 
-禁止的首轮回复：只反问不给产出；把推断写成结论而不标假设；用「视情况而定」推回责任；以「不知道成本」为由停下等补齐。用户只给自然语言时，按第五节字段表假设先行，先出档位表再列待确认项。
+## 4 Gates (Read Before)
 
-## 五、输入契约与输出模板
+| When | Read first | Consequence if skipped |
+|---|---|---|
+| Before selecting a pricing model | references/pricing-models.md | Cost-plus underprices value; freemium gives away the job; wrong metric |
+| Before designing tiers or annual discount | references/tier-structure.md | Too many tiers, arbitrary fences, damaged monthly anchor |
+| Before quoting WTP or running a price test | references/price-testing-and-willingness-to-pay.md | Stated intent treated as demand; illegal/biased price test |
+| Before launching usage/overage/enterprise billing | references/billing-metrics-and-packaging-rules.md | Bill shock, disputes, unbookable contract terms |
 
-字段表：
+## 5 Fixed Workflow
 
-| 字段 | 取值 | 必填 | 缺省处理 |
-|---|---|---|---|
-| product | 产品与核心价值 | 是 | 缺则按用户原话提炼并标注 |
-| segments | 客户分层与付费能力 | 否 | 缺则按个人、小团队、企业三层假设 |
-| cost | 边际成本与服务成本 | 否 | 缺则只做结构建议，不做毛利测算 |
-| competitors | 竞品价格与档位 | 否 | 缺则标注需补竞品调研 |
-| model | 现用模型 | 否 | 缺则按订阅假设 |
-| goal | 提客单、提转化、还是筛客户 | 是 | 缺则按提客单假设 |
+| Step | Action | Exit condition |
+|---|---|---|
+| 1 Segment and value metric | Who buys, what value grows with usage | Value metric sentence written |
+| 2 Choose model | Score 2-3 candidate models on fit and meterability | Model selected with reasons |
+| 3 Build tiers | 3 public tiers, buyer per tier, fences and anchor | Every tier has buyer and upgrade reason |
+| 4 Price points | WTP range, competitor reference, test design | Range and test plan defined |
+| 5 Billing rules | Overages, caps, alerts, annual discount, migration | Guardrails written |
+| 6 Validate and decide | Run validator; define success metrics for test | Ship or test decision recorded |
 
-档位方案 JSON 模板：
+## 6 Executable Validators
 
-```json
-{
-  "product": "小游戏素材库",
-  "goal": "提高客单价并筛掉低意愿用户",
-  "segments": ["独立开发者", "小团队", "工作室"],
-  "model": "freemium",
-  "tiers": [
-    {"name": "免费", "price": 0, "cycle": "月", "features": ["每周三份素材", "个人使用"], "target": "试用者", "recommended": false},
-    {"name": "专业", "price": 39, "cycle": "月", "features": ["全部素材", "商用授权", "每月二十次定制"], "target": "独立开发者", "recommended": true},
-    {"name": "团队", "price": 199, "cycle": "月", "features": ["五席账号", "团队共享库", "优先定制"], "target": "小团队", "recommended": false}
-  ],
-  "annual_discount": 0.2,
-  "trial_days": 7,
-  "test_hypothesis": "专业档价格从 29 提到 39 不影响转化率超过两个百分点，客单价提升不低于三成"
-}
-```
+| Script | Purpose | Usage |
+|---|---|---|
+| scripts/verify_delivery.py | Checks value metric, 2+ tiers, free-tier count, features and annual discount range | `python scripts/verify_delivery.py examples/sample_case.json`; `--selftest` runs 13 checks |
 
-示例：上例三档中专业档标推荐并定价 39，免费档限每周三份做价值锚，团队档 199 做锚定与筛选；年付八折、七天试用；测试假设写明价格与转化率的可接受变化幅度。
+Exit codes: 0 valid, 1 bad arguments/input, 2 blocking findings. Standard library only.
 
-输出：档位表列头固定为档名、价格、周期、功能、目标客户、推荐标记；定价页问题清单列头固定为判据、现状、问题、改法。
+| Field | Type | Rule |
+|---|---|---|
+| project / basis / checks / evidence / conclusion | text or array | Base fields; checks >= 4, evidence >= 1 |
+| value_metric | text | Non-empty |
+| tiers | array | >= 2 objects with `name`, `price_monthly` >= 0, `features` non-empty; at least one paid; at most one free |
+| annual_discount_pct | number | 0 to 25 |
+| assumptions / deliverables | array | Explicit lists |
 
-## 六、硬约束
+## 7 Hard Constraints
 
-1. 档位数量控制在二到四档，超过四档必须有分流理由。
-2. 档间差异必须是客户能感知的功能或额度，不得只改名字。
-3. 推荐档只能有一个，且在页面上有视觉突出。
-4. 价格点必须给选择理由与一个备选，不得只给一个数字。
-5. 不做毛利承诺，除非用户提供成本数据。
-6. 调价必须给存量客户过渡方案，不得默认直接切换。
-7. 免费档必须设限制点，限制点要能自然引导升级。
-8. 定价页不得隐藏费用与自动续费条款。
+1. Start from the value metric and buyer segment; tier fences must map to customer maturity, not arbitrary feature deletion.
+2. Public self-serve ladder has 2-3 tiers (plus enterprise only if sales/support exists); one tier is marked recommended, never all.
+3. Never use fake original prices, countdown timers or hidden fees; show billing unit and annual total clearly.
+4. Annual discount stays within 0-25% with a stated cash-flow or churn rationale.
+5. Usage pricing includes alerts at 50/80/100%, a spending cap option and a price calculator.
+6. Existing customers receive notice and a grandfathering/transition plan before price increases.
+7. Price changes are tested one dimension at a time (price, packaging or presentation), with guardrails on refunds and churn.
+8. Regulatory, antitrust or consumer-law review is flagged for price discrimination or market-specific testing; the skill does not clear it.
 
-## 七、资料清单
+## 8 References
 
-| 资料 | 用途 |
+| Reference | Content |
 |---|---|
-| [references/pricing-models.md](references/pricing-models.md) | 六种定价模型对照、选型判据与常见错误 |
-| [references/tier-structure.md](references/tier-structure.md) | 档位数量、功能分配、锚定、价格点与年付设计 |
-
-## 首轮交付纪律
-
-**假设先行**：用户只给一句自然语言诉求时直接出结论。缺项用显式假设补全，
-在输出中标注「假设：…」，并把待确认项列在末尾；不因为信息不全而停下来追问。
-
-第一轮必须交出这四样：
-
-1. **定价模型选型**：一次性、订阅、用量、分层、免费增值、按效果六种模型的适用条件与代价对照
-2. **档位结构设计**：两档、三档、四档的取舍，功能如何在「好、更好、最好」之间分配
-3. **推荐档与锚定**：把想让客户选的档做成默认选项，用高价档做锚
-4. **价格点与呈现**：整数与尾数、年付月付对照、税费与试用期展示方式，并附本轮假设清单与待确认项
-
-**禁止的首轮回复**：
-
-- 只反问，或只列「请先提供…」的问题清单
-- 只把判断推给外部机构、让使用者自行决定
-- 把推断写成已核实的事实
-- 用「视情况而定」把结论推回给使用者
-
-## 输入契约
-
-交付校验器读取一份 JSON。字段如下；缺值一律按「未填写」处理，不臆测负面结论。
-
-| 字段 | 类型 | 含义 | 缺失时 |
-|---|---|---|---|
-| project | 文本 | 项目名称 | 提示 |
-| basis | 文本 | 档位数量控制在二到四档，超过四档必须 | 阻断 |
-| checks | 数组（≥4 项） | 档间差异必须是客户能感知的功能或额度 | 阻断 |
-| evidence | 数组 | 推荐档只能有一个，且在页面上有视觉突 | 阻断 |
-| conclusion | 文本 | 价格点必须给选择理由与一个备选，不得，不得写「视情况而定」 | 阻断 |
-| assumptions | 数组 | 本轮用到的显式假设 | 提示 |
-| deliverables | 数组 | 本轮交付物 | 提示 |
-
-可直接复制的模板：
-
-```json
-{
-  "project": "某市政道路改造工程",
-  "basis": "填本轮采用的依据与出处",
-  "checks": [
-    "核对项一",
-    "核对项二",
-    "核对项三",
-    "核对项四"
-  ],
-  "evidence": [
-    "证据出处一",
-    "证据出处二"
-  ],
-  "conclusion": "填在假设成立前提下的可执行结论",
-  "assumptions": [
-    "假设一"
-  ],
-  "deliverables": [
-    "交付物一",
-    "交付物二"
-  ]
-}
-```
-
-包内 examples/sample_case.json 是一份可跑样例。用户只给自然语言时，自行按上表组数据，
-缺项填「未填写」并标注假设，不得停下等补齐。
-
-执行命令：
-
-```bash
-python scripts/verify_delivery.py --selftest
-python scripts/verify_delivery.py examples/sample_case.json
-```
-
-## 使用案例（实测）
-
-**场景**：某市政道路改造工程，手头只有一份公告与零散资料，需要先出一版可复核的结论。
-
-| 步骤 | 命令 | 实测结果 |
-|---|---|---|
-| 校验器自检 | `python scripts/verify_delivery.py --selftest` | 退出码 0，自检 9 项，失败 0 项 |
-| 合规样例 | `python scripts/verify_delivery.py examples/sample_case.json` | 退出码 0，定价与包装：阻断 0 项，提示 0 项 |
-| 失败路径 | 自检中缺依据、核对项不足、缺证据、结论写「视情况而定」 | 均被判阻断，规则不是空断言 |
-
-> 上表结果由本包脚本在构建时实跑取得；解包后的独立复跑记录见交付目录的验证报告。
-
-## 能力边界与未覆盖项
-
-- **覆盖**：>。
-- **不覆盖**：本技能不替代需持牌的对外专业结论（审计意见、法律意见、投资建议等）；输入数据缺失或超出声明范围时如实说明并停止，不以推测填充。
-- **边界判定**：以上述覆盖范围与「何时使用」章节为准；边界外的事项明确告知使用者另行处理。
-
+| references/pricing-models.md | Six pricing models, selection criteria, common errors |
+| references/tier-structure.md | Tier count, fences, anchoring, annual plans, presentation |
+| references/price-testing-and-willingness-to-pay.md | Van Westendorp, Gabor-Granger, live tests and limits |
+| references/billing-metrics-and-packaging-rules.md | Billing metric choice, overage, prepay, enterprise terms |
 
 ---
 

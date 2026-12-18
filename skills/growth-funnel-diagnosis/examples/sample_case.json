@@ -1,28 +1,54 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
+  "project": "b2b portal monthly funnel",
+  "basis": "Product analytics and billing export 2026-12-18; referral event shipped last week",
   "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+    "Stage definitions and windows stated",
+    "Missing referral data marked instead of estimated",
+    "Constraint chosen by absolute loss and downstream value",
+    "Each action has owner, indicator and stop condition"
   ],
   "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
+    "24,000 visitors -> 1,440 signups (6.0%) -> 720 activated (50%) -> 288 retained (40%) -> 72 payers (10%)",
+    "Referral stage data missing because share event shipped last week"
   ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "conclusion": "Primary constraint is activation-to-payment; secondary candidate is retention; close referral instrumentation in week 1",
+  "funnel": {
+    "visitors": 24000,
+    "signups": 1440,
+    "activated": 720,
+    "retained": 288,
+    "payers": 72
+  },
+  "referral": "data missing: share event shipped last week; owner instrumentation",
+  "constraint": "activation-to-payment",
+  "actions": [
+    {
+      "action": "Add pricing FAQ and ROI calculator to pricing page",
+      "owner": "Growth PM",
+      "indicator": "Pricing CTA click rate from 9% to 11% within 7 days",
+      "stop_condition": "Stop if CTA click rate falls below 9% after 7 days"
+    },
+    {
+      "action": "Trigger upgrade prompt after 50th document upload",
+      "owner": "Product manager",
+      "indicator": "Prompt click rate and upgrade starts within 7 days",
+      "stop_condition": "Stop if prompt dismiss rate exceeds 85%"
+    },
+    {
+      "action": "Instrument referral share and qualified visit events",
+      "owner": "Data analyst",
+      "indicator": "Referral stage present in weekly dashboard",
+      "stop_condition": "Escalate if event not live in 7 days"
+    }
+  ],
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "Channel mix unchanged during the 4-week period",
+    "Payer counts exclude refunded transactions"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "Funnel table",
+    "Constraint diagnosis",
+    "Prioritized action plan",
+    "Weekly review agenda"
   ]
 }

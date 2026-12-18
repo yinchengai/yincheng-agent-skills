@@ -1,106 +1,39 @@
-# PBR 贴图与材质规格
+# PBR Textures, Channels and Material Parameters
 
-> PBR 的坑集中在三处：**通道放错、色彩空间放错、分辨率乱给**。本文件把通道、色彩空间、分辨率与打包规则写成表。
+## Evidence
 
-## 一、贴图通道（按需交付，不用的一律不交）
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| PBR texture rulebook | v1.0.2 | 银橙AI | 2026-12-18 | Channel map, color space, resolution, packing, baking | Verified (package internal) | 2026-12-18 |
+| export-and-handoff-validation.md in this skill | v1.1 | 银橙AI | 2026-12-18 | Export gates and channel validation | Verified (package internal) | 2026-12-18 |
+| Texture fixture | package example | 银橙AI | 2026-12-18 | Mobile prop texture set | Illustrative fixture | 2026-12-18 |
 
-| 贴图 | 通道含义 | 色彩空间 | 典型值 |
-|---|---|---|---|
-| 基础色（albedo / basecolor） | RGB = 固有色 | **sRGB** | 不含光照信息，阴影不画进图 |
-| 金属度（metallic） | 单通道 | **线性** | 0 = 非金属，1 = 纯金属 |
-| 粗糙度（roughness） | 单通道 | **线性** | 0.2 光滑（金属 / 湿润），0.8 粗糙（布料 / 石头） |
-| 法线（normal） | RGB = 切线空间法线 | **线性** | 平法线是 `#8080FF` |
-| 环境光遮蔽（AO） | 单通道 | **线性** | 只做细节遮蔽，不做整体压暗 |
-| 自发光（emissive） | RGB | **sRGB** | 无自发光就不交；强度交给材质参数 |
-| 不透明度（opacity） | 单通道 | 线性 | 只有半透明材质才需要 |
+## 1. Channels and color space
 
-**规则**：一张贴图只放一种含义。把 AO 混进 albedo 会让后续调整无从下手。
+Deliver only channels the material uses. Base color and emissive are sRGB; normal, roughness, metallic, ambient occlusion and height are linear. Do not bake lighting into base color. In a metallic-roughness workflow: base color RGB, normal RGB, and one packed mask (R = ambient occlusion, G = roughness, B = metallic) is a common mobile layout. Each texture must state its channel packing and color space on the manifest.
 
-## 二、通道打包（省显存，也给引擎省一次采样）
+## 2. Resolution and texel density
 
-| 打包方案 | 通道排布 | 适用 |
-|---|---|---|
-| ORM | R=AO、G=roughness、B=metallic | 通用首选 |
-| MRAO | R=metallic、G=roughness、B=AO | 与部分管线默认一致 |
-| 遮罩合并 | R=自发光遮罩、G=细节遮罩、B=其它 | 复杂材质 |
+Choose texture size from screen size and texel density, not from habit. Power-of-two textures: 256/512 for small props and UI icons, 1024 for standard props, 2048 for hero assets, 4096 only for hero close-ups with a written reason. Keep texel density consistent within a scene: a 2 m prop at 1024 px covers about 512 px/m on one axis before UV waste; if the UV layout uses 75% of the texture, effective density drops, so pack UVs efficiently and verify with a checker map.
 
-打包后在规格里写明**哪张图对应哪套打包方案**，并注明该管线是否需要勾选"通道重映射"。
+## 3. Normal maps and material parameters
 
-## 三、分辨率与贴图密度
+Agree on normal format (OpenGL vs DirectX) per engine and write it on the texture or manifest; flipping green channel on the wrong engine makes lighting look inverted. Do not mirror normal-map islands as text mirroring changes vector directions; mirrored UVs require normal-map baking with mirror handling. Material parameter ranges: roughness 0.04-0.95 to avoid mirror or flat extremes, metallic near 0 or 1 for dielectrics/metals, AO multiplied lightly (0.7-1.0) rather than used to paint shadows.
 
-| 对象 | 建议分辨率 | 说明 |
-|---|---|---|
-| 主角（含服装） | 1024 或 2048 | 有特写镜头才用 2048 |
-| 精英怪 / BOSS | 1024 | 单独特写可到 2048 |
-| 普通小怪 | 512 | 同族共用一张，靠 UV 分区 |
-| 场景道具 | 256–512 | 可平铺件用 512 平铺 |
-| 场景建筑 | 512–1024 | 远景走图集，不单独出图 |
-| 特效模型 | 128–256 | 半透材质优先 |
+## 4. Baking and export
 
-**贴图密度（texel density）**：全项目统一到同一档，建议**每米 512 像素**（写实向可到 1024）。密度不一致的结果就是"一个角色很清晰、旁边道具糊"。
+Bake from high-poly to low-poly with a cage that covers all detail; check ray distance, antialiasing and padding (at least 4-8 px dilation) to prevent seams. Export PNG/TGA for editing, and engine-specific compressed formats for runtime. Keep source PSD/TGA/EXR in the source archive, not the runtime folder.
 
-**总显存**：全项目 PBR 贴图合计按目标机型预算倒推（移动端常见 200–400 MB 区间），先算再分配。
+## Worked Example
 
-## 四、法线贴图
+Metal ammo box prop, mobile: 1024 texture set. Packed mask R = AO, G = roughness, B = metallic; base color sRGB; normal linear, OpenGL. Texel density 500 px/m against 512 target (-2.3%). UV packing 82% coverage; one 1024 set instead of two 512 sets reduces material slots to one. Material: roughness 0.35 on painted metal, 0.7 on worn edges; metallic 0 on paint, 1 on scratches. Bake cage 1.5 mm, ray distance 2 mm, padding 8 px. Review passes; manifest lists channel packing and normal convention.
 
-| 项 | 要求 |
-|---|---|
-| 格式 | 明确 OpenGL（Y+）还是 DirectX（Y−）；两派引擎不同，交付前必须确认 |
-| 强度 | 由烘焙结果决定，不在引擎里统一乘系数掩盖 |
-| 平法线 | 无细节区域用平法线 `#8080FF`，不要留全黑或全白 |
-| 与切线 | 非均匀缩放会破坏切线空间，交付前应用变换 |
-| 精度 | 8 位够用；强细节或大平铺才用 16 位 |
+## Common Misjudgments
 
-## 五、材质参数规范
-
-| 参数 | 范围 | 说明 |
-|---|---|---|
-| 金属度 | 0 或 1，极少取中间值 | 中间值只用于锈蚀、污渍过渡 |
-| 粗糙度 | 0.15–0.9 | 低于 0.15 会出现"塑料感过强"的镜面点 |
-| 高光（若有） | 0.3–0.6 | 与粗糙度不要同时拉到极端 |
-| 自发光强度 | ≤ 2（HDR 管线可更高） | 过高会过曝并污染辉光 |
-| 法线强度 | 0.8–1.2 | 超过 1.5 会出现"泡沫感" |
-| 平铺次数 | 整数优先 | 非整数平铺会出现接缝 |
-
-## 六、烘焙与导出
-
-| 项 | 要求 |
-|---|---|
-| 高模到低模 | 高模只在烘焙时用，不导出；交付只交低模 + 烘焙贴图 |
-| 烘焙项 | 至少 AO；有高模细节时加法线；曲率图按需 |
-| 接缝处理 | 烘焙后检查 UV 接缝处的 AO 与法线是否断裂，需要时手动修补 |
-| 导出 | 贴图命名与模型对象名一致；贴图不带 alpha 通道（除非透明材质） |
-| 打包 | 交付源文件（psd / sbsar 一类）+ 导出图，两者都要 |
-
-## 七、材质评审维度
-
-| 维度 | 判据 |
-|---|---|
-| 通道完整 | 需要哪几张就交哪几张，不多不少 |
-| 色彩空间 | albedo / emissive 是 sRGB，其余线性 |
-| 打包一致 | 打包方案与管线要求一致，写进规格 |
-| 密度统一 | 全项目 texel density 同档，无明显糊/锐差异 |
-| 法线正确 | 格式与引擎一致，无翻转、无过强 |
-| 参数合理 | 金属度与粗糙度落在建议区间，不自发光过曝 |
-| 内存 | 合计显存在机型预算内 |
-
-## 八、常见事故与预防
-
-| 现象 | 根因 | 预防 |
-|---|---|---|
-| 金属看起来像塑料 | 缺 metal/rough 或全填 1 / 0 | 按真实材质取值，金属度非 0 即 1 |
-| 全场一片油光 | 粗糙度全填低值 | 粗糙度按材质分档，最低 0.15 |
-| 阴影越描越黑 | 把阴影画进 albedo 又叠 AO | albedo 只放固有色，AO 单独交 |
-| 贴图发灰 / 过亮 | 色彩空间搞错（线性当 sRGB） | 交付表里标色彩空间，导入时核对 |
-| 法线细节方向反 | OpenGL / DirectX 混用 | 规格写死一种，导入统一 |
-| 同一场景清晰度不一致 | texel density 不统一 | 先定密度档，再按尺寸反推分辨率 |
-
-## 九、自检清单
-
-- 每张贴图都标了通道含义与色彩空间
-- 打包方案写清（ORM / MRAO / 其它），与管线一致
-- 分辨率按 texel density 反推，不是拍脑袋
-- 法线格式与引擎一致，无翻转
-- 材质参数落在建议区间
-- 合计显存在目标机型预算内（用导入交接口径的预算工具核）
-- 源文件与导出图都交付，命名与模型对象名一致
+1. Putting roughness or metallic in an sRGB texture. Linear data read as sRGB produces a washed-out response; set import type to linear/mask.
+2. Packing AO, roughness and metallic without documenting channel order. Another artist or engine unpacks the wrong channel; include the map in the manifest.
+3. Using one texture size for every prop. Small props waste memory and hero assets look blurry; tie size to texel density.
+4. Baking with too tight a cage or no padding. Rays miss detail or seams bleed; test the bake on a UV checker or seam view.
+5. Assuming one normal-map convention works in every engine. Check green-channel direction and tangent basis before importing; flip only at import, not by repainting.
+6. Painting baked lighting into base color to add depth. It conflicts with real-time lighting and shadows; use geometry, AO and material response instead.
+7. Exporting 4K sources into the runtime package. It inflates download size and memory; keep source files in the archive and ship only runtime resolutions.

@@ -1,45 +1,78 @@
-# 01 · 架构风格选型
+# Reference 01 · Architecture Style Selection
 
-## 要看什么
+## Evidence
 
-风格选型的输入不是技术偏好，是四个事实：**团队几个人维护、运维能力如何、预期数据与并发规模、交付工期**。四个事实没摸清之前不推荐任何风格。
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's architecture style rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Four facts, style comparison, split triggers, failure conditions | Verified (package internal) | 2026-12-18 |
+| scripts/verify_delivery.py regression suite | 15 cases | 银橙AI | 2026-12-18 | Style must be named; failure condition is required | Verified (selftest 15 pass) | 2026-12-18 |
+| Software architecture patterns (market pattern references) | current | industry references | not re-read this session | Monolith, service-based, event-driven trade-offs | Name-level only | 2026-12-18 |
 
-## 怎么做
+## 1 What to look at
 
-### 第 1 步：默认模块化单体
+The input to style selection is not technical taste; it is four facts: **how many people maintain it, how strong operations are, expected data and concurrency scale, delivery timeline.** Recommend nothing until all four are known.
 
-| 风格 | 适用规模 | 运维成本 | 拆分代价 |
+## 2 Step 1: default to a modular monolith
+
+| Style | Fits scale | Ops cost | Cost of splitting |
 |---|---|---|---|
-| 模块化单体 | 小团队、业务边界未稳 | 低 | 后续拆分留了口 |
-| 服务化拆分 | 多团队并行、边界清晰稳定 | 高（部署、监控、链路） | 先付，换并行度 |
-| 事件驱动 | 模块间多为异步通知场景 | 中高 | 调试与一致性变难 |
+| Modular monolith | Small team, boundaries not yet stable | Low | Leaves a path for later splits |
+| Service-oriented split | Multiple teams in parallel, clear stable boundaries | High (deploy, monitoring, tracing) | Paid up front for parallelism |
+| Event-driven | Modules mostly notify each other asynchronously | Medium to high | Debugging and consistency get harder |
 
-默认推荐模块化单体：内部按模块划清边界、禁止跨模块直连数据表。它把「要不要拆」从启动日的赌博变成运行中的观察题。
+The default recommendation is the modular monolith: clear module boundaries inside, with direct cross-module table reads forbidden. It turns "to split or not" from a launch-day gamble into a question answered by observing operations.
 
-### 第 2 步：拆分触发条件
+## 3 Step 2: split triggers
 
-满足以下任一条才谈拆分，并写进决策记录：
+Only when one of these holds is a split discussed, and it goes into the decision record:
 
-1. 单模块的发布节奏已经拖累其他模块（想发 A 必须连 B 一起回归）。
-2. 单模块的资源需求与其他模块差异显著（一个要 CPU 一个要内存，互相抢）。
-3. 团队按模块分成多组且互不等待的需求真实出现。
+1. One module's release cadence already holds other modules back (shipping A forces regression-testing B).
+2. One module's resource profile differs sharply from the rest (one is CPU-bound, another memory-bound, fighting each other).
+3. The team has actually split into groups by module and they no longer wait on each other.
 
-「为了技术先进性」不构成触发条件。触发条件没到就继续单体，把力气花在模块边界与测试上。
+"Because the technology is more advanced" is not a trigger. Without a trigger, stay on the monolith and spend effort on module boundaries and tests.
 
-### 第 3 步：给每个选择写失效条件
+## 4 Step 3: every choice gets a failure condition
 
-推荐必须附「什么时候这个选择会失效」。例如：「模块数超过八个且出现两处跨模块直查数据表时，说明边界开始腐烂，先修边界而非上服务化。」
+A recommendation must state when it stops holding. Example: "when module count passes eight and two cross-module direct table reads appear, the boundaries are rotting — fix boundaries first, not split into services."
 
-## 硬约束
+## 5 Hard constraints
 
-1. 四个事实没摸清不推荐风格。
-2. 默认模块化单体；不满足触发条件不拆分。
-3. 拆分建议必须附触发条件与迁移代价，并落决策记录。
-4. 单体阶段禁止跨模块直查对方数据表。
+1. No style recommendation before the four facts are known.
+2. Modular monolith by default; no split without a trigger condition.
+3. A split proposal carries triggers and migration cost and is recorded in the decision record.
+4. Direct cross-module table reads are forbidden during the monolith stage.
 
-## 自检清单
+## 6 Self-check list
 
-- 团队规模、运维能力、规模预期、工期四项有数字
-- 推荐附失效条件
-- 拆分建议有触发条件撑腰，且已落决策记录
-- 模块边界与数据访问规则已写明
+- Team size, ops capability, expected scale and timeline each have numbers
+- The recommendation carries a failure condition
+- Split advice is backed by triggers and recorded in the decision record
+- Module boundaries and data access rules are written down
+
+## Worked Example
+
+Order platform architecture review, 2026-12-18.
+
+| Fact | Measured value |
+|---|---|
+| Team | 3 engineers, 1 shared release train |
+| Ops capability | One part-time on-call; no dedicated platform team; managed database preferred |
+| Expected scale | 80 QPS peak now, 120k order rows added per month |
+| Delivery timeline | MVP in 8 weeks; mobile client starts next sprint |
+
+Decision: modular monolith with two modules (orders, inventory); inventory accessed only through its module API, never by direct table joins from orders. The four facts do not trigger any split condition: release cadence is shared, resource profiles are similar, and the team is not divided.
+
+Failure condition recorded: "If one module's release cadence blocks another, or module count passes 8 with cross-module table reads, revisit the split and write a new decision record." Boundary rule recorded: schema per module, cross-module reads through the module's public interface only.
+
+Rejected: service split. Rejection reason: 3-person team with one shared release train; ops cost of separately deployed services is not covered; no trigger from any of the three conditions. Rejected: event-driven core. Reason: current flows are request/response; async work is under 5% of traffic.
+
+## Common Misjudgments
+
+1. Recommending microservices because "the business will grow": no fact in the four supports it, and the ops bill starts on day one. Start with a modular monolith and wait for a trigger.
+2. Treating "we may get acquired" or "the tech is advanced" as a split trigger: neither is in the list. Use the three operational triggers only.
+3. Writing a recommendation with no failure condition: nobody knows when to revisit it, and it silently outlives its assumptions. Add one measurable "if X happens, revisit" sentence.
+4. Allowing cross-module table joins in the monolith "while it is simple": boundaries rot and the later split becomes a rewrite. Route cross-module reads through the owning module's interface.
+5. Splitting by layer (UI service, business service, data service): every request hops three services and ownership of a feature is unclear. Split by business capability, never by technical layer.
+6. Deciding without the fourth fact (delivery timeline): an architecture that is right for 3 years can miss an 8-week MVP. State the timeline and let it constrain the choice.
+7. Leaving the rejected options out of the decision record: the same debate restarts next quarter. Write each rejected option with its concrete rejection reason.

@@ -1,101 +1,39 @@
-# 美术性能预算
+# Art Performance Budgets and Device Acceptance
 
-> 预算不是"优化建议"，是**规格的上游约束**。先有预算数字，才允许定单件资产规格。
+## Evidence
 
-## 一、预算分层（六项，缺一项就不完整）
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| Performance budget rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Six budget layers, tiers, revert algorithm, compression | Verified (package internal) | 2026-12-18 |
+| platform-export-matrix.md and handoff-acceptance-checklist.md in this skill | v1.1 | 银橙AI | 2026-12-18 | Export matrix, acceptance gates | Verified (package internal) | 2026-12-18 |
+| Budget fixture | package example | 银橙AI | 2026-12-18 | Mobile scene budget calculation | Illustrative fixture | 2026-12-18 |
 
-| 维度 | 单位 | 谁最容易被撑爆 |
-|---|---|---|
-| 纹理内存 | MB | 大背景、4K 贴图、忘记关 mipmap 的 UI |
-| Draw Call | 次 / 帧 | UI 切图过碎、特效贴图各自独立 |
-| 三角面 | 万 / 帧 | 同屏杂兵数量、没做 LOD |
-| 粒子数 | 个 / 帧 | 大招叠加、环境粒子常驻 |
-| 骨骼数 | 根 / 角色 | 手指、裙摆、面部绑定过细 |
-| 包体 | MB | 首包资源、序列帧整包塞进去 |
+## 1. Six budget layers
 
-## 二、档位参考值（起步值，需实测校准）
+A complete budget covers: frame time (ms), triangle count per frame, draw calls per frame, texture memory, mesh memory and runtime audio/particle load. Missing any layer lets an asset pass locally while the scene misses frame rate. State the target device and frame rate (for example 60 fps on a 2022 mid-range phone) next to every budget.
 
-| 项 | 低端手机 | 中端手机 | 高端手机 | PC |
-|---|---|---|---|---|
-| 纹理内存 | ≤ 120 MB | ≤ 250 MB | ≤ 400 MB | ≤ 1.5 GB |
-| Draw Call | ≤ 60 | ≤ 120 | ≤ 200 | ≤ 800 |
-| 同屏三角面 | ≤ 8 万 | ≤ 15 万 | ≤ 30 万 | ≤ 100 万 |
-| 同屏粒子 | ≤ 100 | ≤ 200 | ≤ 300 | ≤ 1000 |
-| 单角色骨骼 | ≤ 30 | ≤ 50 | ≤ 80 | ≤ 150 |
-| 首包 | ≤ 4 MB | ≤ 6 MB | ≤ 8 MB | 不适用 |
+## 2. Reference tiers and working backwards
 
-**打折口径**：低端机实际可用显存按标称 60% 计；模拟器与真机差 2–3 倍，**必须真机实测**。
+Starting values for mobile 60 fps: frame 16.6 ms; total triangles 150k-300k visible; draw calls 80-150; texture memory 128-256 MB; mesh memory 40-80 MB. For lower-end devices halve draw calls and texture memory. Work backwards: a scene with 20 visible props at 3,000 triangles each is 60k before characters; a 30-character crowd at 2,000 is another 60k. If the sum exceeds the triangle budget, cut instance cost first (LOD, impostor) and reduce texture resolution for assets below the screen-size threshold.
 
-## 三、从预算倒推规格（固定算法）
+## 3. Compression and draw calls
 
-1. **先定同屏对象数**：一屏最多几个角色、几个杂兵、几个特效。
-2. **再分配纹理内存**：主角占多少、杂兵占多少、UI 占多少，剩余留作余量（≥ 20%）。
-3. **按分配值反推单件规格**：用 `scripts/asset_budget.py` 试算，超了就降分辨率或换压缩格式。
-4. **三角面同理**：总量 ÷ 同屏对象数 = 单件上限，再按"主角 > 精英 > 杂兵 > 道具"分配。
-5. **留 20% 余量**：不留余量，后期加一个特效就要重做全套规格。
+Match texture format to platform: ASTC 6x6 or ETC2 on mobile, BC7/BC5 on desktop, with color and normal imported under the right color space. Atlas small props to reduce material count; share materials across variants; avoid per-instance unique textures. Batch by material where the engine supports instancing. For draw calls, count after batching, not just mesh count.
 
-## 四、试算工具
+## 4. Device acceptance and overrun causes
 
-```bash
-python scripts/asset_budget.py <manifest.json> [--target-mb 250] [--json report.json]
-```
+Acceptance is measured on the lowest supported device in a representative scene, not in the editor. Record average and p95 frame time over a fixed replay or scripted camera path, memory peak and package size. Common overruns: too many unique materials, 2K-4K textures on background props, transparent overdraw, unbatched particles, duplicated crates, unused assets still in build, and uncompressed audio or textures. When over budget, cut the largest contributor first and re-measure; do not optimize by intuition.
 
-清单里每项写：资源名、类型（`texture2d` / `sheet`）、尺寸或帧规格、压缩格式、是否 mipmap、份数。脚本按压缩格式的每像素字节数计算，开 mipmap 乘 4/3，图集按「列 × (帧宽 + 2 × 间距)」推算尺寸。
+## Worked Example
 
-支持的格式：`RGBA32` / `RGB24` / `RGB565` / `RGBA4444` / `ASTC_4x4` / `ASTC_5x5` / `ASTC_6x6` / `ASTC_8x8` / `ETC2_RGBA8` / `ETC2_RGB4` / `PVRTC_4` / `PVRTC_2` / `BC1` / `BC3` / `BC7`。
+Mobile scene target 60 fps, 180k triangles, 120 draw calls, 200 MB texture memory. Before: 240 draw calls, 320 MB textures, 260k triangles. Causes: 30 unique prop materials, six 2048 textures on background props, duplicated mesh variants. Fixes: merge props to 8 shared materials (120 draw calls), downscale four background textures from 2048 to 1024 (texture memory 180 MB), add LOD1 to six high-count props (210k triangles). Add impostors for 40 distant trees (195k). Device test on low-end phone: p95 frame time 17.2 ms, still above 16.6 ms; profile shows transparent particles overdraw; particle tier reduced, p95 drops to 15.9 ms. Budget met with actual numbers.
 
-退出码：`0` 在预算内 / `1` 参数错 / `2` 清单不可用 / `3` 超预算或数据不合法。
+## Common Misjudgments
 
-**输出会给出**：每项占用与占比、按格式聚合、合计与余量、超支时的三条优先处置建议。
-
-## 五、压缩格式选择（按平台）
-
-| 平台 | 首选 | 备注 |
-|---|---|---|
-| Android | ASTC 6x6（通用）、ETC2（兼容兜底） | ASTC 4x4 质量高但 2 倍占用 |
-| iOS | ASTC 6x6 / PVRTC 4 | 新机型优先 ASTC |
-| PC | BC1（无 alpha）/ BC3（有 alpha）/ BC7（高质量） | BC7 质量好、体积同 BC3 |
-| 小游戏平台 | 平台支持的格式为准 | 选错等于不压缩 |
-| 无法压缩时 | RGBA32 兜底 | 只在极小图或必须无损时使用 |
-
-**mipmap 开关口径**：UI、精灵、特效贴图**关闭**；3D 场景与模型贴图**开启**（否则远处闪烁）。这一项经常忘，是隐形显存杀手。
-
-## 六、Draw Call 控制（美术能做的部分）
-
-- **同屏同时出现的资产归同一图集**：角色与它的特效、同关的怪物与瓦片；
-- **UI 按页面分图集**：首页与战斗页分开，别把全部 UI 塞一张；
-- **少用独立材质**：同材质不同色用参数或染色，不要每个对象一个材质；
-- **特效贴图进图集**：单特效不要各自独立贴图；
-- **文字渲染**：动态字体合并批次优于大量图片字。
-
-## 七、验收方法（拿数字说话）
-
-| 步骤 | 做什么 | 输出 |
-|---|---|---|
-| 1 | 用 `scripts/asset_budget.py` 试算全部纹理 | 合计 MB 与超支项 |
-| 2 | 在目标机型的真机上跑最重场景 | Draw Call、三角面、峰值内存 |
-| 3 | 对比预算表 | 逐项判定通过 / 超支 |
-| 4 | 超支项给处置方案 | 降分辨率 / 换格式 / 关 mipmap / 拆图集 |
-
-**禁止**：用编辑器或模拟器的数据当验收结论（实测差 2–3 倍）。
-
-## 八、常见超支原因
-
-| 现象 | 根因 | 处置 |
-|---|---|---|
-| 首包过大 | 序列帧与背景全塞首包 | 首屏资源与控制流分离，其余分包 |
-| 显存爆 | 大图忘关 mipmap、4K 起手 | 关 UI mipmap、按屏幕占比定分辨率 |
-| Draw Call 高 | 切图过碎、每图标一材质 | 合并图集、材质合批 |
-| 远景仍卡 | 没做 LOD / 没做剔除 | 交付 LOD，远处走公告板 |
-| 粒子一放就掉帧 | 峰值未约束 | 规格写峰值，低端机减半 |
-| 骨骼开销大 | 手指与裙摆全绑 | 只绑可见变形部位，远处简化 |
-
-## 九、自检清单
-
-- 六项预算都有数值，并注明机型档位与实测日期
-- 先有预算再定规格，有倒推过程
-- 留了 ≥ 20% 余量
-- 纹理内存按规则算过，不是估的
-- 压缩格式按平台选，mipmap 开关按用途定
-- 真机实测过最重场景
-- 超支项有处置方案与责任人
+1. Setting only a triangle budget. Draw calls and texture memory often bottleneck mobile frames before triangle count does.
+2. Measuring in the editor or on a desktop. Editor overhead hides mobile GPU cost; accept on the lowest supported device.
+3. Optimizing many tiny contributors before the largest. Find the top three by profiling and cut them first; scattered micro-optimizations waste time.
+4. Cropping texture sizes for hero assets first. Background props with high resolution usually offer larger memory savings with no visible loss.
+5. Ignoring package size and load time. Texture memory and download size are separate budgets; a scene can run fine but take too long to load or exceed a store limit.
+6. Assuming batching is automatic. Unique materials, different shader variants or runtime-modified colors break batching; count draw calls after batching.
+7. Leaving unused assets in the project. Unreferenced textures and meshes still ship unless explicitly excluded; audit build output, not just the scene.

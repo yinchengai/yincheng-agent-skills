@@ -1,35 +1,35 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""三表编制与勾稽 交付校验器（零依赖，仅用标准库）。
+"""three-statement-tieout delivery validator (standard library only).
 
-用法：
+Usage:
   python scripts/verify_delivery.py --selftest
   python scripts/verify_delivery.py examples/sample_case.json
 
-输入 JSON 字段：
-  project       项目名称
-  basis         未通过的勾稽项必须列出，不得跳过
-  checks        数组，现金流量表不得倒挤期末现金
-  evidence      数组，重分类须说明依据
-  conclusion    示例数据必须标注「示例口径演示」
-  assumptions   数组，本轮用到的显式假设
-  deliverables  数组，本轮交付物
+Input JSON fields:
+  project        Project or workpaper name
+  basis          Basis for this round's judgement (source, version, or setting)
+  checks         Array of item-by-item checks, at least 4 items
+  evidence       Array of evidence sources supporting the conclusion
+  conclusion     Executable conclusion under stated assumptions
+                 (never "it depends")
+  assumptions    Array of explicit assumptions used this round
+  deliverables   Array of deliverables produced this round
 
-退出码：0 校验完成（可能含提示项）；1 参数或输入不合法；2 存在阻断级问题。
-空值一律按「未填写」处理，不臆测负面结论。
+Exit codes: 0 validation done (may contain notices); 1 bad arguments or input;
+2 blocking issues present. Missing values are treated as "not filled" and never
+turned into invented negative conclusions.
 """
 import json
 import sys
 
-BLOCK = "阻断"
-WARN = "提示"
-LABELS = {
-    "title": "三表编制与勾稽",
-    "basis": "未通过的勾稽项必须列出，不得跳过",
-    "checks": "现金流量表不得倒挤期末现金",
-    "evidence": "重分类须说明依据",
-    "conclusion": "示例数据必须标注「示例口径演示」"
-}
+BLOCK = "blocking"
+WARN = "notice"
+TITLE = "three-statement-tieout"
+PLACEHOLDER_CONCLUSIONS = (
+    "it depends", "depends", "uncertain", "not sure", "TBD",
+    "let the user decide", "case by case",
+)
 
 
 def validate(data):
@@ -47,57 +47,75 @@ def validate(data):
         if v is None:
             return []
         if not isinstance(v, list):
-            raise ValueError("字段 %s 必须是数组" % k)
+            raise ValueError("field %s must be an array" % k)
         return v
 
     if not isinstance(data, dict):
-        raise ValueError("输入必须是 JSON 对象")
+        raise ValueError("input must be a JSON object")
     if not txt("project"):
-        add(WARN, "项目名称未填写", "未提供 project，结果按通用口径给出")
+        add(WARN, "project not filled", "project is missing; result uses the generic wording")
     if not txt("basis"):
-        add(BLOCK, LABELS["basis"] + "缺失", "未提供 basis，依据链无法复核")
+        add(BLOCK, "basis missing", "basis is not provided; the evidence chain cannot be rechecked")
     checks = [x for x in arr("checks") if str(x).strip()]
     if len(checks) < 4:
-        add(BLOCK, "核对项不足", "checks 有 %d 项，至少需 4 项" % len(checks))
+        add(BLOCK, "checks too few", "checks has %d item(s), at least 4 required" % len(checks))
     ev = [x for x in arr("evidence") if str(x).strip()]
     if not ev:
-        add(BLOCK, LABELS["evidence"] + "缺失", "evidence 为空，结论无出处可核")
+        add(BLOCK, "evidence missing", "evidence is empty; the conclusion has no traceable source")
     con = txt("conclusion")
     if not con:
-        add(BLOCK, LABELS["conclusion"] + "缺失", "未提供 conclusion")
-    elif con in ("视情况而定", "不确定", "待定", "由用户决定", "视项目情况"):
-        add(BLOCK, "结论被推回", "结论不得用「%s」把判断推回给使用者" % con)
+        add(BLOCK, "conclusion missing", "conclusion is not provided")
+    elif con.lower().strip(" .。") in PLACEHOLDER_CONCLUSIONS:
+        add(BLOCK, "conclusion pushed back",
+            "conclusion must not hand the judgment back with %r" % con)
     if not arr("assumptions"):
-        add(WARN, "未标注假设", "assumptions 为空，推断与事实未区分")
+        add(WARN, "assumptions not marked", "assumptions is empty; inference and fact are not separated")
     if not arr("deliverables"):
-        add(WARN, "交付物未列", "deliverables 为空，无法核对首轮产出")
+        add(WARN, "deliverables not listed", "deliverables is empty; first-round output cannot be checked")
     return findings
 
 
 def good_case():
     return {
-        "project": "某市政道路改造工程",
-        "basis": "招标文件第二章与现行计价依据",
-        "checks": ["资格条件逐条比对", "商务条款偏离核对", "时效与签章核对", "依据出处回查", "风险项分级"],
-        "evidence": ["招标文件第二章 1.1", "公告发布页", "企业资质证书", "计价规范条文"],
-        "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
-        "assumptions": ["公告版本为现行有效版本", "资质证书在有效期内"],
-        "deliverables": ["结论与依据", "核对项清单", "风险与待确认项", "下一轮动作"],
-    }
+    "project": "FY2026 trial-balance tie-out (worked example)",
+    "basis": "Trial balance export 2026-12-18; prior-year statements; input-contract fields",
+    "checks": [
+        "R1 assets 1,286,400.00 = liabilities 520,000.00 + equity 766,400.00",
+        "R2 balance-sheet closing cash 236,800.00 = cash-flow closing cash 236,800.00",
+        "R3 no negative balances across the five checked fields",
+        "Check 3 retained earnings roll-forward: 148,000 + 128,400 - 0 = 276,400",
+        "All 15 tie-out items walked; failed items listed with check number"
+    ],
+    "evidence": [
+        "tie_out_check.py on scripts/sample_input.json: field errors 0, failed rules 0",
+        "Trial balance export and prior-year retained earnings 148,000.00"
+    ],
+    "conclusion": "Tie-out passes on R1 to R3 and the manual 15-item table; sample figures marked example basis only",
+    "assumptions": [
+        "The six contract fields come from the same period and entity",
+        "Retained earnings opening balance 148,000.00 was verified against prior-year statements"
+    ],
+    "deliverables": [
+        "Tie-out table with 15 checks",
+        "Variance notes for any failed item",
+        "Filled workpaper template",
+        "Script run output"
+    ]
+}
 
 
 def selftest():
     g = good_case()
     cases = [
-        ("合规输入无阻断", g, False),
-        ("缺依据必须阻断", {k: v for k, v in g.items() if k != "basis"}, True),
-        ("核对项少于4项必须阻断", dict(g, checks=["只核对一项"]), True),
-        ("缺证据出处必须阻断", {k: v for k, v in g.items() if k != "evidence"}, True),
-        ("缺结论必须阻断", {k: v for k, v in g.items() if k != "conclusion"}, True),
-        ("结论写视情况而定必须阻断", dict(g, conclusion="视情况而定"), True),
-        ("缺项目名称只提示不阻断", {k: v for k, v in g.items() if k != "project"}, False),
-        ("缺假设只提示不阻断", {k: v for k, v in g.items() if k != "assumptions"}, False),
-        ("空输入必须阻断", {}, True),
+        ("compliant input has no blocking issue", g, False),
+        ("missing basis must block", {k: v for k, v in g.items() if k != "basis"}, True),
+        ("fewer than 4 checks must block", dict(g, checks=["only one check"]), True),
+        ("missing evidence must block", {k: v for k, v in g.items() if k != "evidence"}, True),
+        ("missing conclusion must block", {k: v for k, v in g.items() if k != "conclusion"}, True),
+        ("conclusion 'it depends' must block", dict(g, conclusion="it depends"), True),
+        ("missing project only notices", {k: v for k, v in g.items() if k != "project"}, False),
+        ("missing assumptions only notices", {k: v for k, v in g.items() if k != "assumptions"}, False),
+        ("empty input must block", {}, True),
     ]
     failed = 0
     for name, data, expect_block in cases:
@@ -107,7 +125,7 @@ def selftest():
         if not ok:
             failed += 1
         print(("[PASS] " if ok else "[FAIL] ") + name)
-    print("自检 %d 项，失败 %d 项" % (len(cases), failed))
+    print("selftest %d cases, %d failed" % (len(cases), failed))
     return 1 if failed else 0
 
 
@@ -115,24 +133,24 @@ def main(argv):
     if len(argv) == 2 and argv[1] == "--selftest":
         return selftest()
     if len(argv) != 2:
-        print("用法：python scripts/verify_delivery.py --selftest | <input.json>")
+        print("Usage: python scripts/verify_delivery.py --selftest | <input.json>")
         return 1
     try:
         with open(argv[1], "r", encoding="utf-8-sig") as fh:
             data = json.load(fh)
         findings = validate(data)
     except (OSError, ValueError) as e:
-        print("输入不合法：%s" % e)
+        print("Invalid input: %s" % e)
         return 1
     blocks = [x for x in findings if x[0] == BLOCK]
     notices = [x for x in findings if x[0] == WARN]
-    print("%s：阻断 %d 项，提示 %d 项" % (LABELS["title"], len(blocks), len(notices)))
+    print("%s: %d blocking, %d notice" % (TITLE, len(blocks), len(notices)))
     for lv, label, msg in findings:
-        print("  [%s] %s：%s" % (lv, label, msg))
+        print("  [%s] %s: %s" % (lv, label, msg))
     for k in ("project", "basis", "conclusion"):
         v = data.get(k)
         if v:
-            print("  %s = %s" % (k, str(v)[:60]))
+            print("  %s = %s" % (k, str(v)[:90]))
     return 2 if blocks else 0
 
 

@@ -1,28 +1,67 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
+  "project": "methods section rewrite fidelity check",
+  "basis": "Source v2 and rewrite v1; seven-category checklist v1.0.1",
   "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+    "All seven categories compared",
+    "Deviations classified by severity",
+    "Numbers matched against source",
+    "Unverified items listed with owner"
   ],
   "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
+    "18/18 numbers match; 4/4 citations match",
+    "One minor deviation (voice) approved; zero critical/major"
   ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "conclusion": "Deliver with minor voice deviation disclosed; author must confirm reference 3 page number",
+  "seven_checks": [
+    {
+      "category": "numbers",
+      "status": "match"
+    },
+    {
+      "category": "units",
+      "status": "match"
+    },
+    {
+      "category": "equations",
+      "status": "not-applicable"
+    },
+    {
+      "category": "terminology",
+      "status": "match"
+    },
+    {
+      "category": "citations",
+      "status": "match"
+    },
+    {
+      "category": "figures",
+      "status": "match"
+    },
+    {
+      "category": "conclusion",
+      "status": "deviation"
+    }
+  ],
+  "deviations": [
+    {
+      "category": "conclusion",
+      "severity": "minor",
+      "approved": true
+    },
+    {
+      "category": "terminology",
+      "severity": "minor",
+      "approved": true
+    }
+  ],
+  "numbers_total": 18,
+  "numbers_matched": 18,
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "Only the methods section was in scope"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "Verification table",
+    "Diff log",
+    "Four-part disclosure"
   ]
 }

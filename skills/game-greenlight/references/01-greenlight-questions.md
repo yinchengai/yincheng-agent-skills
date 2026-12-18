@@ -1,82 +1,109 @@
-# 立项四问
+# Reference 01 · The Four Greenlight Questions
 
-四个问题必须全部有答案，或明确标为「未验证假设」。绕过去的问题会在开发中加倍回来。
+## Evidence
 
-## 一、四问总表
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's four-question rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Four questions, fake answers, verification methods and costs, assumption format | Verified (package internal) | 2026-12-18 |
+| scripts/verify_delivery.py regression suite | 16 cases | 银橙AI | 2026-12-18 | four_questions must cover who, why, finish, survive | Verified (selftest 16 pass) | 2026-12-18 |
+| scripts/greenlight.py regression suite | 14 assertions | 银橙AI | 2026-12-18 | Scope and revenue formulas used by questions 3 and 4 | Verified (selftest 14 pass) | 2026-12-18 |
 
-| # | 问题 | 可验证的回答形态 | 不合格回答的特征 |
+## 1 The four questions at a glance
+
+| # | Question | Verifiable answer form | What a failing answer looks like |
 |---|---|---|---|
-| 1 | 为谁做 | 一个具体人群 + 他们现在在玩什么 + 他们抱怨什么 | 「年轻人」「喜欢游戏的人」「所有人」 |
-| 2 | 凭什么被玩 | 一句话说清玩家为什么选它而不是已有的那几个 | 「画风好」「玩法创新」「有教育意义」 |
-| 3 | 能不能做完 | 可计数交付物 + 真实产能 → 得出的日历工期 | 「应该几个月能做完」 |
-| 4 | 做完了怎么活 | 变现模型 + 收入公式 + 达到盈亏线需要的量级 | 「先做出来再说」「火了自然能赚钱」 |
+| 1 | Who is it for | One concrete group + what they play now + what they complain about | "Young people", "everyone who likes games" |
+| 2 | Why would it get played | One sentence on why players pick it over the existing options | "Good art style", "innovative gameplay", "educational" |
+| 3 | Can it be finished | Countable deliverables + real capacity → calendar months | "Should take a few months" |
+| 4 | How does it survive | Monetization model + revenue formula + scale to break even | "Ship it first and see", "it will make money if it gets popular" |
 
-## 二、第一问：为谁做
+All four must be answered or explicitly marked as unverified assumptions; skipped questions come back doubled during production.
 
-不是填一个年龄区间，而是能回答「他们现在玩什么、缺什么」。
+## 2 Question 1: who is it for
 
-| 要回答 | 好答案的样子 | 怎么验证 | 验证成本 |
+Not an age range — "what do they play now, what is missing for them".
+
+| To answer | What a good answer looks like | How to verify | Cost |
 |---|---|---|---|
-| 谁 | 一个能画出用户画像的人群，含年龄段、设备、游玩场景 | 找三个这样的人聊十五分钟 | 低 |
-| 现在玩什么 | 点名两到三款同类产品 | 查平台榜单与评论区 | 低 |
-| 缺什么 | 从差评里归纳出重复出现的不满 | 读目标产品的前若干条差评并归类 | 低 |
+| Who | A group that can be pictured: age, device, play situation | Talk to three such people for 15 minutes | Low |
+| What they play now | Name two or three comparable products | Check store charts and review sections | Low |
+| What is missing | Recurring complaints grouped from reviews | Read the first few hundred reviews of the target products and classify | Low |
 
-判据：如果你说不出目标人群现在在玩哪款产品，这一问就没有答案。
+Criterion: if you cannot name which product the group plays today, this question has no answer.
 
-## 三、第二问：凭什么被玩
+## 3 Question 2: why would it get played
 
-这一问最容易得到假答案。下表把常见假答案翻译成可验证的说法。
+This question attracts fake answers most. Translate them into verifiable statements:
 
-| 假答案 | 为什么不算 | 可验证的替代说法 |
+| Fake answer | Why it does not count | Verifiable alternative |
 |---|---|---|
-| 画风好看 | 画风是门槛不是理由，同类产品画风都不差 | 我的目标人群在差评里抱怨「现在的太花哨看不清」，我走极简 |
-| 玩法创新 | 创新需要玩家先理解，理解成本可能高于乐趣 | 我把两个已有机制组合，玩家不用学新规则，组合效果是新的 |
-| 有教育意义 | 教育意义不构成游玩动机 | 家长会为它付费，孩子会因为它像游戏而愿意玩，两头都成立 |
-| 比某某好玩 | 不可验证，且某某已经赢在存量 | 某某的某一环节让人烦（附具体差评），我去掉这一环节 |
-| 我做得更用心 | 用心是自我评价，不是玩家感知 | 我在某个具体环节的完成度明显高于同类的免费产品 |
+| Good art style | Art is a threshold, not a reason | The group's reviews complain current games are too flashy to read; ours is clean |
+| Innovative gameplay | Innovation needs learning; learning cost can exceed the fun | We combine two existing mechanics; no new rules to learn, the combination is new |
+| Educational | Educational value is not a play motive | Parents pay for it and children play it because it feels like a game |
+| Better than X | Unverifiable, and X already owns the base | X has an annoying step (cite the reviews); we remove that step |
+| Made with more care | Care is self-assessment, not player perception | A specific area is visibly more complete than the free competitors |
 
-判据：这句话必须能让一个陌生人听完后说出「那我可能会试一下，因为……」，而不是「哦，加油」。
+Criterion: a stranger hearing it should say "I might try it because…", not "good luck".
 
-## 四、第三问：能不能做完
+## 4 Question 3: can it be finished
 
-体量必须落到可计数项，详见 `02-scope-model.md`。这一问的最低要求是三个数字：
+Scope must land on countable items, detailed in reference 02. The minimum is three numbers: real hours per day (not ideal), sustainable months (account for motivation decay and life changes), and total countable deliverables. Criterion: all three exist and calendar months can be computed; missing any one means no answer.
 
-1. 每天真实可投入小时数（不是理想值）。
-2. 可持续投入的月数（考虑热情衰减与生活变化）。
-3. 可计数交付物总量。
+## 5 Question 4: how does it survive
 
-判据：三个数字齐全，且能算出日历工期。缺任一个，这一问没有答案。
-
-## 五、第四问：做完了怎么活
-
-| 项 | 要回答 | 判据 |
+| Item | What to answer | Criterion |
 |---|---|---|
-| 变现模型 | IAA 广告／内购／买断／混合，选一个为主 | 能说出为什么不是其他三种 |
-| 收入公式 | 收入 = 哪个量 × 哪个价 | 公式每一项都能找到可查的参考值 |
-| 盈亏线 | 达到多少量级才覆盖成本 | 能算出一个具体数字（哪怕区间很宽） |
-| 变现对设计的约束 | 变现方式要求玩法满足什么 | 能指出至少一条对玩法的硬要求 |
+| Monetization model | One primary among IAA ads / in-app purchase / buyout / hybrid | Can say why not the other three |
+| Revenue formula | Revenue = which volume × which price | Every term has a checkable reference value |
+| Break-even line | What scale covers costs | A concrete number, even as a wide range |
+| Design constraints | What the model requires from gameplay | At least one hard requirement on gameplay |
 
-判据：说不清收入公式的人，通常也没想清楚产品形态。
+Criterion: whoever cannot state the revenue formula usually has not thought the product shape through.
 
-## 六、未验证假设的登记格式
+## 6 Format for unverified assumptions
 
-答不上的问题不绕过，登记为假设，写明验证方式与成本。
+Do not skip unanswerable questions; register them as assumptions with verification method and cost:
 
-| 栏 | 写什么 |
+| Field | Content |
 |---|---|
-| 假设 | 一句话，可被证伪 |
-| 如果不成立会怎样 | 影响体量、平台还是变现 |
-| 验证方式 | 具体动作，如「读 50 条差评并归类」「找 3 人试玩」 |
-| 验证成本 | 小时数或天数 |
-| 验证时点 | 在哪个阶段之前必须验完 |
+| Assumption | One sentence, falsifiable |
+| If false | Affects scope, platform or monetization |
+| Verification | A concrete action, e.g. read 50 reviews and classify, or test with three people |
+| Cost | Hours or days |
+| Due point | Before which stage it must be verified |
 
-假设在开发开始前未验证的，视为风险而非计划。
+An assumption unverified before development starts counts as a risk, not a plan.
 
-## 七、四问的通过标准
+## 7 Passing rules for the four questions
 
-| 通过情况 | 立项结论 |
+| Situation | Greenlight verdict |
 |---|---|
-| 四问全部有答案 | 可进入体量测算与一页结论 |
-| 有一问为未验证假设，且验证成本低、时点在第一阶段 | 可有条件立项，假设列为第一阶段的验证项 |
-| 有两问以上为未验证假设 | 不立，先做验证再回来 |
-| 第一问或第二问无答案 | 不立，问题不在执行而在定位 |
+| All four answered | Proceed to scope estimate and one-page memo |
+| One unverified assumption, cheap to verify, due in stage 1 | Conditional go; assumption listed as a stage-1 verification item |
+| Two or more unverified assumptions | No-go; verify first and come back |
+| Question 1 or 2 unanswered | No-go; the problem is positioning, not execution |
+
+## Worked Example
+
+Word puzzle minigame for phones, 2026-12-18.
+
+| Question | Answer recorded | Verifiable? |
+|---|---|---|
+| who | Parents of grade-school children; they already play one-minute word games; reviews complain the games are too flashy to read on the bus | Yes — 3 product pages and 120 reviews read |
+| why | Clean layout readable in sunlight and one-hand play; removes the visual-noise complaint | Yes — tied to the review complaint |
+| finish | 18 levels, 5 systems, 12 content units, art 60, audio 20 → 316 h content, 450.8 h total, 7.3 months at 4 h/day | Yes — `greenlight.py scope` reproduces the numbers |
+| survive | IAA: DAU 3,000 × 4 impressions × eCPM 30 CNY / 1000 × 30 = 10,800 CNY/month (range 6,480 to 17,280) | Yes — formula with checkable terms |
+
+One unverified assumption left: eCPM 30 CNY as the midpoint of comparable minigames — verification: check public ad reports for 5 comparable titles; cost about 2 hours; due before stage 1 ends. Per the passing rules this is a conditional go, so the verdict is trim-then-go after the scope check in reference 02.
+
+## Common Misjudgments
+
+1. Answering question 1 with "young people" or "everyone": the answer is not a group anyone can talk to. Name a group, two or three games they play now, and a repeated complaint.
+2. Treating "good art style" as an answer to question 2: art is a threshold every competitor clears. Tie the reason to a specific complaint in reviews that your design answers.
+3. Writing "innovative gameplay" as the reason: players do not pay for novelty they have to learn first. Describe the combination in terms the player already understands.
+4. Estimating schedule with "should be a few months": that is a wish, not an answer. Compute from counts and unit hours, then show calendar months.
+5. Stating a revenue point estimate ("will earn 10k a month"): the number is uncertain and invites false confidence. Give a range with the assumptions that produce it.
+6. Skipping the "why not the other models" part: the model choice looks arbitrary and later changes mid-development. Write one line per rejected model.
+7. Leaving unanswerable questions blank instead of registering them: they return as late surprises. Register each as an assumption with verification method, cost and due point.
+8. Letting two or more unverified assumptions pass as "we'll figure it out": the risk stack is too high to act. Per the passing rules, two or more unverified means no-go until verified.
+9. Checking question 2 only after question 3: the most common order error is calculating scope for a product with no reason to exist. Answer positioning first, then size the work.

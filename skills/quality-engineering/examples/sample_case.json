@@ -1,28 +1,28 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
-  "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+  "project": "checkout 2.4.0 release (worked example)",
+  "baseline": "Same regression setting: 48 passed / 0 failed before; 52 passed / 0 failed after; 4 tests added",
+  "dimensions": [
+    "correctness: boundary on coupon expiry and zero-quantity lines covered",
+    "security: permission check on refund endpoint verified; no secrets in logs",
+    "performance: no query inside loop; order list index hit confirmed",
+    "readability: state names match the data model; one ambiguous name renamed",
+    "tests: regression case added for the duplicate-submit defect"
   ],
-  "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
+  "gates": [
+    "regression: main flows and impacted areas all passed",
+    "canary: first batch 5% for 60 minutes",
+    "monitoring: p95 latency, error rate and order-creation count wired",
+    "rollback: previous build still runnable; revert steps 5 minutes; trigger after 5 minutes of errors"
   ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "conclusion": "Gate checklist fully ticked; release allowed under the stated assumptions",
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "The regression baseline was captured on the same build configuration",
+    "The rollback image for the previous version is still available"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "Test plan ranked by benefit",
+    "Five-axis review record",
+    "Defect root-cause record and regression evidence",
+    "Gate checklist and rollback note"
   ]
 }

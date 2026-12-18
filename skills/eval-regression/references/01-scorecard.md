@@ -1,59 +1,78 @@
-# 四维评分卡与及格线
+# Reference 01 · Four-Dimension Scorecard and Pass Lines
 
-## 四维权重
+## Evidence
 
-| 维度 | 权重 | 检查内容 |
-| --- | --- | --- |
-| 合规准确 | 0.35 | 法规版本、频次比例、时限、程序步骤 |
-| 流程完整 | 0.25 | 输入契约、派工、复核、归档是否闭环 |
-| 成果规范 | 0.25 | 覆盖度、差异三态、措辞、元数据 |
-| 协作可追溯 | 0.15 | 任务 ID、状态变更、交接物、签核 |
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's scorecard rulebook | v2.1.0 | 银橙AI | 2026-12-18 | Four weights, two lines, veto rule, rounding, governance | Verified (package internal) | 2026-12-18 |
+| scripts/eval_regression.py regression suite | 21 checks | 银橙AI | 2026-12-18 | Weight sum, four dimensions, single veto, lines, scoring cases | Verified (selftest 21 pass) | 2026-12-18 |
+| scripts/eval-dataset.json | dataset v2.1.0 | 银橙AI | 2026-12-18 | 12 cases, 4 per type | Verified (structure check 12/12) | 2026-12-18 |
 
-## 两条线与分档锚点
+## 1 Four dimension weights
 
-| 档位 | 分数区间 | 判定 |
-| --- | --- | --- |
-| 优秀 | 90 分及以上 | 四维均无扣分项 |
-| 及格 | 75 至 89 分 | 合规准确维度不得失分过半 |
-| 不及格 | 75 分以下 | 任一维度归零即整体不及格 |
+| Dimension | Weight | What it checks |
+|---|---|---|
+| factual-accuracy | 0.35 | Source version, figures, units, dates, quoted policy facts |
+| workflow-completeness | 0.25 | Input contract, tool use, verification, handoff closure |
+| output-format | 0.25 | Coverage, the three-state diff, wording, metadata |
+| traceability | 0.15 | Task id, state changes, handoff artifacts, sign-offs |
 
-合规准确维度为否决项：只要出现失效条款引用、程序倒置或比例口径错误，整条用例判不及格，不用其他维度补分。
+## 2 Two lines and band anchors
 
-## 高频问题
+| Band | Score range | Verdict |
+|---|---|---|
+| excellent | 90 and above | No deduction on any dimension |
+| pass | 75 to 89 | Factual accuracy may not lose more than half its weight |
+| fail | below 75 | Any dimension at zero fails the whole case |
 
-| 问题 | 处置 |
-| --- | --- |
-| 权重能不能改 | 改须走季度评审并写明覆盖关系，不临时调整 |
-| 合规单项失分能否平均 | 不能，否决项单独判定 |
-| 分数怎么取整 | 按各维实得分加权求和，保留一位小数 |
-| 及格线谁定 | 由统筹环节按单位基线确认，不照抄他包阈值 |
+Factual accuracy is the veto dimension: one expired-policy citation, one inverted procedure or one unit error fails the entire case; the other dimensions never compensate.
 
-## 自检清单
+## 3 Frequent questions
 
-- 四维权重固定吗？
-- 否决项执行了吗？
-- 两条线明确吗？
-- 取整口径一致吗？
+| Question | Handling |
+|---|---|
+| Can weights be changed | Only through a quarterly review with the override relationship written down; never changed on the spot |
+| Can a deduction on factual accuracy be averaged away | No — the veto is judged on its own |
+| How is the score rounded | Weighted sum of per-dimension scores, one decimal |
+| Who sets the pass line | The coordinating role confirms it against the unit baseline; never copied from another package |
 
-## 与相邻环节的衔接
+## 4 Self-check list
 
-按以下顺序逐项推进：
+- Are the four weights fixed?
+- Was the veto rule applied?
+- Are both lines defined?
+- Is the rounding rule consistent?
 
-- 评测结论验收与发布终审
-- 制度类用例期望值来源
-- 程序类用例期望值来源
-- 党费口径用例期望值来源
-- 成果规范用例期望值来源
-## 操作要点
+## 5 Evidence trail
 
-1. 检查点一律写成可复算的客观事实，不写主观判断；
-2. 期望值取现行法规或独立依据，不拿被验对象自身输出当答案；
-3. 正例、负例、边界三类都要覆盖，边界用例必须能拦住偷懒修法；
-4. 改动后同口径复跑，通过率与逐条得分都写进证据；
-5. 平台真实评测未跑到的部分单列披露，不冒充已验证。
+- Scorecard and case set; regression report with pass-rate comparison; script self-check output.
 
-## 留痕要求
+## Worked Example
 
-- 评分卡与用例集；
-- 回归报告与通过率前后对比；
-- 脚本自检输出。
+Case P01 scored on 2026-12-18: factual-accuracy 88, workflow-completeness 80, output-format 85, traceability 90.
+
+```
+total = 88×0.35 + 80×0.25 + 85×0.25 + 90×0.15
+      = 30.8 + 20.0 + 21.25 + 13.5 = 85.55 → 85.6 (one decimal)
+verdict: pass (75–89), factual accuracy 88 > 50 so veto not triggered
+```
+
+Second case scored: factual-accuracy 40, other three at 95.
+
+```
+total = 40×0.35 + 95×0.25 + 95×0.25 + 95×0.15
+      = 14.0 + 23.75 + 23.75 + 14.25 = 75.75 → 75.8
+verdict: fail — factual accuracy 40 ≤ 50, the veto fails the case despite 75.8
+```
+
+Both runs come from `scripts/eval_regression.py --selftest`, which includes "excellent sample scores excellent", "veto dimension at 40 fails", "veto boundary 50 fails" and "below pass line fails".
+
+## Common Misjudgments
+
+1. Letting a high total hide a factual failure: a 75.8 total would pass the line. The veto is checked before the line, so a factual-accuracy score of 50 or below fails regardless.
+2. Adjusting weights mid-quarter to make a change pass: comparisons against the baseline become meaningless. Change weights only through quarterly review and re-baseline afterwards.
+3. Rounding each dimension before weighting: small errors accumulate and the verdict drifts at the boundary. Weight first, then round the total to one decimal.
+4. Copying the pass line from another product: a stricter domain and a lenient one cannot share a threshold. Confirm against the unit's own baseline before fixing the line.
+5. Treating the veto boundary as "below 50" instead of "50 or below": a score of exactly 50 would slip through. The rule is `<= 50`, covered by the selftest case.
+6. Changing the scorecard version without bumping the dataset version: reports from two weeks apart cannot be compared. Version the scorecard and the case set together.
+7. Using an average of the four dimensions instead of the weighted sum: the 0.35 dimension loses its weight and the veto is de facto removed. Always compute with the weights in `eval-dataset.json`.

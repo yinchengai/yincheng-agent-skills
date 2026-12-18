@@ -1,54 +1,82 @@
-# 学术语域适配
+# Reference 03 · Academic Register Adaptation
 
-> 同一段话，放在本科毕设里正常，放在博士论文里就显得单薄。降痕不能把语域一起削平。
-> **术语是资产，不是 AI 痕迹。**要动的是术语之间的连接方式，不是术语本身。
+## Evidence
 
-## 一、学位层次差异
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's academic register rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Degree-level and section registers, terminology protection, over-edits, supervisor test | Verified (package internal) | 2026-12-18 |
+| scripts/verify_delivery.py regression suite | 17 cases | 银橙AI | 2026-12-18 | Fidelity checks include citations and conclusion direction | Verified (selftest 17 pass) | 2026-12-18 |
+| Academic writing register references | current practice | university writing guides | not re-read this session | Voice, hedging and section conventions | Name-level only | 2026-12-18 |
 
-| 维度 | 本科 | 硕士 | 博士 |
+The same paragraph reads fine in a bachelor's thesis and thin in a doctoral dissertation. De-AI rewriting must not flatten the register along with the traces. **Technical terms are assets, not AI traces.** Change how terms connect, not the terms.
+
+## 1 Degree-level differences
+
+| Dimension | Bachelor | Master | Doctor |
 |---|---|---|---|
-| 主要任务 | 把一件事说清楚 | 把一件事做好并说清为什么这么做 | 提出新问题并论证它值得回答 |
-| 第一人称使用 | 可用「本文」贯穿，频率较高可接受 | 限方法选择与结果解释处 | 克制的「本文认为」，用于主张处 |
-| 文献处理 | 罗列式综述可接受 | 需有分类与比较，指出不足 | 需有学术脉络与立场判断 |
-| 方法描述 | 讲清步骤即可 | 需交代选择理由与替代方案 | 需论证方法论的适用边界 |
-| 结论语气 | 可适度肯定 | 需带限定条件 | 需区分已证明与待检验 |
+| Main task | Explain one thing clearly | Do one thing well and say why this way | Pose a new question and argue it is worth answering |
+| First person | "This paper" throughout is acceptable, even frequent | Limited to method choice and result interpretation | Restrained "this paper argues", at claims |
+| Literature | Listing reviews acceptable | Needs classification and comparison, pointing out gaps | Needs scholarly lineage and a position |
+| Method description | Clear steps suffice | Justify the choice and alternatives | Argue the applicability boundary |
+| Conclusion tone | Moderate certainty acceptable | Carry qualifying conditions | Distinguish proven from to-be-tested |
 
-改写时最容易忽略的一条：**本科论文里反复出现「本文认为」不是 AI 痕迹**，那是本科生写作习惯。反过来，博士论文里通篇没有作者立场才是可疑的。
+One thing most often missed: **repeated "this paper argues" in a bachelor's thesis is not an AI trace** — it is undergraduate habit. Conversely, a doctoral thesis with no author position anywhere is suspicious.
 
-## 二、章节语域要求
+## 2 Section registers
 
-| 章节 | 语域要点 | 常见过改 |
+| Section | Register | Common over-edit |
 |---|---|---|
-| 中文摘要 | 信息密度最高，每句都要有实质内容 | 为了起伏加设问句，摘要里不该出现设问 |
-| 绪论 | 从现象或问题切入，背景铺陈要短 | 把时代背景改成口语化叙述，显得不专业 |
-| 文献综述 | 有比较、有判断，避免逐篇罗列 | 把「某某认为」改成「有人说」，削弱了学术性 |
-| 技术基础 | 术语密集是正常的，不必逐个大白话解释 | 把定义改成大白话，反而失真 |
-| 方法研究 | 步骤、参数、条件必须精确 | 为了句长起伏删掉参数，是严重错误 |
-| 实验分析 | 数据优先，解释在后 | 把数值改成「大幅」「明显」，等于毁掉证据 |
-| 结论 | 收束具体贡献，不重复摘要 | 反复改措辞收效极低，慎重投入 |
-| 致谢 | 语域可放松 | 通常不必改，改了也白改 |
+| Abstract | Highest information density; every sentence carries substance | Adding rhetorical questions for rhythm; an abstract should have none |
+| Introduction | Start from the phenomenon or problem; short background | Turning background into casual narration |
+| Literature review | Compare and judge; avoid paper-by-paper listing | Changing "Smith argues" to "some people say", weakening scholarship |
+| Technical background | Dense terms are normal; no need to explain each in plain words | Turning definitions into plain talk, distorting them |
+| Method | Steps, parameters, conditions must be exact | Deleting parameters for sentence rhythm — a serious error |
+| Experiment | Data first, explanation after | Turning values into "greatly", "obviously" — destroying evidence |
+| Conclusion | Close on the specific contribution; do not repeat the abstract | Chasing wording here pays little |
+| Acknowledgements | Register can relax | Usually no need to change |
 
-## 三、术语保护清单
+## 3 Terminology protection list
 
-下列内容在改写中**逐字保留**，不得替换、不得省略、不得改语序导致含义变化：
+Keep these verbatim: no substitution, no omission, no reordering that changes meaning.
 
-| 类别 | 例子 | 处置 |
+| Category | Example | Handling |
 |---|---|---|
-| 学科术语 | 认知负荷、边际效用、有限元、卷积核 | 原样保留 |
-| 自建模型或系统名 | 自定义的框架名、模块名、表名 | 原样保留，且应适当增加出现位置 |
-| 参数与单位 | 学习率 0.001、阈值 0.75、单位 mm | 原样保留，数值与单位不得分离 |
-| 公式与符号 | 变量名、上下标、希腊字母 | 原样保留，符号体系全篇一致 |
-| 引用标注 | 上标编号、作者年份制 | 原样保留，编号顺序不得变动 |
-| 图表编号 | 图 3-1、表 4-2 | 原样保留，与正文引用一致 |
+| Domain terms | cognitive load, marginal utility, finite element, convolution kernel | Keep as is |
+| Self-built models or system names | Custom framework, module, table names | Keep as is; may add more mentions |
+| Parameters and units | learning rate 0.001, threshold 0.75, mm | Keep as is; never separate value and unit |
+| Formulas and symbols | Variables, sub/superscripts, Greek letters | Keep as is; notation consistent throughout |
+| Citation markers | Superscript numbers, author-year | Keep as is; numbering order unchanged |
+| Figure and table numbers | Figure 3-1, Table 4-2 | Keep as is; consistent with in-text references |
 
-## 四、三个高频过改
+## 4 Three frequent over-edits
 
-1. **把定义改成大白话**。技术基础章节里「卷积神经网络是一种包含卷积计算且具有深度结构的前馈神经网络」这类定义句，改成口语反而不专业。这类句子要动的是它与上下文的衔接，不是它本身。
-2. **统一降低句式难度**。整篇都用短句，读起来像说明书。学术写作允许长句，要求的是长短交替而非全短。
-3. **加太多个人语气**。在实验分析里加「我一开始也没想到」这类表述，会让论文显得不严谨。个人语气应出现在方法选择的权衡与方法失败尝试的记录处。
+1. **Turning definitions into plain talk.** In technical background, a sentence like "a convolutional neural network is a feedforward network containing convolution and depth" becomes unprofessional when colloqialised. Change its links to context, not the definition itself.
+2. **Uniformly lowering sentence difficulty.** All short sentences read like a manual. Academic writing permits long sentences; what is wanted is alternation.
+3. **Adding too much personal voice.** Lines like "I was surprised at first" in an experiment section make the thesis look less rigorous. Personal voice belongs where method trade-offs and failed attempts are recorded.
 
-## 五、判定一条：会不会被导师划掉
+## 5 One criterion: would the supervisor cross this out
 
-改写完的句子，问一句：**导师看到这句会不会划掉说「这不是论文该有的写法」**。
+After rewriting, ask: will the supervisor read this sentence and cross it out saying "this is not how a thesis is written"? If yes, it is over-edited. The boundary of de-AI rewriting is academic convention; crossing it makes a lower score meaningless.
 
-会，就说明改过头了。降痕的边界是学术规范，越过这条线，分数再低也没有意义。
+## Worked Example
+
+Master's thesis, experiment section 4.2 (two classes, twelve weeks), 2026-12-18.
+
+| Draft phrasing | Register check | Handling |
+|---|---|---|
+| "I was honestly shocked that the labels moved so fast." | Personal voice too strong for experiment section | Move the judgment into the method paragraph: "Why a day, not a lesson? A week is too coarse." |
+| "The Learning Signal module ran in two classes for twelve weeks." | Module name protected; numbers exact | Keep verbatim |
+| "Students marked stalled got a short one-to-one session." | Mechanism description at master's level; needs why | Add the prior sentence "Teachers got one status distribution each Monday" to show the mechanism |
+| "Convolution kernel" in related background (other section) | Domain term | Keep; do not rephrase |
+| Citation markers `[12]`, `[13]` | Protected | Unchanged and in the same order |
+
+## Common Misjudgments
+
+1. Flattening the whole text to bachelor level: a doctoral thesis loses its academic register. Check degree level and section before rewriting.
+2. Turning protected domain terms into plain language: the text gets less accurate, not more human. Keep the term; rewrite its connections.
+3. Removing all first-person "this paper argues": in a bachelor's thesis that is normal habit; in a doctorate it signals missing position. Judge by degree level.
+4. Adding rhetorical questions to the abstract: the abstract has the highest density; questions waste it. Keep questions for the introduction or method rationale, within budget.
+5. Deleting parameters so a sentence scans better: parameters are protected content. Never trade a value for rhythm.
+6. Turning numerical results into "greatly" or "obviously": the evidence is destroyed. Keep numbers; put wording changes around them.
+7. Adding personal "I was surprised" in the experiment section: the register breaks. Move personal voice to method trade-offs or failed attempts.
+8. Ignoring the supervisor test and delivering a stylistically casual paragraph: the score may look good while the draft gets rejected. Apply the test before delivering.

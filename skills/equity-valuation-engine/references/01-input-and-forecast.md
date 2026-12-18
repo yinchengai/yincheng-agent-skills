@@ -1,46 +1,35 @@
-# 输入归一与收入利润预测
+# Inputs, Normalization and Forecast
 
-## 一、输入三要素
+## Evidence
 
-估值启动前先确认三样东西，缺项按右列处理，不要因缺项停下：
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| Input and forecast rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Three inputs, growth assumptions, forecast structure, consistency | Verified (package internal) | 2026-12-18 |
+| 02-multiple-valuation.md, 03-sensitivity-and-range.md, 04-dcf-and-cap-table-bridge.md in this skill | v1.1 | 银橙AI | 2026-12-18 | Multiples, range, DCF cross-check | Verified (package internal) | 2026-12-18 |
+| Forecast fixture | package example | 银橙AI | 2026-12-18 | Three-year revenue and margin forecast | Illustrative fixture | 2026-12-18 |
 
-| 要素 | 是否必填 | 缺了怎么补 |
-|---|---|---|
-| 公司名 | 必填 | 停下来问，名称无法假设 |
-| 最近三年营业收入 | 必填 | 缺某一年时，用行业增速或相邻年份反推，并标注「假设」 |
-| 可比上市公司 | 建议不少于 3 家 | 用户没给则按行业列 3—5 家候选，标注「待用户确认」 |
+## 1. Three input blocks
 
-除三要素外，以下参数可先按行业常识给默认值，并逐条标注为假设：未来增速、毛利率、销售/管理/研发费用率、所得税率。
+Collect three blocks before forecasting: **financials** (three historical years of revenue, gross profit, operating profit/EBIT, D&A, capex, working capital, debt and cash); **operating drivers** (volume, price, customer count, retention, capacity, headcount); **market context** (peer set, growth rates, risk-free rate date, currency and share count). Normalize each input: calendarize fiscal year, use one currency, state whether figures are reported or adjusted, and isolate non-recurring items. A forecast built on unnormalized inputs just propagates noise.
 
-## 二、增速假设定法
+## 2. Growth assumptions
 
-1. **有历史增速**：取最近两年营收复合增速，与行业增速对比后取中位。
-2. **无明显趋势**：按行业景气度给区间，成长行业 30%—60%，成熟行业 5%—15%。
-3. **前快后慢**：第一年最高，逐年递减，符合规模扩大后增速自然回落。
-4. **写清依据**：每条增速标注是「历史外推」还是「行业判断」，两者不混用。
+Revenue growth should decompose into volume x price or customers x ARPU, not a single top-line percentage. For each driver give base, range and evidence (historical trend, backlog, signed contracts, capacity). Margins move with operating leverage: model gross margin and operating expense ratio separately; do not assume margin expansion faster than revenue without a reason. Cap the explicit forecast at three years unless the business has visible long-term contracts; beyond that, use a range or scenario.
 
-增速设定示例：2026 +60%、2027 +58%、2028 +55%、2029 +50%（对应 2025 基数 7,052 万元，2029 年约 4.14 亿元）。
+## 3. Forecast table and consistency
 
-## 三、预测表结构
+The output table shows historical years, forecast years, growth rates, gross margin, EBIT margin and key drivers. Every forecast cell has a basis note: trend, contract, capacity or assumption. Check consistency: revenue growth vs receivables growth, capex vs capacity plan, D&A vs asset base, working capital vs revenue, tax rate vs jurisdiction. If receivables grow faster than revenue for two forecast years, explain the collection change.
 
-自收入向下逐层推演，每一层都保留中间量，方便回查：
+## Worked Example
 
-| 行次 | 项目 | 推法 |
-|---|---|---|
-| 1 | 预计营业收入 | 上年 × (1 + 增速) |
-| 2 | 预计总成本 | 收入 × (1 − 毛利率) |
-| 3 | 销售费用 | 收入 × 销售费用率 |
-| 4 | 管理费用 | 收入 × 管理费用率 |
-| 5 | 研发支出 | 收入 × 研发费用率（绝对额可逐年增长） |
-| 6 | 期间费用合计 | 3 + 4 + 5 |
-| 7 | 税前利润 | 1 − 2 − 6 |
-| 8 | 所得税 | 7 × 税率（高新 15%，一般 25%） |
-| 9 | 净利润 | 7 − 8 |
-| 10 | 净利率 | 9 ÷ 1 |
+Revenue 120.0 in FY2026, base case: customers 600 -> 720 (+20%) and ARPU 0.200 -> 0.208 (+4%), giving FY2027 revenue 149.8 (+24.8%), not a flat 20% growth line. Gross margin 62%; opex ratio 42% falling to 40% because fixed costs leverage, EBIT 20% to 22.4%. Capex 4% of revenue, D&A 8.0, working capital 10% of incremental revenue. The table shows each driver and basis; a check flags that customer growth of 20% assumes sales headcount +2 while capacity supports only +15%, so the base case is trimmed to 15% customers and revenue 138.6 (+15.5%) until hiring is confirmed.
 
-## 四、口径纪律
+## Common Misjudgments
 
-- 金额统一用万元，结论处再换算亿元（1 亿元 = 10,000 万元）。
-- 已实现年份与预测年份分开标注（如「2025 实际」「2026E」）。
-- 费用率逐年递减要给出理由（规模效应），不要只写数字。
-- 预测表至少要能推出：基准年净利润、净利率，作为估值输入。
+1. Forecasting revenue growth as one percentage with no operating driver. The number looks precise but has no link to customers, volume, price or capacity.
+2. Mixing reported and adjusted figures across years. Margin trends become meaningless when one year excludes restructuring and another does not.
+3. Using a different currency in forecast and valuation. Discounting or multiples applied across currencies creates silent errors; convert and label.
+4. Assuming margin expansion every year without operating leverage or mix evidence. It mechanically raises terminal value; show the cost driver.
+5. Ignoring working capital and capex. Growth consumes cash; a forecast without them overstates free cash flow and valuation.
+6. Using more forecast years than the business visibility supports. Long explicit forecasts become fiction; use scenarios or a longer ramp-down.
+7. Treating the base case as a single point. Provide low/base/high drivers and link to the sensitivity table; the point estimate alone hides risk.

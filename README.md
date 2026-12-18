@@ -2,7 +2,7 @@
 
 A collection of 38 professional Agent Skills (SKILL.md) for Claude Code, Codex CLI, Cursor, GitHub Copilot and other agents that read the open Agent Skills format.
 
-These skills were converted from 银橙AI WorkBuddy editions: payment gates, pricing fields and per-call billing clauses were removed, the repository layout follows `skills/<name>/SKILL.md`, and every skill carries an English trigger description. The detailed instructions inside each SKILL.md remain in Chinese as authored; agents can follow them as written.
+These skills were converted from 银橙AI WorkBuddy editions: payment gates, pricing fields and per-call billing clauses were removed, the repository layout follows `skills/<name>/SKILL.md`, and every skill carries an English trigger description. Detailed instructions inside each SKILL.md have been rewritten to English and aligned with the eight-section Universal Capability Spec across all 38 skills (art-direction keeps two optional PPT generation scripts without --selftest because python-pptx is not installed in this environment).
 
 ## Install
 

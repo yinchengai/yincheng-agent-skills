@@ -1,66 +1,44 @@
-# 披露与交付模板
+# Disclosure and Delivery Template
 
-> 交付时固定四段：改了什么、核对结果、已知限制、未验证项。**缺一段视为没交付。**
-> 话说满最容易出事。「没查到问题」和「没有问题」是两句话，不能合成一句。
+## Evidence
 
-## 一、四段结构
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| Disclosure template rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Four-part disclosure, metric table, unverified items writing | Verified (package internal) | 2026-12-18 |
+| 01-fidelity-checklist.md, 03-math-units-and-terminology.md, 04-diff-log-and-reviewer-response.md in this skill | v1.1 | 银橙AI | 2026-12-18 | Checklist, math/terms, diff log | Verified (package internal) | 2026-12-18 |
+| Disclosure fixture | package example | 银橙AI | 2026-12-18 | Methods rewrite delivery note | Illustrative fixture | 2026-12-18 |
 
-| 段 | 写什么 | 不许写什么 |
-|---|---|---|
-| 改了什么 | 改了哪几段、每段动了哪一类（删冗 / 突发度 / 结构）、字数与指标变化 | 「全面优化」「大幅提升」这类无指向的形容 |
-| 核对结果 | 七类逐项结论、差集计数、指标对照表 | 「检查无误」四个字 |
-| 已知限制 | 本次做不到的、依赖外部条件的 | 假装没有限制 |
-| 未验证项 | 没跑的校验、没做的实测，逐条单列 | 「基本没问题」 |
+## 1. Four-part disclosure
 
-## 二、指标对照表格式
+Every rewrite delivery includes four sections in order: **What changed**: summary by category with scope (for example 12 stylistic edits, 2 restructured sentences, 0 numerical changes); **Verification result**: the seven-category table status counts and any approved deviations; **Known limitations**: what the check cannot guarantee (for example no external citation lookup, no domain peer review); **Unverified items**: specific items the author or user must confirm, each with what is missing, why it matters and who can close it. Keep the disclosure near the top of the delivery, not buried at the end.
 
-| 指标 | 改前 | 改后 | 目标区间 | 判定 |
+## 2. Metric table format
+
+Use a compact before/after table for quantitative checks:
+
+| Metric | Before | After | Change | Note |
 |---|---|---|---|---|
-| 句长标准差 | 5.5 | 11.9 | 10 到 16 | 达标 |
-| 突发度 | 0.17 | 0.68 | 0.45 到 0.75 | 达标 |
-| 段长离散度 | 0.49 | 0.50 | 0.30 到 0.55 | 达标 |
-| 极短句占比 | 0.0% | 7.7% | 5% 到 15% | 达标 |
-| 套话密度 | 30.4 | 0.0 | 越低越好 | 达标 |
-| 连接词密度 | 43.5 | 0.0 | 越低越好 | 达标 |
-| 结构风险分 | 87 | 10 | 越低越好 | 由高转低 |
+| Word count | 1,240 | 1,180 | -4.8% | target was 1,100-1,300 |
+| Numbers in source | 18 | 18 | 0 | all 18 matched |
+| Citation count | 4 | 4 | 0 | 1 page number added from source PDF |
+| Terminology deviations | 0 | 1 | +1 | "myocardial infarction" kept; "patient" became "subject" approved |
 
-表格下方的必写一句：**以上为结构代理指标，不等于任何平台检测分数，改后仍需自行送检。**
+Do not inflate metrics with irrelevant counts; choose measures tied to the rewrite brief. Report actual values, not just "pass".
 
-## 三、未验证项怎么写
+## 3. Unverified items and delivery gate
 
-按四条固定写，一条一行，不许合并：
+Unverified items get a structured line: item, location, why not verified, impact if wrong, next step/owner. Examples: "citation year differs between draft and source PDF; page 4; needs author check." Do not deliver a "clean" disclosure if a critical item is unresolved; either pause or deliver with a clear conditional status and explicit decision request. If the user requires a copy-ready document, keep the disclosure in the accompanying message or separate note rather than inserting internal notes into the final copy.
 
-| 序 | 内容 |
-|---|---|
-| 1 | 未做真实平台送检，本文所有分数变化均为结构指标推算，非平台检测结果 |
-| 2 | 未验证跨平台一致性，同一稿在知网与维普的分数可能不同 |
-| 3 | 未核对与学校模板的格式要求，编号与字体不在本次范围 |
-| 4 | 未覆盖全文，本次仅处理第几节共几段，其余段落未诊断 |
+## Worked Example
 
-第 4 条随实际处理范围改写。**只要不是全文，就必须写清楚覆盖到哪里。**
+Delivery note for a 1,180-word methods section: What changed: 11 wording edits, 2 sentence splits, 1 added definition; numbers unchanged (18/18 matched), citation count 4/4, figures 2/2. Verification result: 6 categories match, 1 minor deviation (voice change) approved; no critical or major deviations. Known limitations: citations were compared to the source draft, not looked up online; terminology checked against the supplied glossary only. Unverified items: reference 3 has no page number in the source; author to confirm. Metric table: word count 1,240 -> 1,180; reading time estimate 5.4 -> 5.1 min; template phrases 6 -> 1. Status: ready for author review.
 
-## 四、向导师说明时的说法
+## Common Misjudgments
 
-学生最常见的困境是不知道怎么解释自己改了什么。给一句能直接用的话：
-
-> 我对第 3 章第 2 节做了表述层面的修订，补上了试用班级与周数等具体信息，删除了重复的总结句，并核对了全部数字、术语与引用，未改动任何结论与数据。
-
-这句话包含三件事：改动范围、改动性质、未动什么。**说清「未动什么」比说清「动了什么」更能让人放心。**
-
-## 五、什么情况下不要交付
-
-| 情况 | 处置 |
-|---|---|
-| 差集中有被误删的内容 | 补回后重新核对，不交付 |
-| 数字或单位有一处偏离 | 回退该处，重跑核对 |
-| 指标在过度区间（改过头了） | 回退上一版，重来 |
-| 术语被替换过 | 恢复术语，重新核对 |
-| 改写后自己读着别扭 | 直接回退，不找理由 |
-
-## 六、最后一句
-
-交付说明的结尾固定写效果边界，不写承诺：
-
-> 本次改写降低了结构层面的均匀性，提升了信息密度，但检测结果取决于平台算法与送检范围，我无法保证具体分数。建议送检后把报告发回，按新一轮标红继续处理。
-
-这句话的作用是把预期说在前面。**用户拿到不理想的分数时，不会觉得自己被骗了。**
+1. Writing "all checked, no issues" without the four sections. Readers cannot tell what was checked and what was skipped; disclosure becomes a vague assurance.
+2. Hiding a deviation in the metric table. A changed term or number needs an explicit line and user decision, not a small footnote.
+3. Treating "no external lookup" as a failure. State the limitation plainly; the delivery can still be valid if the user knows the scope.
+4. Putting internal review notes into the final client document. Keep disclosures in the cover note or a separate review sheet so the copy stays usable.
+5. Using percentages without base values. "Reduced by 4.8%" without before/after numbers cannot be audited; show both.
+6. Marking an unresolved critical item as resolved to deliver on time. A conditional delivery with a clear decision request is more trustworthy than a false clean bill.
+7. Forgetting the author's next step. Every unverified item needs a named owner and a concrete action; otherwise it stays unresolved forever.

@@ -1,70 +1,45 @@
-# AARRR 框架与约束环节判定
+# AARRR Framework and Constraint Diagnosis
 
-> 计划排序的骨架：先判当前最该修哪一环，再决定动作。改编自 coreyhaines31/marketingskills（MIT License, Copyright (c) 2025 Corey Haines）。
+## Evidence
 
-## 要看什么
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| AARRR diagnosis rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Five-stage definitions, constraint rules, action library | Verified (package internal) | 2026-12-18 |
+| metric-definitions-and-data-quality.md and prioritization-and-cadence.md in this skill | v1.0.2 | 银橙AI | 2026-12-18 | Stage ratios, data quality, scoring and cadence | Verified (package internal) | 2026-12-18 |
+| Funnel fixture | package example | 银橙AI | 2026-12-18 | Monthly funnel with missing referral data | Illustrative fixture | 2026-12-18 |
 
-| 阶段 | 要回答的问题 | 常用指标 |
-|---|---|---|
-| 获客 | 陌生人怎么知道我们 | 访问量、各渠道点击、获客成本 |
-| 激活 | 试用后有没有完成关键动作 | 注册完成率、首关键动作完成率、试用转付费率 |
-| 留存 | 留下来并在加深使用吗 | 次日/7 日/30 日留存、流失率 |
-| 推荐 | 留下来的用户带来新用户吗 | 邀请转化率、病毒系数、净推荐值 |
-| 营收 | 谁在付钱、付多少、能否复购 | 客单价、复购率、生命周期价值 |
+## 1. Five stages and boundary rules
 
-注册边界规则：注册页的「到达」算获客，「注册完成」及之后的首关键动作算激活。全计划口径必须一致，不许一处算获客一处算激活。
+| Stage | Definition | Stage metric | Boundary rule |
+|---|---|---|---|
+| Acquisition | Unique users arriving from a tracked channel | Visitors; cost per visitor if paid | Exclude bots, internal traffic, duplicate channel touches |
+| Activation | New users completing the first value action within 7 days of signup | Activation rate = activated / signups | Signup alone is not activation; define the action before measuring |
+| Retention | Activated users active in week 4 or the product's natural cycle | Cohort retention | Always compare same-age cohorts, not same calendar week |
+| Referral | Active users producing a qualified new visit via invite/share | Referral rate / K-factor | Exclude self-referral and coupon abuse |
+| Revenue | Users making a first payment, and repeat payment within 90 days | Payer rate; repeat rate; ARPU | Trials are not payers; net refunds |
 
-## 怎么做
+## 2. Constraint diagnosis rules
 
-### 第一步：把现状填进五阶段
+1. If a stage has no data, mark it "data missing" and do not declare it healthy or broken.
+2. Compute each stage ratio and the absolute loss at the largest drop; rank candidate constraints by absolute lost users times downstream value, not by ratio alone.
+3. Check the upstream dependency: acquisition volume does not fix an activation that is broken; fixing activation with no traffic flow does not grow revenue.
+4. A constraint is the stage where the product or funnel loses the most recoverable value under current traffic and capacity. Name one primary constraint and one secondary; do not list all five as priorities.
+5. If two stages are plausibly tied, run a 2-week diagnostic action on the cheaper one first and define what result would confirm it is binding.
 
-每个阶段至少一个数字加一个来源。没有数字的写「数据缺失」，不要用估算值填满表格。
+## 3. Action library and indicator
 
-### 第二步：按决策规则判约束环节
+Each stage has standard action classes. Acquisition: channel-message fit, landing-page relevance, partnership or SEO. Activation: onboarding checklist, time-to-first-value reduction, template or guided setup. Retention: habit loop, notification relevance, cohort-specific re-engagement. Referral: invite incentive, share moment placement, referral fraud controls. Revenue: pricing/packaging, upgrade trigger, churn save. Each action needs one leading indicator available within a week and a stop condition.
 
-| 现状特征 | 先修的环节 | 判断依据 |
-|---|---|---|
-| 没有用户或只有名单 | 获客 | 漏斗无数据，先建首批用户 |
-| 有注册但激活率低 | 激活 | 注册到首价值之间断了 |
-| 激活尚可但 7 日内流失 | 留存 | 首价值没转成习惯 |
-| 留存稳但增长慢 | 推荐与营收 | 口碑机制与定价没压测 |
-| 各环节都健康、规模小 | 获客（放量） | 漏斗通，问题只是量 |
+## Worked Example
 
-判定后写一句结论加依据，并说明相邻环节为什么不优先。
+Monthly funnel: 24,000 visitors, 1,440 signups (6.0%), 720 activated (50%), 288 retained week 4 (40% of activated), referral data missing, 72 payers (10% of activated), 14 repeat payers (19.4%). Largest ratio drop is visitors to signups (94% loss), but absolute lost users at activation-to-payer: 720-72 = 648; at retention: 720-288 = 432. With referral missing, the diagnosis names activation-to-payment as primary candidate and referral instrumentation as the data gap to close this week. Primary constraint: activation-to-payment, because only 10% of activated users pay despite activation being 50%; actions focus on pricing-page clarity and in-app upgrade trigger, while referral data is instrumented in parallel.
 
-### 第三步：从动作库选动作
+## Common Misjudgments
 
-| 环节 | 零预算动作 | 有预算动作 |
-|---|---|---|
-| 获客 | 内容与搜索、创始人账号、社区答疑、互推 | 信息流投放、达人合作、应用商店优化 |
-| 激活 | 新手任务、首屏改版、模板与示例 | 激活实验、个性化引导 |
-| 留存 | 生命周期触达、任务线、更新节奏 | 召回活动、会员权益 |
-| 推荐 | 邀请机制、老带新话术、晒单激励 | 联盟与分销 |
-| 营收 | 定价页重构、档位调整、加购 | 促销节奏、组合包 |
-
-### 第四步：排序
-
-三维打分（各 1 到 5 分）：影响面看该动作能撬动多少目标指标；成本看人力与现金投入的反向分；置信度看有没有同类证据。综合分等于影响面乘 0.5 加成本乘 0.3 加置信度乘 0.2，按分排序，同分时置信度高者优先。
-
-### 第五步：定指标与判停
-
-每条动作配一个主指标与一个护栏指标。判停条件写成可执行形式：两周内主指标提升不低于目标值的一半则继续，否则停止并复盘。
-
-## 硬约束
-
-1. 五个阶段不得同时作为主攻方向，主约束环节只认一个。
-2. 品牌与内容不属于第六个阶段，它们服务全部阶段，写在计划的开头策略段。
-3. 顺序原则：先修漏斗内部漏损，再放大流量；先建自然增长，再加付费。
-4. 任何指标都要有口径（分子、分母、统计周期），口径不同不得横向比较。
-5. 动作库里选动作必须写明为什么选它而不是相邻动作。
-
-## 自检清单
-
-- 五阶段每格都有数字与来源，或明确标注数据缺失
-- 注册边界规则在全文口径一致
-- 主约束环节只有一个，且有决策规则依据
-- 相邻环节不优先的理由已写明
-- 每个动作都有主指标与护栏指标
-- 排序有三维打分与综合分，可复算
-- 品牌与内容写在策略段而不是当成第六阶段
-- 先修漏损再放量的顺序没有被跳过
+1. Naming five bottlenecks so no one owns a priority. One primary and one secondary constraint keeps the plan actionable.
+2. Using signups as activation. It hides whether users reach first value and makes downstream ratios look better than they are.
+3. Comparing weekly retention across cohorts at different ages. A new cohort with 7 days of observation cannot be compared with a 30-day cohort.
+4. Diagnosing the smallest ratio drop first. A 10% drop at a high-volume step can lose more users than a 50% drop at a tiny step.
+5. Filling missing data with industry benchmarks. Label the gap and close it; benchmarks are context, not measurement.
+6. Choosing actions by enthusiasm rather than stage fit. A referral program cannot fix an activation problem; match the action class to the diagnosed stage.
+7. Ignoring capacity and budget. A constraint fix that requires more support staff than exists is not executable; include capacity in the action choice.

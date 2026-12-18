@@ -1,90 +1,101 @@
-# 美术评审规范
+# Art Review Standards
 
-> 评审的目的不是挑刺，是让作者知道**下一步改哪里、改成什么样**。写不出具体改法的，不算问题。
+## Evidence
 
-本文件管 2D 静态资产（角色、怪物、场景、UI、图标、字体）的评审。动画与特效的评审维度见 动画与特效 技能，3D 资产的评审维度见 3D 资产规格 技能。
-
-## 一、单图评审：六维度打分（每项 1–5 分）
-
-| 维度 | 5 分标准 | 常见扣分项 |
-|---|---|---|
-| **剪影可读性** | 涂黑后仍能认出是什么，缩小到 10% 依然清晰 | 轮廓被内部细节干扰、四肢与主体糊在一起、武器与身体同色 |
-| **明度层级** | 主体 / 次体 / 背景三段分明，转灰度仍分得清 | 主体与背景明度接近、全图挤在中间调 |
-| **构图与负空间** | 视觉重心明确，留白合理，关键部位未被裁切 | 主体贴边、头顶被裁、留白平均分配无主次 |
-| **风格一致性** | 与项目已确认资产的线宽、比例、色彩、质感同族 | 线宽忽粗忽细、头身比不同、色调偏冷偏暖不统一 |
-| **技术合规** | 尺寸正确、格式正确、无透明边残留、无边缘杂色、非放大凑尺寸 | 边缘一圈白边、透明区有半透明脏点、实际分辨率低于标注 |
-| **可用性** | UI 点击区够大、文字对比度达标、状态可辨 | 可点区小于视觉区、文字与底色对比不足、禁用态与常态难区分 |
-
-**缩略图测试（必做）**：把图缩到 10%、25% 各看一次；
-
-- 10% 认不出主体 → 剪影或明度有问题，**重做**；
-- 25% 认得出但细节糊 → 正常，属可用范围。
-
-**结论分档**：
-
-| 分档 | 判据 | 处理 |
-|---|---|---|
-| **通过** | 全部维度 ≥ 4，无技术合规问题 | 可入图集 |
-| **小改** | 剪影与风格合格，问题集中在明度 / 边缘 / 对比度 | 不改结构，只调色与修边 |
-| **重做** | 剪影认不出、或风格不同族、或靠放大凑尺寸 | 重做，并先回风格锚点确认 |
-
-## 二、批量评审（一批资源 / 整个目录）
-
-在单图评审之外，追加四项系统性检查：
-
-| 检查 | 看什么 | 输出 |
-|---|---|---|
-| 命名一致性 | 是否符合项目命名规范（见 `asset-inventory.md`） | 需重命名的清单 |
-| 规格一致性 | 同族资产尺寸 / 画布比例 / 朝向是否统一 | 规格异常清单 |
-| 重复与冗余 | 是否有同功能重复资产、是否有废弃未用资产 | 可合并 / 可删除清单 |
-| 缺口盘点 | 玩法需要但还没有的资产 | 缺口清单 + 优先级 |
-
-**做法**：逐项核对命名、尺寸、格式、透明边残留与边缘杂色，把问题按严重度列成待改项；把候选图拼成接触表做批量缩略图测试。判定阈值见 references/asset-inventory.md 第三节（资源规格）。
-
-> **透明通道判定规则**：只有 `char` / `mon` / `ui` / `icon` / `fx` / `font` 这几类要求带透明通道；`env`（场景 / 背景）允许不透明，不按缺陷处理，否则合法的背景图会被误判。
-> **`trim` 会保留子目录结构**，不同子目录下的同名文件不会互相覆盖。
-
-## 三、评审报告格式
-
-```markdown
-## 评审结论
-总体：小改（3 张通过、5 张小改、1 张重做）
-
-## 问题清单
-| # | 资产 | 维度 | 问题 | 为什么是问题 | 具体改法 | 优先级 |
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
 |---|---|---|---|---|---|---|
-| 1 | mon_slime_normal_v2 | 明度 | 主体与背景明度差 < 15% | 缩略图下主体糊成一团 | 背景压暗一档（明度 −20），主体边缘加 1px 深色描边 | P0 |
+| This skill's review rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Six-dimension scorecard, thumbnail test, verdict bands, batch review, root-cause table | Verified (package internal) | 2026-12-18 |
+| scripts/verify_delivery.py | selftest 11 cases | 银橙AI | 2026-12-18 | Every finding must answer where / why / fix | Verified (selftest 11 pass) | 2026-12-18 |
+| references/style-control.md | v1.0.1 | 银橙AI | 2026-12-18 | Style anchor cited as review basis | Verified (package internal) | 2026-12-18 |
 
-## 需精修项
-（列出 AI 生成但需人工精修的地方）
+The purpose of review is not nit-picking: it tells the author **where to change next and what to change it to**. A finding without a concrete fix is not a finding.
 
-## 建议推进顺序
-1. 先修 P0 的明度与剪影问题 → 再统一线宽 → 最后批量修边
-```
+This file covers 2D static assets (characters, monsters, scenes, UI, icons, fonts). Animation and VFX review uses the animation/VFX skill; 3D asset review uses the 3D asset spec skill.
 
-**硬要求**：
+## 1 Single-image review: six dimensions (1-5 each)
 
-- 每条问题必须能回答「改成什么样」（给数值、色号或具体操作）；
-- 按优先级排序，P0 = 影响可读性或无法入图集；
-- 涉及风格判断的，必须**引用风格锚点原文**作为依据，而不是个人偏好。
-
-## 四、常见的"看起来不舒服"根因表
-
-| 主观感受 | 大概率根因 | 改法方向 |
+| Dimension | 5-point standard | Common deductions |
 |---|---|---|
-| 糊、看不清 | 明度层级不足 / 细节噪声多 | 拉大明度差、减少内部细节、加轮廓光或描边 |
-| 拼凑感 | 线宽或比例不统一 | 统一线宽与头身比，统一描边策略 |
-| 太脏 | 饱和度与明度同时偏高、环境色过量 | 降饱和、统一光源方向、减少杂色 |
-| 平 | 缺少明度梯度与材质对比 | 加高光与暗部、区分材质反射 |
-| 挤、闷 | 留白不足、主体过大 | 扩画布留白、缩小主体、调整视觉重心 |
-| 不像同一套 | 色彩倾向不一致 | 统一到色彩板，用同一组辅助色 |
-| 花、抢戏 | UI 比角色更亮、特效盖住判定信息 | 压 UI 明度与饱和度，特效避让核心判定区 |
+| Silhouette readability | Recognisable after filling black; clear at 10% size | Outline broken by inner detail; limbs merge with body; weapon same colour as body |
+| Luminance hierarchy | Subject / secondary / background clearly separated in grayscale | Subject and background too close; everything in mid-tones |
+| Composition and negative space | Clear focal weight, sensible whitespace, key parts not cropped | Subject touching edge, head cropped, whitespace evenly spread with no hierarchy |
+| Style consistency | Same family as confirmed assets in line weight, proportion, colour, texture | Line weight varying, height ratio differs, colour temperature mixed |
+| Technical compliance | Correct size and format, no transparent-edge residue, no colour fringe, not upscaled | White rim, semi-transparent dirt in transparent area, real resolution below label |
+| Usability | Tap target large enough, text contrast passes, states distinguishable | Tap area smaller than visual, text contrast low, disabled state unclear |
 
-## 五、评审口径自检
+**Thumbnail test (mandatory)**: view the image at 10% and 25%.
 
-- 六维都打了分，没有跳项
-- 做过 10% 与 25% 两次缩略图测试
-- 每条问题都有"改成什么样"，写明数值 / 色号 / 操作
-- 结论落在通过 / 小改 / 重做三档之一，没有"再看看"
-- 风格类判断引用了风格锚点原文
-- 需精修项与"可直接使用"分开列，没有混写
+- At 10% the subject cannot be recognised → silhouette or luminance problem → **redo**.
+- At 25% recognisable, detail soft → normal, usable range.
+
+**Verdict bands**:
+
+| Band | Criterion | Handling |
+|---|---|---|
+| Pass | All dimensions ≥ 4, no technical compliance issue | May enter the atlas |
+| Minor fix | Silhouette and style pass; issues concentrated in luminance / edges / contrast | No structural change; adjust colour and edges only |
+| Redo | Silhouette unrecognisable, style not in the family, or upscaled to size | Redo, and confirm the style anchor first |
+
+## 2 Batch review (a batch of assets / a whole folder)
+
+Beyond single-image review, add four systematic checks:
+
+| Check | What to look at | Output |
+|---|---|---|
+| Naming consistency | Matches the project naming convention (see asset-inventory.md) | Rename list |
+| Spec consistency | Size / canvas ratio / orientation uniform within a family | Spec exception list |
+| Duplication and redundancy | Same-function duplicates, deprecated unused assets | Merge / delete list |
+| Gap inventory | Assets the gameplay needs but do not exist yet | Gap list with priority |
+
+Procedure: check naming, size, format, transparent-edge residue and colour fringe item by item; list problems by severity as fix items; assemble candidate thumbnails into a contact sheet for the batch thumbnail test. Thresholds are in asset-inventory.md section 3.
+
+> **Alpha channel rule**: only `char` / `mon` / `ui` / `icon` / `fx` / `font` require an alpha channel; `env` (scene / background) may be opaque and is not a defect, otherwise a legitimate background would be flagged.
+> **`trim` keeps subdirectory structure**, so same-named files in different subfolders do not overwrite each other.
+
+## 3 Review report format
+
+A review report carries: verdict line (e.g. "overall: minor fix — 3 pass, 5 minor fix, 1 redo"), a problem table with columns `# | asset | dimension | problem | why it is a problem | concrete fix | priority`, a separate polish-needed list, and a recommended order of work (fix P0 luminance and silhouette first, then unify line weight, then batch-fix edges).
+
+Hard requirements:
+
+- Every issue answers "what to change it to" (a number, a hex value or a concrete action).
+- Sorted by priority; P0 = affects readability or blocks entering the atlas.
+- Style judgements **quote the style anchor text verbatim** as the basis, not personal preference.
+
+## 4 Common "looks uncomfortable" root-cause table
+
+| Subjective feeling | Likely root cause | Fix direction |
+|---|---|---|
+| Blurry, unreadable | Luminance hierarchy too weak / detail noise | Widen luminance gap, reduce inner detail, add rim light or outline |
+| Looks cobbled together | Line weight or proportion inconsistent | Unify line weight and head-body ratio, unify outline strategy |
+| Too dirty | Saturation and luminance both high, too much ambient colour | Lower saturation, unify light direction, reduce stray hues |
+| Flat | No luminance gradient or material contrast | Add highlights and shadow, differentiate material reflections |
+| Cramped, stuffy | Insufficient whitespace, subject too large | Widen margins, shrink subject, adjust focal weight |
+| Not from the same set | Colour tendency inconsistent | Pull to the palette, reuse the same secondary colours |
+| Busy, stealing attention | UI brighter than characters, VFX covering gameplay markers | Lower UI luminance and saturation, keep VFX away from key markers |
+
+## Worked Example
+
+First batch of 15 assets for an anime-style tower defence game, reviewed 2026-12-18 against style anchor v1 and palette AD-2026-03.
+
+| Dimension | Score | Note |
+|---|---|---|
+| Silhouette readability | 4 | Monsters readable at 10%; one hero icon merges with its shield |
+| Luminance hierarchy | 3 | Night background within one band of characters; fix is darken background 12% |
+| Composition | 5 | No cropping, whitespace sensible |
+| Style consistency | 3 | Outline 2px and 3px mixed; one hero lit from the right |
+| Technical compliance | 4 | One icon has a faint white rim on the transparent edge |
+| Usability | 4 | Button tap area passes; disabled state distinguishable by shape |
+
+Verdict: **minor fix** — 9 pass, 5 minor fix, 1 redo (`char_hero_02` light direction and outline). Thumbnail test: 10% shows all monsters and characters except one icon merging with its shield; the 25% check is fine. Each finding in the table answers where / why / fix, for example: "`icon_skill_fire.png`: outline 2px next to `icon_skill_ice.png` 3px → reads as two different icon sets → unify to 2px and step down by luminance."
+
+## Common Misjudgments
+
+1. Writing "feels off" as a finding: there is nothing to act on. Every finding answers where is wrong, why it matters, what to change it to — with a number, hex or action.
+2. Skipping the thumbnail test: a full-size view hides readability failures. Test at 10% and 25% before giving a verdict.
+3. Putting the verdict in an undefined band ("looks okay for now"): the author cannot tell whether to redo or ship. Use pass / minor fix / redo only.
+4. Judging style by personal preference: the review loses its authority. Quote the style anchor text verbatim as the basis.
+5. Flagging an opaque background for lacking alpha: that is not a defect for `env`. Apply the alpha rule by category.
+6. Treating an upscaled image as technical pass: a lower real resolution than labelled is a redo item. Check actual pixel dimensions.
+7. Listing problems without priorities: the author fixes the easy ones first. Order P0/P1/P2 with P0 tied to readability or atlas entry.
+8. Mixing the polish-needed list into "passing" assets: it hides what still needs work. Keep it as a separate section.

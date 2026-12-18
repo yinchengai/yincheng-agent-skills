@@ -1,75 +1,91 @@
-# 属性抽样（控制测试）
+# Reference 02 · Attribute Sampling for Tests of Controls
 
-用于控制测试：估计控制偏差率、确定样本量、评价偏差率上界。
+Estimates the deviation rate of a control, sets the sample size, and evaluates the upper deviation rate.
 
-## 一、样本量算法（二项分布精确求解）
+## Evidence
+
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's attribute rulebook | v1.0.0 | 银橙AI | 2026-12-18 | Algorithm, rounding and boundary wording | Verified (package internal) | 2026-12-18 |
+| scripts/sampling.py attribute module | selftest 28 assertions | 银橙AI | 2026-12-18 | Closed-form cases 59 / 45 / 29 and monotonicity | Verified (script run) | 2026-12-18 |
+| ISA 530 Audit Sampling | current edition | IAASB | 2009 (effective) | Tests of controls sampling concepts | Name-level only | 2026-12-18 |
+
+## 1 Sample size (exact binomial solution)
 
 ```
-求最小的 n，使得 P(X ≤ c | n, TDR) ≤ β
-其中 c = ⌈EPDR × n⌉（可接受偏差数，向上取整），β = 信赖过度风险
+Find the smallest n such that P(X <= c | n, TDR) <= β
+where c = ceil(EPDR × n)  (acceptable number of deviations, rounded up)
+      β = risk of overreliance
 ```
 
-| 参数 | 含义 | 由谁确定 |
+| Parameter | Meaning | Owner |
 |---|---|---|
-| TDR | 可容忍偏差率 | **项目组** |
-| EPDR | 预期偏差率 | **项目组**（基于历史或试点样本；无依据时取 0） |
-| β | 信赖过度风险 | **项目组**（常用 5% 或 10%） |
+| TDR | Tolerable deviation rate | Engagement team |
+| EPDR | Expected deviation rate | Engagement team (history or pilot; use 0 when no basis) |
+| β | Risk of overreliance | Engagement team (commonly 5% or 10%) |
 
-**EPDR = 0 时的闭式解**：
+Closed form when EPDR = 0:
 
 ```
-n = ⌈ ln(β) ÷ ln(1 − TDR) ⌉
+n = ceil( ln(β) ÷ ln(1 − TDR) )
 ```
 
-验证（与通行属性抽样样本量表一致）：
+Cross-check produced by the script:
 
-| TDR | β | 闭式解 | 通行表值 |
+| TDR | β | Closed form | Sample size |
 |---|---|---|---|
-| 5% | 5% | ln(0.05)/ln(0.95) = 58.4 → 59 | 59 |
-| 5% | 10% | ln(0.10)/ln(0.95) = 44.9 → 45 | 45 |
-| 10% | 5% | ln(0.05)/ln(0.90) = 28.4 → 29 | 29 |
+| 5% | 5% | ln(0.05) ÷ ln(0.95) = −58.40 → 59 | 59 |
+| 5% | 10% | ln(0.10) ÷ ln(0.95) = −44.89 → 45 | 45 |
+| 10% | 5% | ln(0.05) ÷ ln(0.90) = −28.43 → 29 | 29 |
 
-**结论**：用二项分布精确求解与通行表值一致，且可按任意参数组合计算，不必受表值范围限制。
+The binomial solution reproduces the usual sample-size tables and also works for combinations the tables do not cover.
 
-## 二、可接受偏差数
-
-```
-c = ⌈EPDR × n⌉
-```
-
-**取整方向必须是向上**。若向下取整，EPDR=1% 与 EPDR=0 会得到同样的 c=0，样本量退化为 59，等于**放弃了预期偏差率的全部信息**——这是实务中很隐蔽的一类错误。
-
-- EPDR = 0 时 c = 0：**样本中出现任何一笔偏差都超过预期**，此条必须在输出中明确写出。
-- EPDR > 0 时 c ≥ 1：样本中出现 ≤ c 笔偏差属预期范围；超出即须评估（评估由项目组作出）。
-- 边界判定用 Decimal 精确计算，避免浮点误差导致样本量少算 1 笔（该误差在 n≈90 附近真实存在）。
-
-## 三、偏差率上界
-
-给定样本量 n 与**实际发现的偏差数 k**，求总体偏差率的上界 UDR：
+## 2 Acceptable number of deviations
 
 ```
-UDR = 满足 P(X ≤ k | n, p) = β 的 p，取其上侧解
+c = ceil(EPDR × n)
 ```
 
-- k = 0 时闭式解：`UDR = 1 − β^(1/n)`。例：n=59, β=5% → UDR = 1 − 0.05^(1/59) = 4.93%。
-- k > 0 时用二分法求解。
+Rounding must be up. If rounded down, EPDR = 1% and EPDR = 0 would both give c = 0 and the same sample of 59, discarding the expected deviation information entirely.
 
-**对照呈现**：给出「偏差率上界 / 可容忍偏差率 / 差额」三列，**不写结论**。
+- When EPDR = 0 then c = 0: state explicitly that any single deviation in the sample exceeds expectation.
+- When EPDR > 0 then c ≥ 1: up to c deviations are within expectation; exceeding c requires evaluation by the engagement team.
+- Do boundary comparisons with exact decimal arithmetic: floating point error near n = 90 can reduce the sample by one.
 
-## 四、执行要点
+## 3 Upper deviation rate
 
-1. **总体是同质的**：属性抽样要求样本来自同质总体；若控制在不同地点、不同系统或不同人员执行，须**分层抽样**，不得混为一谈。
-2. **偏差定义先定**：什么算偏差（如缺少审批签字、金额超授权额度）必须在抽样前书面定义，事后不得改口径。
-3. **偏差必须逐笔记录**：记录样本序号、项目标识、偏差性质、是否属于同一类控制失效。
-4. **不可替代的偏差**：审计中发现的偏差不得用扩大样本替代，须评估其对控制有效性的影响（该评估由项目组作出）。
-5. **年检样本量的期间覆盖**：控制测试的抽样期间须覆盖拟依赖的整个期间，**只抽部分期间不得推断全年**。
+Given sample size n and observed deviations k, the upper deviation rate UDR is the p solving `P(X ≤ k | n, p) = β` on the upper side.
 
-## 五、常见误用
+- For k = 0 the closed form is `UDR = 1 − β^(1/n)`. With n = 59 and β = 5%: `1 − 0.05^(1/59) = 0.0495`, i.e. 4.95%.
+- For k > 0 the script solves by bisection; for n = 59, β = 5%, k = 1 it prints 7.79%.
 
-| 误用 | 后果 |
-|---|---|
-| 用 EPDR = 0 的样本量去测有偏差的控制 | 样本量偏小，上界被低估 |
-| 只抽部分月份推断全年 | 期间覆盖不足，结论无效 |
-| 事后调整偏差定义 | 抽样失效 |
-| 拿偏差率上界与 TDR 直接比较得出"控制有效" | 该判断属项目组，工具只提供量化对照 |
-| 把样本偏差率当作总体偏差率 | 点估计 ≠ 上界，混用会低估风险 |
+Present UDR, TDR and their difference as three columns. Do not write a conclusion.
+
+## 4 Execution rules
+
+1. The population must be homogeneous. If a control runs at several locations, systems or people, stratify; do not pool unlike populations.
+2. Define what counts as a deviation in writing before sampling (for example, missing approval signature or amount above authority limit). Never change the definition afterwards.
+3. Record every deviation: sample number, item identifier, nature of the deviation, and whether it is the same control failure.
+4. A deviation cannot be replaced by enlarging the sample: evaluate its effect on control effectiveness (an engagement-team judgment).
+5. The sampling period must cover the whole period over which reliance is planned; sampling part of the year cannot support a full-year conclusion.
+
+## Worked Example
+
+Control test: TDR 5%, EPDR 1%, β 5%.
+
+```
+n: smallest n with P(X <= c | n, 0.05) <= 0.05 where c = ceil(0.01 × n)
+   script result: n = 93, c = 1
+   rounding direction: up (c = 1, not 0)
+```
+
+Evaluation side with the zero-expected case: TDR 5%, EPDR 0, β 5% gives n = 59, c = 0. If no deviation is found, UDR = 1 − 0.05^(1/59) = 4.95%, below TDR by 0.05 percentage points. With one deviation at n = 59 the upper rate rises to 7.79%, exceeding TDR by 2.79 points. Report the numbers; the engagement team evaluates the consequence.
+
+## Common Misjudgments
+
+1. Using the EPDR = 0 sample size for a control with known deviations: the sample is too small and the upper rate understated. Base the sample on a realistic EPDR.
+2. Rounding c down: EPDR 1% collapses to c = 0 and the sample shrinks to 59. Always round up.
+3. Sampling only part of the year and concluding for the full period: period coverage fails. Cover the entire reliance period.
+4. Redefining a deviation after seeing the sample: the test is void. Fix the definition in writing before selection.
+5. Comparing UDR with TDR and declaring the control effective: that judgment belongs to the engagement team; the tool reports the three-column comparison only.
+6. Reporting the sample deviation rate as the population rate: a point estimate is not an upper bound. Report UDR as the upper bound and keep the point estimate labelled.

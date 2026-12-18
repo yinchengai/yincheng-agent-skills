@@ -1,47 +1,53 @@
-# 01 · 响度与交付规格
+# Reference 01 · Loudness and Delivery Specs
 
-## 要看什么
+## Evidence
 
-同一首歌，导出参数不对就会在平台上听起来又闷又小声。这一层给的是**可直接填进导出面板的数值**，不是「调好听一点」。
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's delivery-spec rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Format, loudness by scene, cutting, bar-length math, stems, pre-export check | Verified (package internal) | 2026-12-18 |
+| scripts/verify_delivery.py | selftest 9 cases | 银橙AI | 2026-12-18 | Delivery JSON contract | Verified (selftest 9 pass) | 2026-12-18 |
+| Streaming loudness guidance (LUFS, true peak) | current practice | streaming and broadcast references | not re-read this session | Loudness normalisation targets, true-peak ceiling | Name-level only | 2026-12-18 |
 
-| 项 | 结论 | 说明 |
+## 1 What to look at
+
+The same song exported with wrong parameters sounds muffled and quiet on the platform. This layer gives **numbers you can type into the export panel**, not "make it sound better".
+
+| Item | Conclusion | Note |
 |---|---|---|
-| 格式 | 母版存 WAV，投稿用 MP3 或平台要求格式 | WAV 留档，避免二次压缩叠加 |
-| 采样率 | 44.1 kHz 或 48 kHz，与工程一致 | 视频项目多用 48 kHz |
-| 位深 | 16 bit 够用，24 bit 便于后期 | 存档建议 24 bit |
-| 响度 | 见下表，按投放场景取 | 数值为行业常用目标，不是平台公开强制标准 |
-| 真峰 | 不高于负一分贝 | 留余量给平台二次编码 |
-| 头尾 | 去掉开头静音与结尾残响拖尾 | 开头留静音会被平台判为空白起播 |
+| Format | Keep the master as WAV; upload MP3 or the platform-required format | Keep WAV for archive; avoid stacked lossy compression |
+| Sample rate | 44.1 kHz or 48 kHz, matching the project | Video projects usually 48 kHz |
+| Bit depth | 16-bit is enough; 24-bit for later work | Archive at 24-bit |
+| Loudness | See the table by use | Industry-common targets, not platform-published mandates |
+| True peak | Not above −1 dB | Leaves headroom for platform re-encoding |
+| Head and tail | Remove leading silence and trailing reverb tail | Leading silence can be treated as a blank start |
 
-## 怎么做
+## 2 Step 1: set loudness by scene
 
-### 第 1 步：按场景定响度
-
-| 场景 | 响度目标 | 峰值上限 | 备注 |
+| Scene | Loudness target | Peak ceiling | Note |
 |---|---|---|---|
-| 短视频垫乐 | 负十四到负十六 LUFS | 负一分贝 | 有人声口播时取偏小值，把中频让出来 |
-| 情绪短片 | 负十四 LUFS | 负一分贝 | 动态可以留大一些 |
-| 播客与口播 | 负十六 LUFS | 负一分贝 | 人声为主，音乐压在下面 |
-| 音乐平台上架 | 负十四 LUFS | 负一分贝 | 平台会统一响度，过度压缩更吃亏 |
-| 广播类投放 | 负二十三 LUFS | 负一分贝 | 电视与广播体系另有一套标准 |
+| Short-video bed | −14 to −16 LUFS | −1 dB | Take the quieter end when a voice-over sits on top; leave the midrange |
+| Emotional short film | −14 LUFS | −1 dB | Dynamics may stay wider |
+| Podcast and voice-over | −16 LUFS | −1 dB | Voice leads; music sits underneath |
+| Music platform release | −14 LUFS | −1 dB | Platforms normalise loudness; over-compression loses |
+| Broadcast use | −23 LUFS | −1 dB | TV and broadcast have their own standards |
 
-### 第 2 步：按时长裁切
+## 3 Step 2: cut by target length
 
-| 目标时长 | 裁切原则 | 收尾处理 |
+| Target | Cutting rule | Ending treatment |
 |---|---|---|
-| 15 秒 | 只保留钩子段 | 末尾做两百毫秒淡出，不要硬切 |
-| 30 秒 | 前奏压到两秒内，副歌完整 | 副歌最后一个和弦留满时值 |
-| 45 秒 | 副歌落在第二十秒后 | 收在乐句结束处，不留半句 |
-| 60 秒 | 两次副歌，第二次加层 | 末副歌后留一段短尾奏 |
-| 完整曲 | 按段落地图，不额外裁 | 尾奏自然衰减 |
+| 15 s | Keep only the hook section | 200 ms fade-out at the end; no hard cut |
+| 30 s | Intro under two seconds; full chorus | Let the final chord of the chorus ring its full value |
+| 45 s | Chorus lands after second 20 | End on a phrase boundary; no half phrase |
+| 60 s | Two choruses; second one adds a layer | Short outro after the final chorus |
+| Full song | Follow the section map; no extra cutting | Natural decay of the outro |
 
-裁切点优先选小节线。硬切在乐句中间，听感上像被掐断。
+Prefer bar lines as cut points. A hard cut mid-phrase sounds chopped off.
 
-### 第 3 步：按 BPM 算卡点
+## 4 Step 3: beat alignment from BPM
 
-四四拍下，一小节时长等于二百四十除以 BPM。做卡点视频时按小节对齐，比按秒对齐稳。
+In 4/4, one bar equals 240 ÷ BPM seconds. For beat-cut videos, align to bars, not seconds.
 
-| BPM | 一小节秒数 | 八小节秒数 |
+| BPM | One bar (s) | Eight bars (s) |
 |---|---|---|
 | 70 | 3.43 | 27.4 |
 | 80 | 3.00 | 24.0 |
@@ -50,49 +56,47 @@
 | 110 | 2.18 | 17.5 |
 | 120 | 2.00 | 16.0 |
 
-用法：想要每八小节切一次画面，就按八小节时长定镜头长度；想要四十五秒的片子，用四十五除以一小节秒数，取整数小节反推实际时长，再微调 BPM。
+Usage: to cut a picture every eight bars, set the shot length to eight bars; for a 45-second clip, divide 45 by one bar length, take whole bars, back-calculate the actual length, then fine-tune BPM.
 
-### 第 4 步：判断要不要分轨
+## 5 Step 4: decide whether stems are needed
 
-| 情况 | 是否要分轨 | 原因 |
+| Situation | Stems needed | Reason |
 |---|---|---|
-| 直接可用 | 不要 | 分轨再合会引入相位与电平问题 |
-| 要压人声让出解说空间 | 要 | 单独压人声轨比整曲均衡干净 |
-| 要延长或缩短某段 | 要 | 段落级编辑比分轨后拼接更灵活 |
-| 要与已有素材对齐 | 可能要 | 需要时再分，不要一开始就分 |
+| Directly usable | No | Recombining stems adds phase and level problems |
+| Need to duck vocal to leave speech room | Yes | Compressing the vocal stem alone is cleaner than EQ on the mix |
+| Need to lengthen or shorten a section | Yes | Section-level editing is more flexible after stem separation |
+| Need to align with existing footage | Maybe | Separate only when needed, not by default |
 
-### 第 5 步：导出前四项检查
+## 6 Step 5: pre-export four checks
 
-| 检查项 | 判据 |
+| Check | Criterion |
 |---|---|
-| 头尾干净 | 开头无静音，结尾无残留拖尾 |
-| 无削波 | 真峰不超过负一分贝 |
-| 响度达标 | 与场景目标误差不超过一分贝 |
-| 时长准确 | 与目标时长误差不超过半秒 |
+| Clean head and tail | No leading silence; no residual tail |
+| No clipping | True peak not above −1 dB |
+| Loudness on target | Within 1 dB of the scene target |
+| Length accurate | Within 0.5 s of the target length |
 
-## 常见错误
+## 7 Common errors
 
-| 现象 | 根因 | 修法 |
+| Symptom | Cause | Fix |
 |---|---|---|
-| 上传后声音变小 | 母版过响，平台二次编码后压得更狠 | 按目标响度重导，别再压 |
-| 起播像卡了一下 | 开头有静音 | 剪掉头部静音 |
-| 结尾像被切断 | 硬切在乐句中间或淡出过短 | 切到小节线，淡出两百毫秒 |
-| 手机上听着糊 | 低频过多且中频凹陷 | 压低频，抬中频，重新导 |
-| 卡点总差半拍 | 按秒而不是按小节对齐 | 用小节时长公式反推 |
+| Quieter after upload | Master too loud; platform re-encoding compresses harder | Re-export at the target loudness; do not compress more |
+| Playback seems to stutter at start | Leading silence at the head | Trim the head silence |
+| Ending sounds cut off | Hard cut mid-phrase or fade too short | Cut to the bar line; 200 ms fade-out |
+| Muddy on a phone | Too much low end and a scooped midrange | Lower the bass, lift the midrange, re-export |
+| Beat-cut always half a beat off | Aligned by seconds instead of bars | Back-calculate with the bar-length formula |
 
-## 硬约束
+## Worked Example
 
-1. 所有数值必须落到具体参数，不给「差不多就行」。
-2. 响度目标须注明是行业常用口径，不冒称平台强制标准。
-3. 母版保留 WAV，投稿用压缩格式，不拿压缩版反复二次压缩。
-4. 裁切点优先落在小节线，收尾必须有淡出。
-5. 分轨只在确有必要时使用。
+45-second commerce beat-cut, BPM 90: one bar = 240 ÷ 90 = 2.67 s. 45 ÷ 2.67 = 16.9 bars → choose 17 bars (45.3 s) or 16 bars (42.7 s). Choose 16 bars to leave 0.5 s for the 200 ms tail fade, final duration about 42.7 s. Loudness target −14 LUFS (short-video bed end of the band), true peak ≤ −1 dB. Format: archive WAV 48 kHz / 24-bit; upload MP4 with AAC or platform-required format after preview. Beat alignment: cut picture every 4 bars (10.7 s) with the chorus landing at bar 9 (about 21.3 s), matching the 45-second template's "chorus after second 20". Stems: not needed; the clip is directly usable. Pre-export check: head trimmed to 0 s, tail fade 200 ms, peak −1.0 dB, loudness −14.2 LUFS, length 42.7 s — all four pass.
 
-## 自检清单
+## Common Misjudgments
 
-- 格式、采样率、位深已明确
-- 响度目标与场景匹配，误差不超过一分贝
-- 真峰不高于负一分贝
-- 头尾干净，收尾有淡出
-- 卡点按小节计算，不按秒估
-- 已判断是否需要分轨
+1. Quoting loudness without saying it is an industry-common target: users take it as a platform mandate. Always add "industry target, platform page prevails".
+2. Cutting by seconds for a beat-cut video: cuts drift against the music. Compute bar length (240 ÷ BPM) and cut on bars.
+3. Leaving a leading silence of half a second: the platform may treat the start as blank. Trim the head to zero.
+4. Hard-cutting the ending without a fade: it sounds chopped. Cut on the bar line plus a 200 ms fade-out.
+5. Re-compressing an already compressed upload file: artefacts stack. Keep the WAV master and export the upload copy from it.
+6. Turning on stems by default: phase and level issues get introduced for no reason. Only when vocal ducking or section edits are actually needed.
+7. Exporting 32-bit float WAV to a consumer platform: it may be rejected or converted unexpectedly. Use 48 kHz / 24-bit WAV master and export the platform format from it.
+8. Trying to make it "as loud as possible": louder masters get turned down and lose dynamics. Export at the scene target.

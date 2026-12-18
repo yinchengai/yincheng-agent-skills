@@ -1,28 +1,43 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
+  "project": "checkout pricing page layout",
+  "basis": "Page list and site type supplied 2026-12-18; pricing archetype v1.0.1",
   "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+    "One archetype selected and section order maps to visitor questions",
+    "Grayscale wireframe checked at 12-column desktop grid",
+    "One primary CTA per viewport",
+    "Mobile order matches DOM order"
   ],
   "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
+    "Pricing section sequence: headline/toggle, 3 plan cards, comparison, FAQ, guarantee CTA",
+    "User test with 5 prospects: 5/5 found the plan with SSO; 1 needed per-seat billing clarification"
   ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "conclusion": "Approve the pricing layout spec; add per-user/month billing note and keep one primary CTA",
+  "page_type": "pricing",
+  "sections": [
+    "billing toggle",
+    "plan cards",
+    "comparison table",
+    "FAQ",
+    "guarantee band",
+    "final CTA"
+  ],
+  "grid_columns": 12,
+  "primary_cta_count": 1,
+  "above_fold": "Headline, billing toggle and all three plan cards with Pro marked most popular",
+  "mobile_order": [
+    "billing toggle",
+    "plan cards",
+    "comparison table",
+    "FAQ",
+    "guarantee band",
+    "final CTA"
+  ],
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "Monthly default selected; annual discount shown as 17%"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "Page layout spec table",
+    "Grayscale wireframe notes",
+    "Mobile reflow order"
   ]
 }

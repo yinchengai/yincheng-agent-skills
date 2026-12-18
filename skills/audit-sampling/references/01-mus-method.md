@@ -1,97 +1,133 @@
-# MUS / PPS 货币单元抽样方法
+# Reference 01 · MUS / PPS Monetary-Unit Sampling Method
 
-MUS（Monetary Unit Sampling，又称 PPS 概率比例规模抽样）以**货币单元**而非实物单元为抽样单位，金额越大的项目被选中的概率越高。适用于**高估**错报的细节测试。
+MUS (Monetary Unit Sampling, also PPS probability-proportional-to-size) samples monetary units rather than physical items, so larger balances have a higher chance of selection. It suits tests of details for overstatement.
 
-## 一、可靠性因子（泊松分位数）
+## Evidence
 
-可靠性因子不是查表值，而是**泊松分布的精确分位点**：
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's MUS rulebook | v1.0.0 | 银橙AI | 2026-12-18 | Formulas, rounding and output rules used here | Verified (package internal) | 2026-12-18 |
+| scripts/sampling.py regression suite | 28 assertions | 银橙AI | 2026-12-18 | RF values, sample size, attribute cases | Verified (selftest 28 pass) | 2026-12-18 |
+| ISA 530 Audit Sampling | current edition | IAASB | 2009 (effective) | Audit sampling concepts and terminology | Name-level only (not re-read this session) | 2026-12-18 |
+| AICPA Audit Guide: Audit Sampling | current edition | AICPA | not checked | Practice guidance for MUS | Name-level only | 2026-12-18 |
+
+Any threshold or factor added later must come from a verified source; do not write remembered numbers into a client deliverable.
+
+## 1 Reliability factor (Poisson quantile)
+
+The reliability factor is not a lookup value. It is the exact Poisson quantile:
 
 ```
-RF(k, risk) = 满足 P(X ≤ k | λ) = risk 的 λ
+RF(k, risk) = the λ that solves P(X ≤ k | λ) = risk
 ```
 
-| 风险水平 | RF(0) | RF(1) | RF(2) | RF(3) | RF(4) | RF(5) |
+| Risk | RF(0) | RF(1) | RF(2) | RF(3) | RF(4) | RF(5) |
 |---|---|---|---|---|---|---|
 | 1% | 4.61 | 6.64 | 8.41 | 10.05 | 11.60 | 13.11 |
 | 5% | 3.00 | 4.75 | 6.30 | 7.76 | 9.16 | 10.52 |
 | 10% | 2.31 | 3.89 | 5.33 | 6.69 | 8.00 | 9.28 |
 | 20% | 1.61 | 3.00 | 4.28 | 5.48 | 6.63 | 7.75 |
 
-上表为脚本按泊松分布求解的结果，可用作交叉验证；**正式计算一律由脚本现算，不采信手抄表值**。
+The table is printed by the script as a cross-check. Formal work always uses the live computation.
+At k = 0 the closed form is `RF(0) = −ln(risk)`; for 5% this gives 2.996, printed as 3.00.
 
-k=0 时存在闭式解：`RF(0) = −ln(risk)`，即 5% → 2.996 ≈ 3.00。
-
-## 二、样本量
+## 2 Sample size
 
 ```
-n = ⌈BV × RF₀ ÷ (TM − EM × EF)⌉
+n = ceil(BV × RF0 ÷ (TM − EM × EF))
 ```
 
-| 符号 | 含义 | 由谁确定 |
+| Symbol | Meaning | Owner |
 |---|---|---|
-| BV | 总体账面金额 | 账表数据 |
-| RF₀ | 风险水平对应的 0 错报可靠性因子 | 由风险水平决定 |
-| TM | 可容忍错报 | **项目组** |
-| EM | 预期错报 | **项目组**（通常基于上期或试点样本） |
-| EF | 扩张因子，默认 1.0 | 方法学口径，可配置 |
+| BV | Population book value | Client ledger |
+| RF0 | Reliability factor for the risk level at zero misstatements | Risk level chosen by the team |
+| TM | Tolerable misstatement | Engagement team |
+| EM | Expected misstatement | Engagement team (prior year or pilot) |
+| EF | Expansion factor, default 1.0 | Methodology setting |
 
-**分母保护**：当 `TM − EM × EF ≤ 0` 时公式无意义（预期错报已超可容忍错报），脚本必须报错并要求项目组先处理该情形，不得输出一个"恰好可用"的样本量。
+Denominator guard: if `TM − EM × EF ≤ 0` the formula is meaningless. The script must stop and report that expected misstatement already reaches or exceeds tolerable misstatement; it must not return a convenient number.
 
-## 三、抽样间隔与顶端项目
+## 3 Sampling interval and top items
 
 ```
 SI = BV ÷ n
 ```
 
-- 账面金额 **≥ SI** 的项目 = **顶端项目**，100% 检查。
-- 顶端项目金额合计 `BV_top` 从总体中剔除后，剩余总体金额 `BV − BV_top` 按剩余样本量重算间隔。
-- **顶端项目不参与错报投影**——它们是被全额检查的，其错报是实际错报，不是抽样结果。
+- Items with book value ≥ SI are top items and are checked 100%.
+- Top-item book value `BV_top` is removed from the population; the remaining book value `BV − BV_top` is reselected with the remaining sample size and a recomputed interval.
+- Top items are excluded from misstatement projection: they are fully examined, so their misstatements are actual, not sampled.
 
-## 四、选样（累计金额法）
+## 4 Selection (cumulative amount method)
 
-1. 按账面金额累计，形成 0 至 BV 的金额轴。
-2. 抽样间隔 SI，随机起点 `r ∈ (0, SI]`。
-3. 选中的金额点：`r, r+SI, r+2SI, …`
-4. 金额点落在哪个项目的累计区间内，该项目即被选中；同一项目被多次选中时**只检查一次，但在样本中计多次**（影响投影权重）。
+1. Accumulate book values to build an amount axis from 0 to BV.
+2. Interval SI, random start `r ∈ (0, SI]`.
+3. Selected amount points: r, r + SI, r + 2SI, and so on.
+4. The item whose cumulative range contains a point is selected. If one item is hit several times it is examined once but still counts multiple times in the sample for projection weighting.
 
-**可复现要求**：随机起点由种子生成，种子必须随样本清单留痕。
+Reproducibility: the start is generated from a seed, and the seed must be recorded with the selection list.
 
-## 五、错报投影与高估错报上界
+## 5 Misstatement projection and upper limit
 
-对每笔发现错报的项目计算污染率：
-
-```
-tᵢ = 该笔错报金额 ÷ 该笔项目账面金额
-```
-
-按 `tᵢ` **降序**排列后：
+For each item with a misstatement compute its taint:
 
 ```
-UML = SI × [ RF₀ + Σᵢ ( RFᵢ − RFᵢ₋₁ ) × tᵢ ]
+t_i = misstatement ÷ book value of that item
 ```
 
-- 第一项 `SI × RF₀` 为**基本精度**（零错报时的固有精度）。
-- 求和项为**增量精度**，随错报笔数递增、按污染率加权。
+Sort `t_i` descending, then:
 
-**投影错报**（点估计）单独给出：`投影错报 = SI × Σ tᵢ`，与 UML 分列，不得混为一谈。
+```
+UML = SI × [ RF0 + Σ ( RF_i − RF_(i−1) ) × t_i ]
+```
 
-**对照呈现**：必须给出「高估错报上界 / 可容忍错报 / 差额」三列，**不写结论**。
+- `SI × RF0` is basic precision (accuracy at zero misstatements).
+- The sum is incremental precision, growing with each misstatement and weighted by taint.
 
-## 六、四条局限（每次输出必须附）
+Projected misstatement is a separate point estimate: `SI × Σ t_i`. Present it alongside UML, never merged into it.
+Show three columns: upper misstatement limit, tolerable misstatement, difference. Do not write a conclusion.
 
-| 局限 | 说明 | 正确做法 |
+## Worked Example
+
+Parameters: BV 10,000,000; TM 500,000; EM 100,000; EF 1.0; risk 5% (RF0 = 3.00).
+
+```
+n = ceil(10,000,000 × 3.00 ÷ (500,000 − 100,000 × 1.0))
+  = ceil(30,000,000 ÷ 400,000) = ceil(75.00) = 75   (rounding direction: up)
+SI = 10,000,000 ÷ 75 = 133,333.33
+```
+
+Projection with two misstatements found in the sample:
+
+| Item | Book | Misstatement | Taint |
+|---|---|---|---|
+| B-2087 | 20,000 | 3,000 | 0.15 |
+| A-1042 | 50,000 | 3,000 | 0.06 |
+
+```
+Basic precision  = 133,333.33 × 3.00 = 399,999.99
+Incremental      = 133,333.33 × [(4.75 − 3.00) × 0.15 + (6.30 − 4.75) × 0.06]
+                 = 133,333.33 × (0.2625 + 0.0930) = 133,333.33 × 0.3555 = 47,400.00
+UML              = 399,999.99 + 47,400.00 = 447,399.99
+Projected        = 133,333.33 × (0.15 + 0.06) = 28,000.00
+Difference       = 447,399.99 − 500,000.00 = −52,600.01
+```
+
+These figures come from running `python scripts/sampling.py evaluate --si 133333.33 --risk 0.05 --tm 500000 --errors <file>`; reproduce them before quoting.
+
+## 6 Four limitations (attach to every output)
+
+| Limitation | Detail | Correct handling |
 |---|---|---|
-| 对低估不敏感 | MUS 的抽样权重偏向高金额项目，低估错报（项目账面低于实际）几乎不会被选中 | 发现低估错报时改用变量抽样或扩大样本，**不得套用同一模型** |
-| 要求总体完整性 | 公式以 BV 为基准，总体不完整会系统性低估抽样规模 | 选样前确认总体账面与总账一致，不一致先解决 |
-| 顶端项目不参与投影 | 顶端项目是全额检查，其错报为实际错报 | 顶端项目错报单独列示，与投影结果分别呈现 |
-| 零金额项与逻辑单元 | 零金额项目在金额轴上无长度，永远不会被选中 | 单独声明处理方式；逻辑单元（如整套凭证）需明确其抽样单位 |
+| Insensitive to understatement | Weighting toward large balances means understatements are rarely picked | Switch to variable sampling or expand the sample; never reuse the same model |
+| Requires population completeness | The model is anchored on BV; an incomplete population distorts the designed precision | Agree book value to the ledger and resolve differences before selecting |
+| Top items are not projected | Top items are fully examined; their misstatements are actual | Show top-item misstatements separately from projection |
+| Zero-value items and logical units | Zero-value items have no length on the amount axis and can never be selected | Declare the treatment separately; define the sampling unit for logical units |
 
-## 七、常见误用
+## Common Misjudgments
 
-| 误用 | 后果 |
-|---|---|
-| 用 MUS 做低估测试 | 系统性漏检 |
-| 把投影错报当作实际错报 | 高估或低估总体错报 |
-| 顶端项目重复计入投影 | 重复计算，上界虚高 |
-| 用固定起点做系统选样 | 样本可被预测，失去随机性 |
-| 拿「样本零错报」推断「总体无错报」 | 逻辑错误，零错报只说明上界 ≤ 基本精度 |
+1. Using MUS for understatement testing: weighting makes understatements invisible. Use variable sampling or a dual-direction design instead.
+2. Treating projected misstatement as actual misstatement: the point estimate is not the upper bound. Present both lines separately and never merge them.
+3. Counting top-item misstatements inside the projection: they were fully examined, so adding them double counts. List them separately.
+4. Using a fixed start point for systematic selection: the sample becomes predictable. Generate a random start from a recorded seed.
+5. Inferring the population has no misstatement from a clean sample: zero findings only mean the upper limit equals basic precision. State the limit, not an absence claim.
+6. Copying the printed reliability-factor table into the calculation: use the script's live distribution solution and treat the table as a cross-check only.

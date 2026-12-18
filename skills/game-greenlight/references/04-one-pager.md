@@ -1,73 +1,112 @@
-# 一页立项结论与止损表
+# Reference 04 · One-Page Verdict and Stop-Loss Table
 
-结论必须落在一档之一，并附可执行的止损条件。本文件定义输出结构、三档判定标准与阶段验证设计。
+## Evidence
 
-## 一、一页结论的固定结构
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's memo and stop-loss rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Eight-item memo, three verdict bands, stage gates, criteria wording, read-back, challenges | Verified (package internal) | 2026-12-18 |
+| scripts/verify_delivery.py regression suite | 16 cases | 银橙AI | 2026-12-18 | Verdict in three bands; stop-loss threshold must contain a number | Verified (selftest 16 pass) | 2026-12-18 |
+| scripts/greenlight.py regression suite | 14 assertions | 银橙AI | 2026-12-18 | Stage table has four stages with five fields each | Verified (selftest 14 pass) | 2026-12-18 |
 
-八项，缺项即不算完成的一页结论。
+## 1 What to look at
 
-| # | 项 | 写什么 | 判据 |
+The verdict lands in exactly one band and carries executable stop-loss conditions. This reference defines the memo structure, the three bands, stage verification and the read-back.
+
+## 2 Fixed structure of the one-page memo
+
+Eight items; missing any one means the memo is not complete.
+
+| # | Item | What to write | Criterion |
 |---|---|---|---|
-| 1 | 结论 | 立／裁剪后立／不立 | 必须是三档之一，不含修饰语 |
-| 2 | 做什么 | 一句话讲清玩法与目标人群 | 陌生人能复述 |
-| 3 | 做多大 | 可计数交付物总量 + 总工时 + 日历工期 | 数字可复算 |
-| 4 | 发哪里 | 主平台与放弃其他平台的理由 | 理由具体到维度 |
-| 5 | 怎么赚 | 主变现模型 + 收入公式 + 月收入区间 | 区间带假设条件 |
-| 6 | 最大风险 | 一个，不是三个 | 指向最可能让项目失败的那件事 |
-| 7 | 什么情况下停 | 阶段止损点三件套 | 含判据与未通过动作 |
-| 8 | 未验证假设 | 列表 + 验证方式 + 时点 | 每条可证伪 |
+| 1 | Verdict | go / trim-then-go / no-go | One of three bands, no qualifiers |
+| 2 | What it is | One sentence on gameplay and target group | A stranger can repeat it |
+| 3 | How big | Countable deliverables total + total hours + calendar months | Numbers reproducible |
+| 4 | Where | Primary platform and reasons for rejecting the others | Reasons tied to dimensions |
+| 5 | How it earns | Primary model + revenue formula + monthly range | Range with assumptions |
+| 6 | Biggest risk | One risk, not three | Points at the most likely cause of failure |
+| 7 | When to stop | Stage stop-loss triple | Criteria plus action on failure |
+| 8 | Unverified assumptions | List + verification method + due point | Each falsifiable |
 
-## 二、三档判定标准
+## 3 Three verdict bands
 
-| 结论 | 触发条件 | 后续动作 |
+| Verdict | Trigger | Next action |
 |---|---|---|
-| 立 | 四问齐全；体量塞得下；变现公式自洽；无高风险未验证假设 | 进入策划与原型阶段 |
-| 裁剪后立 | 四问齐全；体量在要砍一半档；砍后仍保留核心循环 | 先执行裁剪，再进入策划阶段；裁剪清单附在结论后 |
-| 不立 | 四问有两项以上无答案；或体量不可能；或变现公式无法自洽 | 给出替代形态建议（更小的项目），不硬推 |
+| go | Four questions answered; scope fits; monetization formula consistent; no high-risk unverified assumption | Enter planning and prototype |
+| trim-then-go | Four questions answered; scope in the trim band; core loop survives the cut | Execute cuts first, then planning; attach the cut list |
+| no-go | Two or more questions unanswered; or scope impossible; or monetization formula inconsistent | Offer a smaller alternative; do not push ahead |
 
-补充规则：结论为「不立」但用户坚持要做时，转为「有条件不立」——列出必须先满足的三个条件，满足后再回来立项，不直接接开发。
+When the verdict is no-go and the user insists, convert to "conditional no-go": list three conditions that must be met first, then come back for greenlight; do not start development directly.
 
-## 三、阶段止损表
+## 4 Stage stop-loss table
 
-项目切成三到四段，每段有通过判据与未通过时的动作。判据必须在阶段开始前写定，不中途改。
+Split the project into three or four stages; each has pass criteria fixed before the stage starts and an action on failure.
 
-| 阶段 | 目标 | 通过判据 | 未通过时动作 | 建议时长 |
+| Stage | Goal | Pass criteria | On failure | Suggested duration |
 |---|---|---|---|---|
-| 一 可玩性验证 | 做出能玩三十秒的最小循环 | 自己连续玩三次不觉得无聊；三个陌生人愿意玩第二次 | 改核心循环，不进入下一阶段 | 2 至 4 周 |
-| 二 内容生产 | 做出完整首关与基本美术音效 | 首关完整可通；美术风格统一；包体在平台上限内 | 按裁剪顺序砍内容，不加新系统 | 4 至 8 周 |
-| 三 上线准备 | 提审前检查全部通过 | 隐私声明与后台一致；真机冒烟通过；崩溃率可接受 | 不提交，先修阻断项 | 2 至 4 周 |
-| 四 上线后验证 | 拿到真实数据 | 次留与展示次数达到立项时设定的下限 | 停投、停止加内容，只做留存修复或终止 | 上线后 4 周 |
+| 1 Playable validation | A minimal loop playable in 30 seconds | Play three times without boredom; three strangers agree to a second play | Change the core loop; do not enter the next stage | 2 to 4 weeks |
+| 2 Content production | Complete first level with basic art and audio | First level completable; consistent art style; bundle within platform limit | Cut content in the cutting order; add no new systems | 4 to 8 weeks |
+| 3 Release preparation | All pre-submission checks pass | Privacy statement matches backend; device smoke test passes; crash rate acceptable | Do not submit; fix blocking items | 2 to 4 weeks |
+| 4 Post-launch validation | Real data arrives | Day-1 retention and impressions meet the lower bounds set at greenlight | Stop promotion and content; keep only retention fixes or terminate | 4 weeks after launch |
 
-## 四、止损判据的写法
+## 5 How to write stop-loss criteria
 
-止损点最常见的失败是写成愿望而不是判据。对照下表改写。
+Stop-loss points fail most often by being wishes rather than criteria. Rewrite them:
 
-| 写法 | 问题 | 改写后 |
+| Draft | Problem | Rewritten |
 |---|---|---|
-| 看玩家反馈决定 | 无阈值，永远可以再等等 | 次留低于 X% 且连续两周无改善则停止加内容 |
-| 如果做得下去就继续 | 无客观标准 | 阶段二超过 10 周仍未完成首关则按裁剪顺序砍一半 |
-| 数据不好就调整 | 不知道什么算不好 | 上线四周 D1 低于 Y% 则停止投放，只保留修复 |
-| 我觉得还行就继续 | 主观 | 三个陌生人中至少两人愿意玩第二次 |
+| Decide by player feedback | No threshold, can always wait | If day-1 retention is below X% and improves for two consecutive weeks is false, stop adding content |
+| Continue if it is going well | No objective standard | If stage 2 exceeds 10 weeks without a finished first level, cut half in the cutting order |
+| Adjust if the numbers are bad | Does not say what bad is | Four weeks after launch, if D1 is below Y%, stop promotion and keep only fixes |
+| Continue if I feel it is fine | Subjective | At least two of three strangers agree to a second play |
 
-阈值 X 与 Y 的取值：立项时按同类产品的公开水平取中位数，并在结论中写明取值依据。没有依据的阈值标注为待校准。
+Thresholds X and Y: take the median of public data for comparable titles at greenlight and record the basis in the memo; a threshold without a basis is marked "to be calibrated".
 
-## 五、回读确认
+## 6 Read-back confirmation
 
-结论输出后，把三个数字念回给用户确认，数字不接受就重算。
+After the verdict, read the three numbers back to the user; if not accepted, recompute.
 
-| 项 | 念什么 | 不接受时怎么办 |
+| Item | What to read | If not accepted |
 |---|---|---|
-| 日历工期 | 「按你每天 N 小时，这件事需要 M 个月」 | 调整体量或调整产能假设，重算 |
-| 收入下限 | 「最保守情况下月收入约 X」 | 检查假设是否过悲观，或换变现模型 |
-| 首个止损点 | 「第 K 周如果没做到某件事，我们就停」 | 调整判据或阶段时长 |
+| Calendar months | "At your N hours a day, this needs M months" | Adjust scope or capacity assumption and recompute |
+| Revenue floor | "In the most conservative case, about X per month" | Check whether assumptions are too pessimistic or change model |
+| First stop-loss | "If by week K this has not happened, we stop" | Adjust the criterion or stage length |
 
-回读的作用是把「我算给你看」变成「你确认这个数字是你认的」，避免后续用「当初没这么说」推翻结论。
+The purpose is to turn "I calculated it for you" into "you confirmed these are the numbers you accept", preventing later reversals with "I never said that".
 
-## 六、结论被推翻时的处理
+## 7 When the verdict is challenged
 
-| 情形 | 处理 |
+| Situation | Handling |
 |---|---|
-| 用户认为产能被低估 | 让其给出具体的时间安排，按新数字重算，不辩论 |
-| 用户认为收入被低估 | 要求给出对标的同类产品数据，有则按新数据重算，无则维持区间并标注分歧 |
-| 用户坚持做超体量项目 | 转为有条件立项：先做最小可玩版本验证，其余部分列为第二阶段 |
-| 用户中途改需求 | 视为一次重新立项，走完四问与体量校核，不在旧结论上打补丁 |
+| User says capacity is underestimated | Ask for the concrete weekly schedule, recompute with the new numbers, do not argue |
+| User says revenue is underestimated | Ask for comparable product data; if supplied, recompute; if not, keep the range and record the disagreement |
+| User insists on an oversized project | Convert to conditional go: build the smallest playable version first, the rest becomes stage 2 |
+| User changes requirements mid-way | Treat as a new greenlight: rerun the four questions and scope check, do not patch the old verdict |
+
+## Worked Example
+
+Word puzzle minigame one-page memo, 2026-12-18.
+
+| # | Item | Content |
+|---|---|---|
+| 1 | Verdict | trim-then-go |
+| 2 | What it is | One-hand word puzzle for parents of grade-school children, one-minute rounds on the bus |
+| 3 | How big | 316 h content, 450.8 h total, 7.3 months at 4 h/day across 8 months available |
+| 4 | Where | WeChat Mini Games; rejected Steam (no store/community capacity, phone audience) and overseas stores (localization and payment beyond capacity) |
+| 5 | How it earns | IAA: DAU 3,000 × 4 impressions × eCPM 30 CNY ÷ 1000 × 30 = 10,800/month, range 6,480 to 17,280 |
+| 6 | Biggest risk | eCPM 30 CNY unverified; if actual is 18, monthly mid drops to about 6,480 |
+| 7 | When to stop | Stage 1 fails if by week 4 three strangers do not agree to a second play → change core loop, do not enter stage 2 |
+| 8 | Unverified assumptions | eCPM midpoint (verify 5 public ad reports, 2 h, before stage 1 ends); 4 h/day persists for 8 months (check after 4 weeks) |
+
+Read-back: "At 4 hours a day this is 7.3 months, so you need to trim about 1.3 months; the conservative revenue floor is about 6,480 CNY per month; if by week 4 three strangers do not want a second play, we stop and rework the loop." The user accepted the calendar number and asked to confirm the eCPM assumption within stage 1 — recorded.
+
+## Common Misjudgments
+
+1. Writing "depends on execution" as the verdict: it commits to nothing and gives no stop point. Pick go, trim-then-go or no-go and attach the cut list or conditions.
+2. Listing three or more risks: the memo stops pointing at the one thing that matters. Choose the single most likely cause of failure and quantify its downside.
+3. Writing stop-loss criteria as wishes ("watch feedback"): there is no threshold to trigger action. Use a measurable criterion with a number and a time window.
+4. Setting a threshold without a basis: X and Y look arbitrary and get challenged later. Take the median of comparable public data and record the source; else mark "to be calibrated".
+5. Changing stage criteria mid-stage: the gate loses meaning. Criteria are fixed before the stage starts; if the basis was wrong, that is a new greenlight.
+6. Skipping the read-back: the numbers never become the user's own, and are later dismissed as "you assumed that". Read the three numbers and get explicit acceptance.
+7. Starting development on a conditional no-go: the conditions were listed for a reason. Meet the three conditions first and return for a new greenlight.
+8. Patching the old memo after the user changes requirements: the analysis no longer matches the project. Treat it as a new greenlight and rerun the four questions and scope check.
+9. Delivering the memo without running the calculator: hand-computed totals drift from the script. Run `greenlight.py scope` and `revenue` and attach their outputs.

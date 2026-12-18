@@ -1,28 +1,29 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
-  "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+  "project": "order platform architecture review (worked example)",
+  "style": "modular monolith: 3-person team, one shared deployment, two modules (orders, inventory), peak 80 QPS",
+  "failure_condition": "Revisit splitting when one module's release cadence blocks another, or when modules pass 8 with cross-module table reads",
+  "stack": [
+    "PostgreSQL 16 via managed instance; fallback: swap to self-hosted or another managed service; risk low",
+    "Redis 7 for product cache; fallback: in-process cache with lower hit rate; risk: cold-start latency",
+    "No message queue yet; risk accepted while async work stays under 5% of traffic"
   ],
-  "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
+  "contracts": [
+    "resources: plural nouns /orders, /refunds; one resource per aggregate",
+    "fields: request and response fields with types and nullability listed in the contract file",
+    "error: three ranges 1000-1999 caller, 2000-2999 server, 3000-3999 business rejection",
+    "idempotency: Idempotency-Key header on writes, retained 24 hours, first response replayed",
+    "versioning: /v1 with a 6-month retirement window for any breaking change"
   ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "capacity": "Orders 4.2M rows now, +120k/month, row width 0.8KB: in 12 months 5.6M rows x 0.8KB = 4.5GB plus 1.8GB indexes; peak 80 QPS against 200 QPS per app instance leaves 60% headroom; next order of magnitude in about 25 months",
+  "conclusion": "Under the stated assumptions, keep the modular monolith and proceed with the contract-first API design",
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "Peak QPS measured from last 30 days of gateway logs",
+    "Row width estimated from a production table sample"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "Style decision record with failure condition",
+    "Stack four-question scorecard and fallback paths",
+    "API contract with minimal examples",
+    "Capacity estimate and bottleneck table"
   ]
 }

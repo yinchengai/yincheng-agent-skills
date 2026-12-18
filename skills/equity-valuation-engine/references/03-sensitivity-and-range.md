@@ -1,43 +1,35 @@
-# 估值区间与敏感性
+# Sensitivity Analysis and Valuation Range
 
-## 一、估值公式
+## Evidence
 
-以市盈率法为主口径：
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| Sensitivity and range rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Range construction, sensitivity matrix, fragile assumptions | Verified (package internal) | 2026-12-18 |
+| 01-input-and-forecast.md, 02-multiple-valuation.md, 04-dcf-and-cap-table-bridge.md in this skill | v1.1 | 银橙AI | 2026-12-18 | Inputs, multiples, DCF bridge | Verified (package internal) | 2026-12-18 |
+| Range fixture | package example | 银橙AI | 2026-12-18 | EV/EBITDA x growth sensitivity matrix | Illustrative fixture | 2026-12-18 |
 
-```
-企业股权价值 = 估值基准年净利润 × 适用 PE 倍数
-```
+## 1. Build a range, not a point
 
-估值基准年通常取预测末年（如 2029E），也可按用户要求取当前年化利润。两种口径的差异要在报告中写明。
+Express valuation as a range with a selected point: low case (conservative drivers), base case (most likely) and high case (better execution or market conditions). For each case state the revenue growth, margin and multiple or WACC assumptions that drive it. The range should not be an arbitrary +/-10% around the base; each endpoint needs a driver story. Then pick a point only after weighting methods (for example 60% multiples, 40% DCF) and explain why.
 
-## 二、三档区间
+## 2. Sensitivity matrix
 
-| 档位 | 取法 | 用途 |
-|---|---|---|
-| 低 | 基准年净利 × 倍数下限 | 保守谈判底线 |
-| 中 | 基准年净利 × 倍数中值 | 主结论 |
-| 高 | 基准年净利 × 倍数上限 | 乐观上限 |
+Vary the two assumptions with the largest effect on value, usually growth/revenue and margin or discount rate and terminal growth. Build a 5 x 5 grid around the base case; hold other assumptions constant and state that fact. Show values in currency units or per share and highlight the base cell. Where a small change in an assumption moves value by more than 15%, label that assumption fragile and mention it in the conclusion.
 
-示例：净利 10,217 万元、倍数 23—27 倍，估值区间 23.5—27.6 亿元，取中约 25.5 亿元。
+## 3. Fragile assumptions and disclosure
 
-## 三、敏感性矩阵
+List the three assumptions that most affect the result with their base value, tested range and impact on equity value. Examples: revenue growth in years 2-3, terminal growth, EBITDA margin, WACC, peer multiple. In the report, disclose that sensitivity holds other assumptions constant and that correlations (for example lower growth often with lower margin) can compound the downside. Do not present the high case as a forecast; label scenario probabilities or state none are assigned.
 
-对「净利率」与「PE 倍数」两个变量做双变量矩阵，行是净利率档位，列是 PE 档位，单元格是估值（亿元）：
+## Worked Example
 
-- 净利率档：在下限、基准、上限各取一档（如 20%、22%、24.7%、27%）。
-- PE 档：倍数区间上下各外扩一档（如 21、23、25、27 倍）。
-- 基准情景单元格加粗标注。
+Base EV 420.0 from 14.0x FY2027 EBITDA 30.0. Sensitivity of EV to FY2027 EBITDA (rows 27, 28.5, 30, 31.5, 33) and EV/EBITDA multiple (columns 12.0x, 13.0x, 14.0x, 15.0x, 16.0x): base cell 30.0 x 14.0 = 420.0; low corner 27.0 x 12.0 = 324.0; high corner 33.0 x 16.0 = 528.0. The +/-10% EBITDA change moves EV by +/-42.0 (10%), while multiple change +/-1.0x moves EV by +/-30.0 (7.1%). Combined low case 324 is 22.9% below base; combined high 528 is 25.7% above. Fragility: 1 pp of EBITDA margin on revenue 140.0 changes EBITDA by 1.4, or EV by 19.6 at 14.0x (4.7% of base), so margin and growth deserve explicit disclosure.
 
-## 四、找脆弱假设
+## Common Misjudgments
 
-敏感性做完，回答一个问题：**哪个假设变动对估值影响最大？**
-
-- 净利率每变动 ±1 个百分点，估值约变动多少亿元。
-- PE 每变动 ±2 倍，估值约变动多少亿元。
-- 把影响最大的那条假设单独提示，作为后续尽调与谈判的重点。
-
-## 五、口径与披露
-
-- 全部金额标单位（万元/亿元），倍数标 x。
-- 明确写出「预测净利润」「适用倍数」「基准年」三要素，缺一不可。
-- 结论仅供决策参考，不构成投资建议；最终价格取决于交易双方协商。
+1. Presenting a single point estimate as "the value". Valuation is a range under assumptions; a point without range hides uncertainty and invites false precision.
+2. Using arbitrary +/-10% bands instead of driver-based scenarios. The high case needs a story (higher growth, margin or multiple), not a multiplier.
+3. Treating sensitivity cells as independent scenarios. Lower growth and lower margin often occur together; mention correlation and compounded downside.
+4. Varying all inputs at once so the driver of change is unclear. Hold other assumptions constant in a two-variable matrix and state the limitation.
+5. Letting the terminal growth rate approach or exceed WACC. Near the denominator zero, values explode; cap g at long-run nominal growth and show the limit.
+6. Rounding outputs to decimals that inputs cannot support. Report the range at a sensible rounding level and state the input precision.
+7. Omitting the sensitivity table from the conclusion. If one assumption swings value by over 15%, it belongs next to the selected range, not only in an appendix.

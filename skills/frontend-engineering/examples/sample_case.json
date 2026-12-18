@@ -1,28 +1,26 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
-  "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+  "project": "checkout page (worked example)",
+  "baseline": "Same device and throttled network: LCP 3.4s -> 2.1s; initial bundle 812 KB -> 540 KB",
+  "states": [
+    "checkout: loading - skeleton rows match final layout",
+    "checkout: empty - cart empty copy plus a browse button",
+    "checkout: error - 'Load failed' with Retry and Back actions",
+    "checkout: success - order confirmation with tracking entry"
   ],
-  "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
+  "matrix": [
+    "Chrome 120 / Windows 11 / mouse",
+    "Safari 16 / iOS 17 / touch",
+    "360px viewport width / touch"
   ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "conclusion": "Under the stated assumptions, ship the checkout refactor once the release checklist passes",
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "Baseline was measured on the same throttled profile as the re-test",
+    "The compatibility matrix was confirmed by the requester"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "State ownership map",
+    "Before/after performance comparison",
+    "Per-page state checklist",
+    "Release readiness table"
   ]
 }

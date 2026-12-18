@@ -1,38 +1,69 @@
-# 03 · 接口契约设计
+# Reference 03 · API Contract Design
 
-## 要看什么
+## Evidence
 
-契约是前后端并行开发时唯一可信的共同事实。判断要不要先写契约只看一条：**这个接口会不会被多方消费或长期存在**。会，就契约先行；一次性内部脚本不在此列。
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's contract design rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Five blocks, error ranges, idempotency, versioning, minimal examples | Verified (package internal) | 2026-12-18 |
+| scripts/verify_delivery.py regression suite | 15 cases | 银橙AI | 2026-12-18 | Contracts must cover resources, fields, error, idempotency, versioning | Verified (selftest 15 pass) | 2026-12-18 |
+| HTTP semantics (RFC 9110) | current | IETF | not re-read this session | Idempotent methods, status classes, versioning conventions | Name-level only | 2026-12-18 |
 
-## 怎么做
+## 1 What to look at
 
-### 第 1 步：契约最小结构
+The contract is the single trusted shared fact while frontend and backend work in parallel. Whether to write the contract first has one criterion: **will this interface be consumed by multiple parties or live for a long time?** If yes, contract first; one-off internal scripts are out of scope.
 
-每份契约写五块：资源与命名、请求与响应字段（含类型与可空性）、错误码与错误信息口径、幂等约定、版本化策略。字段命名全库统一（选定一种风格后不再混用），时间一律带时区说明。
+## 2 Step 1: the five minimal blocks
 
-### 第 2 步：错误码与幂等
+Every contract contains: resources and naming; request and response fields (with types and nullability); error codes and message conventions; idempotency conventions; versioning strategy. Field naming is uniform across the codebase (pick one style and do not mix); every timestamp states its time zone.
 
-错误码三层：区分「调用方的错」「服务端的错」「业务规则的拒绝」，每类给固定区间；错误信息给人看，不暴露内部堆栈。写操作定幂等策略：幂等键放请求头还是字段、重复请求返回什么、键的保留时长。没有幂等约定的写接口在契约评审里直接打回。
+## 3 Step 2: error codes and idempotency
 
-### 第 3 步：版本化与变更流程
+Three error layers: caller error, server error, business rule rejection, each with a fixed range. Messages are for humans and never expose internal stacks. Write operations define their idempotency policy: key in a header or a field, what a duplicate request returns, how long keys are retained. A write interface with no idempotency convention is sent back at contract review.
 
-不兼容变更必须升版本，旧版本给明确的退役时间；新增可选字段不算不兼容。契约变更走流程：改契约 → 双方确认 → 再改代码，禁止先改代码再「顺便」改契约；聊天记录里达成的接口共识不算数，落进契约才算。
+## 4 Step 3: versioning and change flow
 
-### 第 4 步：契约的可验证性
+Breaking changes must bump the version, and the old version gets an explicit retirement date; adding optional fields is not breaking. Contract changes follow a flow: change the contract → both sides confirm → then change code. Never change code first and "update the contract along the way"; a consensus reached in a chat thread does not count until it lands in the contract.
 
-契约要能被验证：每份契约附最小示例请求与响应（含一个错误示例）；联调对不上时先查契约示例，契约示例自身有错就修契约并通知所有消费方。
+## 5 Step 4: contract verifiability
 
-## 硬约束
+A contract must be verifiable: include a minimal example request and response (plus one error example). When integration disagrees, check the contract examples first; if the example itself is wrong, fix the contract and notify all consumers.
 
-1. 多方消费或长期存在的接口必须契约先行。
-2. 写接口必须有幂等约定，否则打回。
-3. 不兼容变更必须升版本并给退役时间。
-4. 契约变更先于代码变更，且通知全部消费方。
+## 6 Hard constraints
 
-## 自检清单
+1. Interfaces with multiple consumers or a long life are contract-first.
+2. Write interfaces must carry an idempotency convention or be sent back.
+3. Breaking changes bump the version and give a retirement date.
+4. Contract changes precede code changes and are announced to all consumers.
 
-- 五块内容齐备，字段类型与可空性明确
-- 错误码三层分层清晰，错误信息不暴露内部细节
-- 写操作幂等策略明确
-- 版本化与退役时间有约定
-- 附了成功与错误的最小示例
+## 7 Self-check list
+
+- Five blocks complete; field types and nullability explicit
+- Error layers clear; messages leak no internal details
+- Idempotency policy stated for write operations
+- Versioning and retirement dates agreed
+- Minimal success and error examples attached
+
+## Worked Example
+
+Refund endpoint contract, 2026-12-18. Consumers: web checkout, mobile app (two parties), long-lived → contract first.
+
+| Block | Content |
+|---|---|
+| Resources | `POST /refunds`, `GET /refunds/{refund_id}`; plural nouns; refund belongs to an order aggregate |
+| Fields | Request: `order_id` string required, `amount` integer minor units required, `reason` string optional max 200. Response: `refund_id` string, `status` enum requested/processing/done/failed, `created_at` RFC 3339 UTC |
+| Errors | 1001 invalid field, 1002 missing Idempotency-Key (caller); 2001 database unavailable (server); 3001 amount exceeds refundable balance, 3002 order already fully refunded (business) |
+| Idempotency | `Idempotency-Key` header, required on POST; duplicate returns the first response with status 200 and the same `refund_id`; keys retained 24 hours |
+| Versioning | `/v1`; adding optional fields is compatible; renaming a field bumps to `/v2` with 6-month retirement for `/v1` |
+
+Minimal examples: success `201` body `{"refund_id":"rf_10231","status":"requested","created_at":"2026-12-18T20:05:11Z"}`; error `422` body `{"code":3001,"message":"Refund amount exceeds the refundable balance"}` — no stack, no internal host names. The example response for `503` uses `{"code":2001,"message":"Service temporarily unavailable, retry later"}`.
+
+## Common Misjudgments
+
+1. Letting code lead and writing the contract afterwards: frontend and backend each assume a different field name. Write the five blocks and examples before implementation for any shared interface.
+2. Mixing naming styles (`order_id` in one place, `orderId` in another): every consumer writes two mappings. Pick one style per codebase and enforce it in review.
+3. Returning raw error text or internal codes to consumers: they leak internals and help nobody. Map to the three layers and keep diagnostics in logs.
+4. Adding a write endpoint without idempotency "because the UI disables the button": retries still arrive. Require a key or another server-side idempotency mechanism, and state what a duplicate returns.
+5. Changing a field name in place without a version bump: existing clients break silently. Bump the version and publish the retirement date for the old one.
+6. Treating optional fields and new enum values as automatically compatible: new enum values can break strict parsers. Mark them as a compatibility note and list how consumers should tolerate them.
+7. Recording a change in chat and not in the contract: the next developer reads only the contract and ships the old shape. Land it in the contract file and notify every consumer.
+8. Skipping the error example: half the contract paths go untested. Attach one success and one error example, and check them in integration.

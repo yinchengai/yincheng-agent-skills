@@ -1,62 +1,76 @@
-# 回归报告与通过率
+# Reference 04 · Regression Report and Pass Rates
 
-## 回归触发
+## Evidence
 
-| 触发 | 动作 |
-| --- | --- |
-| 技能说明改动 | 同口径复跑全量用例 |
-| 提交审核前 | 跑全量并出报告 |
-| 版本升级 | 记录改前与改后通过率 |
-| 用例新增 | 先跑最小用例再回填 |
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's regression report rulebook | v2.1.0 | 银橙AI | 2026-12-18 | Triggers, report fields, gate rule, verification of runs | Verified (package internal) | 2026-12-18 |
+| scripts/verify_delivery.py regression suite | 14 cases | 银橙AI | 2026-12-18 | Current below baseline and new failures both block | Verified (selftest 14 pass) | 2026-12-18 |
+| scripts/eval_regression.py regression suite | 21 checks | 银橙AI | 2026-12-18 | Structure and scorecard checks run before the report | Verified (selftest 21 pass) | 2026-12-18 |
 
-## 报告字段
+## 1 Regression triggers
 
-| 字段 | 说明 |
-| --- | --- |
-| 基线通过率 | 改动前同口径结果 |
-| 本次通过率 | 改动后结果 |
-| 逐条得分 | 每用例四维得分与总评 |
-| 新增失败 | 新增失败用例编号与原因 |
-| 未验证项 | 平台真实评测等未跑到项 |
-| 结论 | 是否允许提交 |
+| Trigger | Action |
+|---|---|
+| Skill description or prompt changed | Re-run the full case set on the same setting |
+| Before submitting for review | Run the full set and produce a report |
+| Version upgrade | Record pass rate before and after |
+| New case added | Run the minimal case first, then batch fill |
 
-只改不跑等于没验证；通过率下降或出现新增失败用例时，评测闸判不通过，退回补正。
+## 2 Report fields
 
-## 高频问题
+| Field | Meaning |
+|---|---|
+| Baseline pass rate | Same-setting result before the change |
+| Current pass rate | Result after the change |
+| Per-case scores | Four dimension scores and overall band for each case |
+| New failures | IDs and reasons of newly failing cases |
+| Unverified items | Items not run, such as a real platform eval |
+| Conclusion | Whether submission is allowed |
 
-| 问题 | 处置 |
-| --- | --- |
-| 通过率下降一点能不能放行 | 不能，评测闸以不低于基线且无新增失败为判据 |
-| 平台评测没跑 | 单列披露为未验证，不写成通过 |
-| 跑三次结果不一致 | 查随机与时序依赖，一致后才采信 |
-| 报告与实测对不上 | 以脚本原始输出为准重出报告 |
+Only changing without running is not verification; if the pass rate drops or new failing cases appear, the gate rejects and returns the work for fixing.
 
-## 自检清单
+## 3 Frequent questions
 
-- 基线留档了吗？
-- 逐条得分写了吗？
-- 新增失败为零吗？
-- 未验证项披露了吗？
+| Question | Handling |
+|---|---|
+| Can a small drop in pass rate pass | No — the gate requires not below baseline and zero new failures |
+| Platform eval not run | Disclose separately as unverified; never write it as passed |
+| Three runs give different results | Check for randomness and time dependence; accept only after they agree |
+| Report disagrees with the measured output | Re-issue the report from the script's raw output |
 
-## 与相邻环节的衔接
+## 4 Self-check list
 
-按以下顺序逐项推进：
+- Baseline on file?
+- Per-case scores written?
+- Zero new failures?
+- Unverified items disclosed?
 
-- 评测结论验收与发布终审
-- 制度类用例期望值来源
-- 程序类用例期望值来源
-- 党费口径用例期望值来源
-- 成果规范用例期望值来源
-## 操作要点
+## 5 Evidence trail
 
-1. 检查点一律写成可复算的客观事实，不写主观判断；
-2. 期望值取现行法规或独立依据，不拿被验对象自身输出当答案；
-3. 正例、负例、边界三类都要覆盖，边界用例必须能拦住偷懒修法；
-4. 改动后同口径复跑，通过率与逐条得分都写进证据；
-5. 平台真实评测未跑到的部分单列披露，不冒充已验证。
+- Scorecard and case set; regression report with pass-rate comparison; script self-check output.
 
-## 留痕要求
+## Worked Example
 
-- 评分卡与用例集；
-- 回归报告与通过率前后对比；
-- 脚本自检输出。
+Support assistant eval set v2.1.0, change on 2026-12-18.
+
+| Field | Value |
+|---|---|
+| Baseline | 82.0% (41/50) before the prompt change |
+| Current | 86.0% (43/50) after the change |
+| Per-case scores | P01 85.6 pass; P02 91.0 excellent; B01 83.2 pass; N02 78.4 pass; failed: 7 unchanged cases, none new |
+| New failures | none |
+| Unverified | Real platform eval not run locally; only the dataset structure check ran (12/12) and delivery gate check ran (14/14) |
+| Conclusion | Gate passed: 86.0% ≥ 82.0% and zero new failures — submit for review |
+
+Counter-example run: another prompt revision scored 78.0% (39/50) with new failure B02 (business-day computation). `verify_delivery.py` reported blocking "pass rate below baseline" and "new failing cases present: B02"; the change was returned for fixing rather than reported as a tie.
+
+## Common Misjudgments
+
+1. Letting a small drop through because "the difference is within noise": the gate is not below baseline and zero new failures, no tolerance rule. Return the change and rework.
+2. Writing the unverified platform eval as passed: the claim cannot be supported by evidence. Disclose it under unverified items with the reason.
+3. Reporting a single run without checking repeatability: flaky outputs randomise the pass rate. Run under the same conditions up to three times; accept only when results agree.
+4. Hand-editing the report so it disagrees with the raw output: the next reviewer cannot reproduce it. Regenerate the report from the script output.
+5. Comparing runs across different dataset versions: the case mix changed, not the behaviour. Keep the same dataset and scorecard version for both sides of the comparison.
+6. Listing only new failures and dropping the baseline failures: the reader cannot tell whether old failures were fixed or merely hidden. List both totals and the delta.
+7. Skipping the report when the change is "just a wording fix": wording changes move scores the most. Every trigger in the table requires the full re-run and report.

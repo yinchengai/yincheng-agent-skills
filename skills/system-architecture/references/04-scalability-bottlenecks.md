@@ -1,49 +1,88 @@
-# 04 · 容量与瓶颈推演
+# Reference 04 · Capacity and Bottleneck Estimation
 
-## 要看什么
+## Evidence
 
-推演的输入是真实数字：当前数据量、行宽、增长速度、读写比、峰值 QPS。拿不到真实值就按保守估计并标注「假设」。输出是三样：**容量数字、最先倒下的三处瓶颈、每处的第一缓解手段**。
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's capacity rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Capacity three questions, symptom table, mitigation triggers, load-test handoff | Verified (package internal) | 2026-12-18 |
+| scripts/verify_delivery.py regression suite | 15 cases | 银橙AI | 2026-12-18 | Capacity must contain measured numbers or formula results | Verified (selftest 15 pass) | 2026-12-18 |
+| Performance and capacity planning references | current | vendor and SRE references | not re-read this session | Back-of-the-envelope estimation, queueing basics | Name-level only | 2026-12-18 |
 
-## 怎么做
+## 1 What to look at
 
-### 第 1 步：容量三问
+The inputs to estimation are real numbers: current data volume, row width, growth rate, read/write ratio, peak QPS. When a real value is unavailable, use a conservative estimate and label it **assumption**. Output three things: **capacity numbers, the first three bottlenecks to fall over, and the first mitigation for each.**
 
-| 问 | 算什么 |
+## 2 Step 1: the three capacity questions
+
+| Question | What to compute |
 |---|---|
-| 存得下吗 | 行数 × 行宽 × 增长系数，加索引开销 |
-| 扛得住吗 | 峰值 QPS ÷ 单实例能力，得实例数 |
-| 撑得了多久 | 按增长速度算到下一个量级的时间 |
+| Will it fit | Rows × row width × growth factor, plus index overhead |
+| Will it hold | Peak QPS ÷ per-instance capacity = instance count |
+| How long until the next order of magnitude | Time to the next 10x based on growth rate |
 
-每步给算式与假设，不给「应该够」。
+Show the formula and assumptions at each step; never answer "should be enough".
 
-### 第 2 步：按症状定位瓶颈
+## 3 Step 2: locate bottlenecks by symptom
 
-| 症状 | 先查什么 |
+| Symptom | What to check first |
 |---|---|
-| 列表页越来越慢 | 慢查询、缺失索引、N+1 查询 |
-| 高峰期整体变慢 | 连接池打满、同步链过长、锁等待 |
-| 突发流量就崩 | 无缓存、无削峰、下游无超时预算 |
-| 偶发超时 | 慢查询与外部调用的长尾 |
+| List pages get slower over time | Slow queries, missing index, N+1 queries |
+| The whole system slows at peak | Connection pool exhausted, long synchronous chain, lock waits |
+| Collapses under a traffic burst | No cache, no peak absorption, downstream has no timeout budget |
+| Occasional timeouts | Long tail of slow queries and external calls |
 
-### 第 3 步：缓解手段配触发条件
+## 4 Step 3: mitigations carry trigger conditions
 
-缓解不预支：读副本在读压力真实出现时上；缓存在命中收益算得清时上；异步化在用户不必同步等待结果时上。每项写清触发条件与代价（一致性影响、运维负担）。缓存三大坑——穿透、击穿、雪崩——的对策由后端工程技能承接，这里只标注「上了缓存必须补坑」。
+Mitigations are not pre-spent: read replicas only when read pressure actually appears; cache only when hit-rate benefit is computable; async only when the user need not wait synchronously. Each states its trigger and cost (consistency impact, ops burden). The cache three pitfalls — penetration, breakdown, avalanche — are handled by the backend engineering skill; here it is enough to note "adding cache requires the pitfall countermeasures".
 
-### 第 4 步：推演结论的验证
+## 5 Step 4: verifying the estimate
 
-推演不是结论，是待验证假设：给出压测口径（什么场景、什么数据量、什么指标），交质量工程师安排验证；压测没跑之前，推演结论一律标注「未验证」。
+An estimate is not a conclusion but a hypothesis to be tested: hand a load-test scope to quality (scenario, data volume, metric). Until the load test runs, mark every estimate conclusion **unverified**.
 
-## 硬约束
+## 6 Hard constraints
 
-1. 容量三问必须有算式与假设，不接受无数字结论。
-2. 三大瓶颈必须有名字与第一缓解手段。
-3. 缓解手段必须配触发条件，不许预支架构。
-4. 压测前推演结论标注「未验证」。
+1. All three capacity questions carry formulas and assumptions; no numberless conclusion accepted.
+2. The first three bottlenecks are named, each with its first mitigation.
+3. Every mitigation carries a trigger condition; no pre-spent architecture.
+4. Estimates stay marked unverified until a load test runs.
 
-## 自检清单
+## 7 Self-check list
 
-- 输入数字真实或假设已标注
-- 容量三问有算式
-- 三大瓶颈已列名并各配第一缓解手段
-- 缓解手段附触发条件与代价
-- 压测口径已交给质量工程师
+- Inputs are real numbers or labelled assumptions
+- The capacity three questions have formulas
+- Three bottlenecks named, each with a first mitigation
+- Mitigations carry trigger conditions and costs
+- The load-test scope has gone to quality
+
+## Worked Example
+
+Order platform capacity review, 2026-12-18.
+
+Inputs: orders table 4.2M rows, +120k rows/month; average row width 0.8 KB (sampled); peak 80 QPS measured at the gateway; app instance benchmark 200 QPS; Redis not yet in place.
+
+| Question | Formula | Result |
+|---|---|---|
+| Will it fit | (4.2M + 120k × 12) × 0.8 KB = 5.64M × 0.8 KB; plus 40% for indexes and overhead | 4.5 GB data, 6.3 GB with indexes at 12 months; single managed instance with 32 GB disk holds about 4 years |
+| Will it hold | 80 QPS ÷ 200 QPS per instance | 0.4 instance; one instance with 60% headroom; second instance at about 250 QPS |
+| Time to next 10x | 800 QPS ÷ growth of current peak (no clear trend, assume +20% per quarter) | about 12 to 14 quarters by peak growth; storage reaches 10x in about 10 years — peak traffic is the binding constraint |
+
+Three bottlenecks in order together with first mitigation and trigger:
+
+| Bottleneck | Why first | First mitigation | Trigger |
+|---|---|---|---|
+| Database connection pool at peak | Peak bursts queue on a 20-connection pool | Raise pool size with a cap, then add a read replica for list queries | Pool utilisation over 80% for 5 minutes |
+| Slow order list query once rows exceed 10M | Query plan shifts around that size | Add composite (customer_id, created_at) index; paginate by cursor | p95 list latency over 300 ms |
+| Product detail read burst | Top 100 SKUs take 40% of traffic | Add cache with penetration, breakdown and avalanche countermeasures | p95 above 200 ms or database CPU above 70% |
+
+Replicas and cache are marked not-yet-enabled; each waits for its trigger. Load-test scope handed to quality: 300 RPS steady for 30 minutes plus a 3x spike for 2 minutes on staging with 5.6M order rows; watch p95 latency, error rate and pool utilisation. The whole estimate is marked unverified until that run completes.
+
+## Common Misjudgments
+
+1. Answering "should be enough for now": no formula means nobody can tell when it stops being enough. Write the three capacity formulas with their inputs.
+2. Using a growth rate from imagination: it drives both the timeline and the bottleneck list. Use measured monthly additions and label any guess as an assumption.
+3. Turning on replicas and cache on day one: cost and consistency issues arrive before the pressure does. Tie each mitigation to a measured trigger.
+4. Confusing storage growth with traffic growth: they hit their limits at very different times. Compute both timelines and say which binds first.
+5. Treating the estimate as a proven result: it is a hypothesis. Hand a load-test scope to quality and mark the estimate unverified until the run exists.
+6. Listing five bottlenecks without naming the first three: nobody knows what to watch. Rank by expected time-to-failure and pick three with mitigations.
+7. Forgetting index overhead in the storage estimate: real disk use runs well above raw row size. Multiply by a stated overhead factor (for example 40%) and show it.
+8. Adding cache without the pitfall countermeasures: it becomes a new failure source. Note the requirement and route the design to the backend engineering practice.

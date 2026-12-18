@@ -1,38 +1,43 @@
-# 经济模型（产出 / 消耗 / 存量）
+# Economy Model: Faucets, Sinks and Stock
 
-## 一、三张表
+## Evidence
 
-| 表 | 作用 | 首版填法 |
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| Economy model rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Three tables, currency layers, tuning rules | Verified (package internal) | 2026-12-18 |
+| progression-and-balancing.md and launch-funnel-and-pricing.md in this skill | v1.0.2 | 银橙AI | 2026-12-18 | Cost curves, progression pacing, launch funnel | Verified (package internal) | 2026-12-18 |
+| Economy fixture | package example | 银橙AI | 2026-12-18 | Three-currency model with daily income and sinks | Illustrative fixture | 2026-12-18 |
+
+## 1. Three mandatory tables
+
+No balance discussion starts without these tables:
+
+| Table | Rows | Required columns |
 |---|---|---|
-| 产出表 | 资源从哪来、来多少 | 列产出点与单位时间产出 |
-| 消耗表 | 资源花在哪、花多少 | 列消耗点与花费曲线 |
-| 存量表 | 当前持有与上限 | 设硬上限防通胀 |
+| Faucet (sources) | Every way each currency enters the game | Currency, source, amount per action, expected frequency per session, daily cap |
+| Sink (drains) | Every way each currency leaves | Currency, sink, cost, whether repeatable, cap |
+| Stock (balances) | Snapshot at day 1, 7, 30 and endgame | Currency, median balance, top-decile balance, target band |
 
-## 二、货币分层
+If a currency has no sink, it is a score, not a currency. If a sink has no source, the content is unreachable except by purchase; state that explicitly as a monetization choice rather than hiding it.
 
-1. 软货币：局内循环产出，驱动核心循环。
-2. 硬货币：进度解锁，谨慎投放，避免破坏平衡。
-3. 付费货币（如采用）：仅作便利，不卖数值碾压。
+## 2. Currency layers
 
-## 三、平衡原则
+Use at most three layers: **soft** (earned and spent freely in the core loop), **hard** (scarce, earned at low rate or purchased, spent on convenience or cosmetics) and **event/ticket** (time-bound entry or token). Soft currency absorbs repetitive play; hard currency should not be required to progress through the main story unless the game is explicitly free-to-play with that design. Never let one currency be exchanged freely into another at a rate that makes the soft sink irrelevant; if exchange exists, make it one-way or include a fee.
 
-| 原则 | 说明 |
-|---|---|
-| 收敛 | 产出/消耗曲线交叉，不无限通胀 |
-| 缓冲 | 卡资源时有保底产出 |
-| 上限 | 外围循环设硬上限 |
-| 口径 | 数值口径三处一致（策划/代码/埋点） |
+## 3. Balance principles and tuning
 
-## 四、调优方法
+Target a soft-currency stock of 1-3 sessions of income for an active player; below that, players feel broke, above 5 sessions the sink stops mattering. Check the marginal cost of the next upgrade against daily income: when it exceeds 3 days of income, add a catch-up mechanic or reduce the cost growth. Tune with one lever at a time: faucet amount, sink cost, drop rate, or cap. Log income, spend, balance and time-to-upgrade by player segment; a spreadsheet average can hide that new players are rich while returning players are stuck.
 
-1. 用最小模型模拟 100 局，看产出/消耗是否收敛。
-2. 调参走配置，不改对象事件，方便回归。
-3. 每次调参记版本与前后对比，不凭手感。
+## Worked Example
 
-## 五、常见缺陷
+Three currencies: coins (soft), shards (hard), tickets (event). Coins: 120 per match x 6 matches = 720/day, daily quest +300, total 1,020/day; sinks are upgrades 600/900/1,350 and consumables 150. Day-7 median stock target 1,500-3,000; simulated median is 2,100. Shards: 0-2 per boss chest, average 0.8/day; sink is reroll 40 shards; median stock day 7 is 6, target 0-40. Tickets: 1 per day, cap 5, sink 1 per challenge run. A defect appears in the model: coins per day are 1,020, but a match also drops 1.5 consumables valued at 225 coins; including them raises effective income by 22% and pushes median day-7 stock to 3,400, above the band, so the consumable drop is lowered or a cosmetic coin sink is added.
 
-| 缺陷 | 表现 | 修法 |
-|---|---|---|
-| 通胀失控 | 后期数值无意义 | 存量硬上限 |
-| 产出断档 | 卡资源劝退 | 保底产出 |
-| 口径不一 | 策划与实装对不上 | 统一配置源 |
+## Common Misjudgments
+
+1. Building a spreadsheet with only income and costs but no stock column. Income and sink totals can balance daily while stock accumulates because timing differs.
+2. Adding a second hard currency without a distinct sink. Two currencies with the same use fragment the UI and confuse players; merge them.
+3. Making soft currency purchasable with real money directly. That collapses the progression layer; sell hard currency or a time-skip only with a clear design reason.
+4. Tuning both faucet and sink in the same patch. You cannot tell which change moved the stock; adjust one lever and observe.
+5. Balancing around the average player only. Median and top-decile stock diverge sharply when drop variance is high; check both.
+6. Ignoring the value of item drops in income. A "free" consumable has an opportunity cost; include its shop value when measuring effective income.
+7. Treating a currency cap as a sink. A cap prevents overflow only; without a use or decay, players still sit at the cap and stop valuing the faucet.

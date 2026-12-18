@@ -1,95 +1,128 @@
-# 输出格式、限制说明与能力边界
+# Reference 04 · Output Format, Limitations and Capability Boundary
 
-## 一、四段固定输出顺序
+Defines the fixed four-part output order, permitted wording, the mandatory limitation block, what the skill refuses to decide, and how missing inputs are handled.
 
-```
-1. 参数与口径（含由谁确定、缺失项清单）
-2. 计算过程与结果（公式 → 参数代入 → 结果）
-3. 结果对照表（上界 / 可容忍值 / 差额）
-4. 方法限制（四条强制说明）
-```
+## Evidence
 
-顺序不得调换，第 4 段不得省略。
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's output and boundary rulebook | v1.0.0 | 银橙AI | 2026-12-18 | Output order, wording red lines, boundary table | Verified (package internal) | 2026-12-18 |
+| scripts/verify_delivery.py input contract | v1.0.0 | 银橙AI | 2026-12-18 | Blocking versus hint fields in a delivery JSON | Verified (selftest 9 pass) | 2026-12-18 |
+| Specialized professional standard disclaimer | v1.0.0 | 银橙AI | 2026-12-18 | The skill does not replace licensed opinions | Verified (package internal) | 2026-12-18 |
 
-## 二、参数与口径段模板
-
-```
-本次抽样口径
-  总体标识：<名称>（来源：<文件>，行数 <n>，金额合计 <BV>）
-  金额单位：元（CNY），精确到分
-  总体范围与期间：<范围>，<期间>
-  参数来源：可容忍错报 / 风险水平 / 预期错报 由项目组确定
-  未采集项：<逐项列出>
-```
-
-**关键纪律**：可容忍错报、可容忍偏差率、风险水平、预期错报若未由项目组给出，一律列「未采集」并停下索要，**不得代填、不得取行业惯例值**。
-
-## 三、计算过程段要求
-
-每个结果必须给推导链：
+## 1 Fixed four-part output order
 
 ```
-样本量推导
-  公式：n = ⌈BV × RF₀ ÷ (TM − EM × EF)⌉
-  代入：BV=5,000,000.00  RF₀=3.00（风险 5%）  TM=250,000.00  EM=0.00  EF=1.00
-  计算：5,000,000.00 × 3.00 ÷ 250,000.00 = 60.00
-  取整：向上取整 → 60（取整方向：向上）
-  抽样间隔：SI = 5,000,000.00 ÷ 60 = 83,333.33
-  顶端项目：账面 ≥ 83,333.33 的项目共 <k> 个，金额合计 <x>，100% 检查
+1. Parameters and basis (who owns each value, list of missing items)
+2. Computation process and result (formula → substitution → rounding)
+3. Result comparison table (upper limit / tolerable threshold / difference)
+4. Method limitations (four mandatory statements)
 ```
 
-## 四、结果对照表（禁用结论性措辞）
+The order must not be changed and part 4 must never be omitted.
 
-| 呈现项 | 说明 |
+## 2 Part 1 template: parameters and basis
+
+```
+Sampling basis for this round
+  Population identifier: <name> (source: <file>, rows <n>, amount total <BV>)
+  Currency unit: CNY, two decimals
+  Population scope and period: <scope>, <period>
+  Parameter source: tolerable misstatement / risk level / expected misstatement set by the engagement team
+  Not collected: <itemized list>
+```
+
+Key discipline: if tolerable misstatement, tolerable deviation rate, risk level or expected misstatement is not given by the engagement team, list it as not collected and stop to ask. Never fill it in, never take industry convention values.
+
+## 3 Part 2 requirements: computation process
+
+Every result needs its derivation chain:
+
+```
+Sample size derivation
+  Formula: n = ceil(BV × RF0 ÷ (TM − EM × EF))
+  Substitution: BV = 5,000,000.00  RF0 = 3.00 (risk 5%)  TM = 250,000.00  EM = 0.00  EF = 1.00
+  Calculation: 5,000,000.00 × 3.00 ÷ 250,000.00 = 60.00
+  Rounding: up → 60 (direction stated)
+  Sampling interval: SI = 5,000,000.00 ÷ 60 = 83,333.33
+  Top items: items with book value ≥ 83,333.33: <k> items, total <x>, examined 100%
+```
+
+## 4 Part 3: result comparison table
+
+| Presentation item | Meaning |
 |---|---|
-| 高估错报上界 | UML，含基本精度与增量精度两部分 |
-| 投影错报 | 点估计 SI × Σ tᵢ，与上界分列 |
-| 可容忍错报 | 项目组给定值 |
-| 差额 | 上界 − 可容忍错报（保留符号） |
-| 基本精度 | SI × RF₀ |
-| 增量精度 | Σ (RFᵢ − RFᵢ₋₁) × tᵢ × SI |
+| Upper misstatement limit | UML, basic precision plus incremental precision |
+| Projected misstatement | Point estimate SI × Σ t_i, listed separately from the limit |
+| Tolerable misstatement | Value given by the engagement team |
+| Difference | Upper limit minus tolerable misstatement, keep the sign |
+| Basic precision | SI × RF0 |
+| Incremental precision | Σ (RF_i − RF_(i−1)) × t_i × SI |
 
-**措辞红线**：
+Wording red lines:
 
-| 可以写 | 不可以写 |
+| May write | Must not write |
 |---|---|
-| 高估错报上界为 X，可容忍错报为 Y，差额为 Z | 错报不重大 / 总体可以接受 |
-| 样本中未发现错报，上界等于基本精度 | 总体不存在错报 |
-| 偏差率上界 4.95%，可容忍偏差率 5%，差额 −0.05% | 控制有效 / 控制可以信赖 |
-| 已按 MUS 完成量化计算 | 已充分获取审计证据 |
+| Upper misstatement limit is X, tolerable misstatement Y, difference Z | Misstatement is not material; population is acceptable |
+| No misstatement found in the sample; upper limit equals basic precision | The population contains no misstatement |
+| Upper deviation rate 4.95%, tolerable rate 5%, difference −0.05% | Control is effective; control can be relied on |
+| Quantitative calculation under MUS completed | Sufficient audit evidence obtained |
 
-## 五、方法限制（每次输出必须附，四条）
+## 5 Part 4: four mandatory limitations
 
 ```
-方法限制
-1. 低估错报：本抽样模型对低估错报不敏感；如样本中出现低估错报，
-   须改用变量抽样或扩大样本，不得沿用本模型推断。
-2. 总体完整性：模型以总体账面金额为基准；总体不完整会系统性偏离设计精度。
-3. 顶端项目：账面金额不小于抽样间隔的项目已全额检查，其错报为实际错报，
-   不参与抽样投影，已单独列示。
-4. 零金额与逻辑单元：零金额项目与逻辑单元的处理方式已单独声明。
+Method limitations
+1. Understatement: this sampling model is insensitive to understatement. If an
+   understatement appears, switch to variable sampling or enlarge the sample;
+   do not reuse this model.
+2. Completeness: the model is anchored on population book value; an incomplete
+   population distorts the designed precision.
+3. Top items: items with book value at or above the sampling interval are fully
+   examined; their misstatements are actual and excluded from projection,
+   shown separately.
+4. Zero-value items and logical units: treatment is declared separately.
 ```
 
-（属性抽样场景替换为对应限制：期间覆盖、总体同质性、偏差定义锁定。）
+For attribute sampling replace with the corresponding limitations: period coverage, population homogeneity, locked deviation definition.
 
-## 六、能力边界
+## 6 Capability boundary
 
-| 不做 | 原因 |
+| Not done | Reason |
 |---|---|
-| 不确定可容忍错报、可容忍偏差率、风险水平 | 属项目组与注册会计师的职业判断 |
-| 不下抽样结论（控制可否信赖、总体可否接受） | 需综合全部证据与职业判断 |
-| 不评价错报性质（是否舞弊、是否重大） | 定性判断需完整证据链与专业判断 |
-| 不出具、不签署任何报告 | 报告责任主体是具有资质的会计师事务所 |
-| 不代替项目组决定扩大样本或追加程序 | 属审计程序决策 |
-| 不提供"总体无错报"的保证 | 抽样只能给出上界，不能证明不存在错报 |
+| Setting tolerable misstatement, tolerable deviation rate, risk level | Professional judgment of the engagement team and the auditor |
+| Concluding on control reliance or population acceptability | Requires all evidence and professional judgment |
+| Judging the nature of a misstatement (fraud, materiality) | Needs complete evidence chain and judgment |
+| Issuing or signing any report | Reporting responsibility rests with a licensed firm |
+| Deciding to enlarge a sample or add procedures | Engagement-team decision |
+| Providing assurance that the population is free of misstatement | Sampling gives a limit, not proof of absence |
 
-## 七、未采集处理
+## 7 Missing-input handling
 
-| 情形 | 做法 |
+| Situation | Action |
 |---|---|
-| 缺可容忍错报 / 风险水平 / 预期错报 | 停下索要，不代填 |
-| 缺总体账面金额或总体不完整 | 停下索要，先解决完整性 |
-| 缺样本审定金额（变量抽样） | 标未采集，只用已取得部分做说明性计算并明确标注不完整 |
-| 缺上期或试点数据（EPDR 无依据） | 取 0 并明确说明这是保守取值的前提 |
+| Tolerable misstatement, risk level or expected misstatement missing | Stop and ask; do not fill in |
+| Book value missing or population incomplete | Stop and ask; resolve completeness first |
+| Audited sample amounts missing (variable sampling) | Mark not collected; at most give an illustrative calculation on the available portion, clearly labelled incomplete |
+| No prior or pilot data for expected deviation rate | Use 0 and state explicitly that this is a conservative assumption |
 
-**任何情况下都不得用估计值冒充项目组给定的参数。**
+In no case may an estimated value be presented as a parameter given by the engagement team.
+
+## Worked Example
+
+Engagement-team parameters: BV = 5,000,000.00; TM = 250,000.00; EM = 0.00; EF = 1.00; risk 5% (RF0 = 3.00).
+
+```
+n = ceil(5,000,000.00 × 3.00 ÷ 250,000.00) = ceil(60.00) = 60
+SI = 5,000,000.00 ÷ 60 = 83,333.33
+```
+
+If the engagement team has not given TM, the correct output is: list TM as not collected, stop the computation, and list the question "what is tolerable misstatement?" in the open-items list with the provider (engagement team) and the consequence (cannot produce a sample size for this population). Do not illustrate with 250,000.
+
+## Common Misjudgments
+
+1. Writing "the population is acceptable" because the upper limit fell below tolerable misstatement: that is a conclusion for the engagement team. Write the three-column comparison and stop there.
+2. Omitting method limitation 4 because no zero-value items were seen: the block is mandatory in every output. Attach all four statements.
+3. Filling tolerable misstatement with an industry rule of thumb when the client did not provide it: that impersonates an engagement-team judgment. List it as not collected and ask.
+4. Presenting projected misstatement as if it were the upper limit: they are different statistics. Always show both lines, the upper limit includes basic precision.
+5. Using the template numbers from the worked example in a live engagement: those figures are illustrative. Recompute with the engagement-team parameters.
+6. For attribute sampling, reusing the four MUS limitations verbatim: replace with the attribute limitations for period coverage and homogeneity.

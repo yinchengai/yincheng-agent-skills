@@ -1,74 +1,35 @@
-# 实验纪律与复盘口径
+# Experiment Discipline and Review Rules
 
-> 统计方法名称与检查项参考 GrowthBook 开源项目公开说明中的能力清单，采集日 2026-11-07；本文件只给使用纪律，不代替统计计算。
+## Evidence
 
-## 一、开跑前必须写定的八项
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| Experiment discipline rulebook | v1.0.2 | 银橙AI | 2026-12-18 | Eight pre-commitments, anti-peeking, guardrails, review | Verified (package internal) | 2026-12-18 |
+| experiment-card-template.md, stats-for-practitioners.md, decision-rules-and-rollout.md in this skill | v1.1 | 银橙AI | 2026-12-18 | Card fields, statistical reading, decision rules | Verified (package internal) | 2026-12-18 |
+| Experiment review fixture | package example | 银橙AI | 2026-12-18 | Review with one invalid test and one valid win | Illustrative fixture | 2026-12-18 |
 
-| # | 字段 | 要求 |
-|---|---|---|
-| 1 | 假设 | 改什么、对谁、预期哪个指标往哪个方向变、为什么 |
-| 2 | 单变量 | 一次只改一处，写清改动内容 |
-| 3 | 对照组 | 分流方式与分组依据 |
-| 4 | 主指标 | 与口径字典一致，只允许一个 |
-| 5 | 阈值 | 最小可检测效应与判定数值，开跑前写定 |
-| 6 | 窗口 | 30 天或其他明确长度，写起止规则 |
-| 7 | 样本量 | 写所需量及估算依据，无基线则标「未验证」 |
-| 8 | 停止条件 | 达到什么数值或现象就停，含提前终止规则 |
+## 1. Eight pre-commitments
 
-八项缺一，实验卡不交付。中途改阈值或窗口要作废重来并写明原因。
+Before a test goes live, write: (1) hypothesis and expected direction; (2) primary metric and exact formula/window; (3) guardrail metrics and tolerances; (4) unit of assignment and audience/exclusions; (5) arms and traffic split; (6) baseline, MDE, sample size and minimum duration; (7) stopping rule; (8) decision rule for ship/iterate/stop. Missing any one of the eight makes the test unapproved. Store the card where the team actually works, not in a private note.
 
-## 二、防偷看与失配检查
+## 2. Anti-peeking and mismatch checks
 
-| 检查 | 判据 | 触发后动作 |
-|---|---|---|
-| 防偷看 | 未到窗口结束不下结论，中途只看数据健康度 | 提前下结论则本轮结论作废 |
-| 样本比例失配 | 实际分组比例与预期比例的偏离超出自定容差 | 暂停结论，先查分流与埋点 |
-| 埋点完整性 | 曝光与转化事件都有记录且无重复 | 补齐埋点后重新开窗 |
-| 护栏指标 | 退款、投诉、性能等至少一项 | 越过阈值立即停止并回滚 |
+Do not read the primary metric repeatedly and stop when it crosses significance; either fix the end date from the sample-size plan or use a pre-registered sequential method. Run a sample ratio mismatch check; if observed allocation differs from planned with p < 0.01, stop and diagnose logging, randomization or bot traffic before reading the result. Check for instrumentation errors: duplicate events, missing variants, timezone drift, test traffic leaking into control. Do not delete users to fix a ratio after looking at outcomes.
 
-样本比例失配检查的容差要在开跑前写定，不做事后挑选。
+## 3. Statistical applicability and qualitative corroboration
 
-## 三、统计方法的适用条件
+Use a two-proportion test for conversion rates under independent assignment; use bootstrap or delta method for ratio metrics; cluster by team/account when users influence each other. Check pre-registered segments only as confirmatory; label everything else exploratory. If the primary metric is flat, use session recordings, support tickets or five quick user interviews to understand mechanism, but do not promote a qualitative observation to a win. Review the result on the same caliber as before launch: same metric definition, same window, same exclusions.
 
-| 方法 | 适用 | 代价与注意 |
-|---|---|---|
-| 固定样本检验 | 窗口与样本量能预先定死 | 中途看数会抬高误判风险 |
-| 序贯检验 | 需要更早得到结论 | 必须按预设的查看次数与边界执行 |
-| 贝叶斯方法 | 需要用先验与后验表达不确定性 | 先验选择要写明理由 |
-| 方差缩减 | 有稳定的实验前协变量 | 依赖历史数据质量 |
-| 多臂选择 | 多个变体竞争流量 | 需要更严格的停止与分配规则 |
+## Worked Example
 
-方法名称只用于说明适用条件与代价；实际显著性由数据与工具计算，本模块不代算、不编 p 值。
+Team reviews two tests. Test A: primary metric improved +0.8 pp, but sample ratio observed 47/53 against planned 50/50 (p = 0.004) and the variant's submit event fires twice on refresh. Verdict: invalid, fix tracking and rerun; do not ship. Test B: card pre-committed ship if lift ≥ 0.4 pp with guardrail refunds within +0.3 pp; result +0.6 pp, 95% CI +0.2 to +1.0 pp, refunds +0.1 pp. Verdict: the point estimate clears the threshold but the interval includes values below it, so decision is iterate/confirm with a larger sample rather than ship. Both decisions are written into the experiment archive with the next step.
 
-## 四、定性互证
+## Common Misjudgments
 
-| 方式 | 用途 | 边界 |
-|---|---|---|
-| 会话回放 | 找到用户在哪个环节卡住 | 只用于解释，不替代主指标 |
-| 用户访谈 | 解释为什么没转化 | 样本小，不能外推 |
-| 工单与反馈 | 发现护栏指标异常 | 有自选择偏差 |
-
-定性材料写成「解释性证据」，不与主指标并列当结论。
-
-## 五、复盘同口径
-
-| 步骤 | 要求 |
-|---|---|
-| 复算 | 用开跑前同一套定义、时间窗与阈值重算 |
-| 对照 | 结论写成「多了什么、少了什么」，不写「看起来变好」 |
-| 瓶颈 | 判断主瓶颈是否转移，转移了要写新瓶颈与依据 |
-| 无结论 | 未达样本量、触发失配或埋点不全时写「本轮无结论」 |
-| 沉淀 | 写打法卡：做法、适用条件、失效条件、证据来源与日期 |
-
-## 六、打法卡的失效条件
-
-失效条件必须写成可判定的变化，例如「客单价越过某档」「销售动议从产品驱动改为销售驱动」「渠道由自有变为不可控分发」。写不出可判定条件的打法卡不入库。
-
-## 七、禁用表述
-
-| 禁用 | 替代 |
-|---|---|
-| 看起来涨了 | 写具体数值、方向与口径 |
-| 显著有效 | 写是否达到预承诺阈值，并附计算结果出处 |
-| 大概率是这个原因 | 写成待验证假设与下一步实验 |
-| 效果不错 | 写「多了什么、少了什么」 |
+1. Writing the card after launch from memory. Pre-commitment loses its purpose; the card becomes a story written around whatever happened.
+2. Peeking daily and celebrating the first significant day. That turns a 5% false-positive test into a much higher one; use the fixed horizon or sequential design.
+3. Calling a sample ratio mismatch "close enough". An SRM means randomization or logging is broken; the comparison is not trustworthy.
+4. Switching the primary metric to a segment that won. Confirmatory segments must be in the card; others are exploratory and need replication.
+5. Treating qualitative feedback as decisive evidence. Interviews explain mechanisms and generate hypotheses; they do not replace the measured effect.
+6. Reviewing with a looser standard than the pre-registration. Moving thresholds or ignoring guardrails after seeing data turns analysis into advocacy.
+7. Archiving only wins. Failed and invalid tests are the most useful record for preventing repeats and for calibrating future MDEs.

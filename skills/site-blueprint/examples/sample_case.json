@@ -1,28 +1,55 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
+  "project": "b2b advisory site blueprint",
+  "basis": "Positioning workshop notes 2026-12-18; playbook v1.0.1",
   "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+    "Eight positioning questions answered",
+    "Site type selected with rationale",
+    "Money pages at depth 2",
+    "Every legacy URL has migration action"
   ],
   "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
+    "38 planned URLs; 31 depth 2 or less; 12 lead pages",
+    "Primary CTA: book a 20-minute audit call"
   ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "conclusion": "Approve sitemap and content inventory; one tree-test label change needed before design",
+  "positioning": {
+    "target": "small and mid-sized accounting firms",
+    "problem": "client document chasing consumes billable hours",
+    "alternative": "email plus shared drives",
+    "difference": "automated reminders and complete audit trail",
+    "proof": "case: 6.4 hours/week saved at a 12-person firm"
+  },
+  "pages": [
+    {
+      "path": "/",
+      "title": "Home",
+      "purpose": "Route visitors to services or audit call"
+    },
+    {
+      "path": "/services/",
+      "title": "Services",
+      "purpose": "Explain four service lines"
+    },
+    {
+      "path": "/services/audit-prep/",
+      "title": "Audit preparation",
+      "purpose": "Service detail page with proof and CTA"
+    },
+    {
+      "path": "/case-studies/",
+      "title": "Case studies",
+      "purpose": "Show outcomes for similar firms"
+    }
+  ],
+  "primary_cta": "Book a 20-minute audit call",
+  "sitemap_depth_max": 2,
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "English-language site for US/UK accounting firms"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "Positioning brief",
+    "Sitemap",
+    "Page inventory",
+    "Migration table"
   ]
 }

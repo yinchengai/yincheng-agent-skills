@@ -1,120 +1,128 @@
-# PPT 输出模块（确认后启用）
+# PPT Output Module (Enabled After Confirmation)
 
-> 把**已确认**的美术内容转成带原生图表的 PPT。只做"文档 → PPT"，不新增设计、不改风格锚点。
+## Evidence
 
-## 一、触发条件
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's PPT module rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Trigger condition, page structure, chart selection, data contract, truncation rule | Verified (package internal) | 2026-12-18 |
+| scripts/build_art_ppt.py | bundled generator | 银橙AI | 2026-12-18 | JSON to .pptx with native charts and real swatches; needs python-pptx | Not executed locally (python-pptx not installed) | 2026-12-18 |
+| templates/art-data.example.json | demo content | 银橙AI | 2026-12-18 | Full data contract example (Chinese demo project) | Reference only | 2026-12-18 |
 
-**默认不出 PPT。只有在用户明确确认后才启用**（见 `deliverables.md`）：
+> Converts **confirmed** art content into a PPT with native charts. Only "document → PPT"; it adds no design and changes no style anchor.
 
-- 可以出：交付 Markdown 美术文档后，用户回答「要 / 可以 / 做成 PPT」
-- 可以出：用户主动提出「做成 PPT / 汇报 / 风格提案演示 / 给美术外包看」
-- 不要做：只在 Markdown 阶段就出 PPT —— 顺序不能颠倒
-- 不要做：用户未回答或说不需要 —— 停在 Markdown，**不再追问第二次**
+## 1 Trigger condition
 
-## 二、页结构（10 页，缺数据整页跳过）
+**No PPT by default. Enabled only after the user explicitly confirms** (see deliverables.md):
 
-| 页 | 内容 | 形式 |
+- Allowed: after delivering the Markdown art document, user answers "yes / ok / make a PPT".
+- Allowed: user proactively asks for "a PPT / a deck / a proposal presentation / something for the outsourcing vendor".
+- Not allowed: producing a PPT while still at the Markdown stage — the order cannot be reversed.
+- Not allowed: user did not answer or said no — stop at Markdown, **do not ask a second time**.
+
+## 2 Page structure (10 pages, a page is skipped when its data is absent)
+
+| Page | Content | Form |
 |---|---|---|
-| 1 | 封面：项目名 + 一句话风格定位 + 设计分辨率 + 目标平台与引擎 | — |
-| 2 | 风格锚点（画风 / 视角 / 光照 / 线宽 / 质感 / 比例 / 色彩倾向 / **禁忌**） | 表格 |
-| 3 | 色彩板（色名 / 色号 / 用途 / 明度档） | 带**色块底色**的表格 |
-| 4 | 明度阶梯（高光到阴影 6 档与用途） | 表格 |
-| 5 | 资产清单（类别 / 数量 / 优先级 / 规格要点 / 图集分组） | 表格 |
-| 6 | **资产数量分布**（按类别，含动画与 3D） | **饼图**（占比） |
-| 7 | **产出批次计划**（每批数量与目的） | **条形图** + 表格 |
-| 8 | 缺口清单（缺什么 / 优先级 / 阻塞什么 / 状态） | 表格 |
-| 9 | 评审结论与需精修项 | 表格 |
-| 10 | 下一步与待定事项（含待实测项） | 列表 |
+| 1 | Cover: project name + one-line style positioning + design resolution + target platform and engine | — |
+| 2 | Style anchor (art style / view / lighting / line weight / texture / proportion / colour bias / **taboos**) | table |
+| 3 | Palette (name / hex / use / luminance band) | table with **real swatch fills** |
+| 4 | Luminance ladder (six bands from highlight to shadow with uses) | table |
+| 5 | Asset inventory (category / count / priority / spec highlights / atlas group) | table |
+| 6 | **Asset count distribution** (by category, including animation and 3D) | **pie chart** |
+| 7 | **Production batch plan** (count and purpose per batch) | **bar chart** + table |
+| 8 | Gap list (what is missing / priority / blocks what / state) | table |
+| 9 | Review verdict and polish-needed items | table |
+| 10 | Next steps and pending items (including items awaiting measurement) | list |
 
-## 三、图表选型规则
+## 3 Chart selection rules
 
-| 数据特征 | 图表 | 理由 |
+| Data shape | Chart | Reason |
 |---|---|---|
-| 资产类别数量构成 | **饼图** | 看产能分布在哪些类别 |
-| 各批次产出量与节奏 | **条形图** | 比较批次规模 |
-| 优先级分布（P0/P1/P2） | 表格（不进图） | 只有三档，图不如表清楚 |
-| 纹理内存占用 | 表格（不进图） | 要看具体数值与压缩格式，图会失真 |
+| Asset count by category | **Pie chart** | See where capacity is distributed |
+| Volume and rhythm per batch | **Bar chart** | Compare batch sizes |
+| Priority distribution (P0/P1/P2) | Table only | Three bands; a table is clearer than a chart |
+| Texture memory use | Table only | Exact numbers and compression matter; a chart distorts |
 
-**禁用**：3D 图表、双 Y 轴、用饼图表示趋势、用图表表达"风格"这类无法量化的内容。
+**Forbidden**: 3D charts, dual Y axes, pie charts for trends, charts for unquantifiable things like "style".
 
-## 四、视觉与文案规范
+## 4 Visual and copy rules
 
-- **主色使用风格锚点里的主色**，PPT 本身就是风格示范（若与技术限制冲突，说明后改用中性主色）；
-- **色彩板页必须带真实色块**：单元格底色填该色号的 RGB，让人一眼看到配色；
-- 每张图下方固定一行「一句话：……」；
-- 页脚固定：`版本 ｜ 日期 ｜ 设计分辨率 / 平台 ｜ 待定项数量`；
-- 数值保留原样（尺寸写 `256×256`，色号写 `#RRGGBB`，显存写 `MB`），不做改写。
+- **Use the style anchor's primary colour as the deck accent**; the PPT itself is a style demonstration (if technical limits conflict, switch to a neutral accent and say so).
+- **The palette page must carry real swatches**: cell fill is the actual RGB of that hex, so the palette is visible at a glance.
+- Every chart has a fixed one-line caption "In one line: …" below it.
+- Footer fixed: `version | date | design resolution / platform | pending item count`.
+- Keep numeric values as given (`256×256`, `#RRGGBB`, `MB`); never round or rewrite.
 
-## 五、数据契约（JSON）
+## 5 Data contract (JSON)
 
-字段全部可选，**没有的键就省略**（对应页自动跳过）：
+All fields optional; **omit a key when absent** (its page is skipped automatically):
 
 ```json
 {
-  "meta": { "project": "月夜瓜田", "tagline": "国风剪影 + 月夜高对比双色调",
-            "resolution": "720×1280 竖屏", "platform": "抖音小游戏",
-            "version": "v1", "date": "YYYY-MM-DD",
+  "meta": { "project": "Moonlit Melon Field", "tagline": "Ink silhouette + high-contrast night palette",
+            "resolution": "720x1280 portrait", "platform": "Douyin mini game",
+            "version": "v1", "date": "2026-12-18",
             "accent": "#C97B3A",
             "doc_type": "风格提案" },
-  "anchors": [{ "item": "画风", "value": "国风水墨剪影" }],
-  "palette": [{ "name": "主色", "hex": "#8B5A2B", "usage": "主角", "luminance": "高" }],
-  "luminance": [{ "level": "高光", "range": "80–95", "usage": "金属 / 水面" }],
-  "assets": [{ "category": "角色", "count": 6, "priority": "P0",
-               "spec": "256×256 PNG 透明", "group": "char_atlas" }],
-  "batches": [{ "batch": "第1批", "content": "1 角色 + 1 怪物基准", "count": 2,
-                "goal": "敲定风格锚点与线宽" }],
-  "gaps": [{ "asset": "char_hero_idle", "category": "角色", "priority": "P0",
-             "blocks": "核心循环验收", "status": "未开始" }],
-  "review": { "verdict": "小改", "summary": "3 张通过、5 张小改、1 张重做",
-              "issues": [{ "asset": "mon_slime_normal", "issue": "主体与背景明度差不足",
-                           "fix": "背景压暗 1 档，主体加 1px 深色描边", "priority": "P0" }] },
-  "next": ["先出第 1 批基准图", "待定：瓦片是否无缝拼接"]
+  "anchors": [{ "item": "Art style", "value": "Chinese ink-wash silhouette" }],
+  "palette": [{ "name": "Primary", "hex": "#C97B3A", "usage": "Lantern, interaction", "luminance": "High" }],
+  "luminance": [{ "level": "Highlight", "range": "80-95", "usage": "Metal / water" }],
+  "assets": [{ "category": "Character", "count": 6, "priority": "P0",
+               "spec": "256x256 PNG alpha", "group": "char_atlas" }],
+  "batches": [{ "batch": "Batch 1", "content": "1 character + 1 monster base", "count": 2,
+                "goal": "Settle anchor and line weight" }],
+  "gaps": [{ "asset": "char_hero_idle_v1", "category": "Character", "priority": "P0",
+             "blocks": "Core loop acceptance", "status": "Not started" }],
+  "review": { "verdict": "Minor fix", "summary": "9 pass, 5 minor fix, 1 redo",
+              "issues": [{ "asset": "mon_boar_normal", "issue": "Background too close in luminance",
+                           "fix": "Darken background one step, add 1px dark outline", "priority": "P0" }] },
+  "next": ["Produce batch 1 base images", "Pending: whether tiles must be seamless"]
 }
 ```
 
-**可选的一句话说明键**（不写就用兜底文案，写了就替换对应页图表下方的说明）：
+Optional one-line caption keys (override the default caption under the matching page's chart/table): `anchors_note`, `palette_note`, `luminance_note`, `assets_note`, `assets_chart_note`, `batches_note`, `gaps_note`.
 
-| 键 | 替换哪一页的说明 |
-|---|---|
-| `anchors_note` | 风格锚点页 |
-| `palette_note` | 色彩板页 |
-| `luminance_note` | 明度阶梯页 |
-| `assets_note` / `assets_chart_note` | 资产清单页 / 资产数量分布页 |
-| `batches_note` | 产出批次计划页 |
-| `gaps_note` | 缺口清单页 |
+Two special keys in `meta`:
 
-**meta 里的两个特殊键**：
-
-| 键 | 作用 | 不写时 |
+| Key | Effect | When omitted |
 |---|---|---|
-| `accent` | 用风格锚点的主色作为 PPT 主色（`#RRGGBB`） | 用内置青碧主色 |
-| `doc_type` | 决定默认输出文件名：`风格提案` / `评审报告` / `资产清单` / `规格与预算` | 按 `风格提案` |
+| `accent` | Uses the style anchor's primary colour as the deck accent (`#RRGGBB`) | Built-in teal accent |
+| `doc_type` | Decides the default output file name: `风格提案` / `评审报告` / `资产清单` / `规格与预算` | Treated as `风格提案` |
 
-完整示例见 `templates/art-data.example.json`（示例内容，非真实项目）。
+Note: the bundled builder validates `doc_type` against those four literal Chinese values and a real run was not executed in this environment (`python-pptx` not installed). Validate before delivery.
 
-**脚本会拒绝出图的情况（数据校验）**：
+**When the builder refuses to produce the deck**:
 
-| 情况 | 行为 |
+| Situation | Behaviour |
 |---|---|
-| **整个板块没有数据** | 删掉对应的键即可，那一页**自动跳过**（允许） |
-| **字段值不合法** | 脚本**列出全部问题并停止**，不出图 |
+| **A whole section has no data** | Delete the corresponding key; that page is **skipped automatically** (allowed) |
+| **A field value is invalid** | The script **lists all problems and stops**, producing no file |
 
-会被判为不合法的：图表数值位放了 `null` 或无法转换的字符串、类别与数值个数不一致、`palette` / `assets` 等写成对象但期望数组、数组元素不是对象。
+Rejected as invalid: `null` or non-convertible strings in chart numeric positions, mismatched category and value counts, `palette` / `assets` written as objects where arrays are expected, array elements that are not objects.
 
-**长清单自动截断**：表格行数超过当前页可用高度时，脚本会截断并补一行「共 N 条，此处仅显示前 M 条」——不截断会把表格撑到画布外（实测 30 条问题时表高 10.54 英寸，而画布只有 7.5 英寸），产物却仍"生成成功"。完整清单以 Markdown 文档为准。
+**Long lists truncate automatically**: when table rows exceed the page space, the script truncates and appends "N items total, first M shown here" — otherwise the table overflows the canvas (measured: 30 issues make a 10.54-inch table on a 7.5-inch canvas) while still reporting "generated successfully". The complete list lives in the Markdown document.
 
-## 六、硬约束
+## 6 Hard constraints
 
-- **不新增设计**：PPT 里每条内容都必须来自已确认文档；缺的板块整页跳过，并写进第 10 页待定项。
-- **禁忌清单必须上页**：第 2 页的风格锚点里"禁忌"不可省略。
-- **色彩板必须是真实色号**，不得用文字描述代替。
-- **生成图不作为 PPT 插图滥用**：本模块只出提案与清单类 PPT，不把生成的美术图堆进版面（如需插图由用户自行提供）。
-- **原生图表，不贴图**：交付后可在 PowerPoint / WPS 里改数据改样式。
+- **No new design**: every item in the PPT comes from a confirmed document; missing sections skip their page and go to page 10 pending items.
+- **Taboo list on the page**: the style anchor on page 2 may not omit "taboos".
+- **Palette swatches are real hex fills**, never replaced by text descriptions.
+- **No generated images stuffed into the deck**: this module produces proposal and inventory decks only.
+- **Native charts, not screenshots**: data and styles remain editable in PowerPoint / WPS after delivery.
 
-## 七、交付前自检
+## Worked Example
 
-- 脚本回显页数与图表数符合预期（图表 ≥ 1）
-- 色彩板单元格底色为真实色号
-- 第 2 页含禁忌清单
-- 第 10 页列出待定项
-- `.pptx` 能被重新打开（无"需要修复"提示）
+Confirmed style proposal for the moonlit melon-field game; after the user said "yes, make a PPT", 2026-12-18.
+
+Input JSON assembled from the confirmed document: `meta` (project "Moonlit Melon Field", resolution 720×1280 portrait, platform Douyin mini game, version v1, date 2026-12-18, accent `#C97B3A`, doc_type `风格提案`), 8 `anchors`, 6 `palette` entries, 6 `luminance` rows, 5 `assets` rows, 4 `batches`, 3 `gaps`, `review` verdict "Minor fix", 2 `next` items. Ran `python scripts/build_art_ppt.py art-data.json` (requires python-pptx). Expected from the contract: 10 pages, pie on page 6 (5 categories), bar on page 7 (4 batches), page 3 uses the six real swatch fills, page 2 includes the taboo row, page 10 lists the two pending items. Since `python-pptx` is not installed in this build environment, the deck was not generated here; verify page count and chart count ≥ 1, and that the file reopens without a repair prompt, on the user's machine.
+
+## Common Misjudgments
+
+1. Producing the PPT before confirmation: the order is Markdown first, PPT only after a yes. Do not pre-empt.
+2. Inventing content missing from the confirmed document to fill a page: the deck must trace to the document. Omit the key so the page skips, and add pending items to page 10.
+3. Putting text descriptions instead of real hex fills on the palette page: the page loses its purpose. Fill cells with the actual colour.
+4. Using a chart for priority counts or texture memory: three bands and exact numbers read worse as charts. Keep tables there.
+5. Letting a 30-row table overflow the canvas: the script truncates with a notice; the full list stays in the Markdown. Do not fight the truncation.
+6. Passing an English `doc_type` value: the bundled builder accepts only the four legacy literals and rejects others. Use one of `风格提案` / `评审报告` / `资产清单` / `规格与预算`.
+7. Dropping the taboo row from the anchor page: the deck stops demonstrating the style rules. Keep it.
+8. Reporting "PPT generated" without opening it: a repair prompt means broken XML. Verify reopening and chart count before delivering.

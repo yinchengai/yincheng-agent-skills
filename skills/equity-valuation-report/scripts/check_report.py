@@ -1,70 +1,75 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""校验股权估值报告的结构完整性。仅使用标准库，零依赖。
+"""Valuation report structure and bridge check (standard library only).
 
-用法：
-  python check_report.py --file "report.md"
+Usage: python scripts/check_report.py [--selftest] | <input.json>
+Exit codes: 0 valid, 1 bad args/input, 2 blocking issue.
 """
-import argparse
-import os
-import re
+import json
 import sys
 
-SECTIONS = [
-    "估值结论",
-    "企业基本信息",
-    "行业分析",
-    "估值图谱",
-    "估值模型",
-    "收入与利润预测",
-    "财务分析",
-    "关键假设",
-    "附件",
-]
+
+def check(data):
+    out = []
+    chapters = [c for c in (data.get("chapters", []) if isinstance(data, dict) else []) if str(c).strip()]
+    if len(chapters) < 6:
+        out.append("at least 6 chapters required")
+    ex = data.get("exhibits", []) if isinstance(data, dict) else []
+    if not isinstance(ex, list) or len(ex) < 4:
+        out.append("at least 4 exhibits required")
+    else:
+        for i, e in enumerate(ex):
+            if not isinstance(e, dict) or not all(str(e.get(k, "")).strip() for k in ("number", "title", "unit", "source")):
+                out.append("exhibits[%d] needs number, title, unit, source" % i)
+    b = data.get("bridge") if isinstance(data, dict) else None
+    if not isinstance(b, dict):
+        out.append("bridge missing"); return out
+    for k in ("enterprise_value", "debt", "cash", "equity_value", "shares_millions"):
+        if not isinstance(b.get(k), (int, float)) or b.get(k) < 0:
+            out.append("bridge.%s must be a non-negative number" % k)
+    if all(isinstance(b.get(k), (int, float)) for k in ("enterprise_value", "debt", "cash", "equity_value")):
+        if abs((b["enterprise_value"] - b["debt"] + b["cash"]) - b["equity_value"]) > max(0.01, abs(b["enterprise_value"]) * 0.01):
+            out.append("equity_value must equal EV - debt + cash within 1%")
+    if isinstance(b.get("shares_millions"), (int, float)) and b["shares_millions"] <= 0:
+        out.append("shares_millions must be > 0")
+    return out
 
 
-def main():
-    ap = argparse.ArgumentParser(description="校验估值报告结构")
-    ap.add_argument("--file", required=True, help="报告文件路径（.md/.txt）")
-    a = ap.parse_args()
+def selftest():
+    g = {"chapters": ["Conclusion", "Company", "Industry", "Framework", "Model", "Financials", "Risks"], "exhibits": [{"number": i, "title": "Exhibit %d" % i, "unit": "USD millions", "source": "Model"} for i in range(1, 5)], "bridge": {"enterprise_value": 542.7, "debt": 80.0, "cash": 50.0, "equity_value": 512.7, "shares_millions": 19.24}}
+    cases = [
+        ("valid fixture", g, True),
+        ("few chapters", dict(g, chapters=["Intro", "Model", "Conclusion"]), False),
+        ("too few exhibits", dict(g, exhibits=g["exhibits"][:3]), False),
+        ("exhibit missing source", dict(g, exhibits=[dict(g["exhibits"][0], source="")]), False),
+        ("bridge mismatch", dict(g, bridge=dict(g["bridge"], equity_value=530.0)), False),
+        ("zero shares", dict(g, bridge=dict(g["bridge"], shares_millions=0)), False),
+        ("missing bridge", {k: v for k, v in g.items() if k != "bridge"}, False),
+        ("negative debt", dict(g, bridge=dict(g["bridge"], debt=-1.0)), False),
+    ]
+    failed = 0
+    for nm, data, ok_exp in cases:
+        ok = (len(check(data)) == 0) == ok_exp
+        failed += 0 if ok else 1
+        print(("[PASS] " if ok else "[FAIL] ") + nm)
+    print("selftest %d cases, %d failed" % (len(cases), failed))
+    return 1 if failed else 0
 
-    if not os.path.exists(a.file):
-        print("路径不存在：%s" % a.file)
-        sys.exit(2)
-    if os.path.isdir(a.file):
-        print("路径不是文件（是目录）：%s" % a.file)
-        sys.exit(2)
 
-    text = open(a.file, encoding="utf-8").read()
-    problems = []
-
-    for s in SECTIONS:
-        if s not in text:
-            problems.append("缺章节：%s" % s)
-
-    if "区间" not in text or "取中" not in text:
-        problems.append("估值结论缺「区间」或「取中」表述")
-    if "倍" not in text:
-        problems.append("缺倍数口径（倍）")
-
-    fig_nums = [int(x) for x in re.findall(r"图\s*(\d+)", text)]
-    if fig_nums:
-        uniq = sorted(set(fig_nums))
-        expect = list(range(1, len(uniq) + 1))
-        if uniq != expect:
-            problems.append("图表编号不连续：%s" % uniq)
-
-    if problems:
-        print("待补项：")
-        for x in problems:
-            print(" -", x)
-        sys.exit(3)
-
-    print("通过：报告结构齐备")
-    print(" 章节 %d 项齐全" % len(SECTIONS))
-    print(" 图表编号：%s" % (sorted(set(fig_nums)) if fig_nums else "无"))
-    sys.exit(0)
+def main(argv):
+    if len(argv) == 2 and argv[1] == "--selftest":
+        return selftest()
+    if len(argv) != 2:
+        print("Usage: python scripts/check_report.py --selftest | <input.json>"); return 1
+    try:
+        data = json.load(open(argv[1], encoding="utf-8-sig"))
+    except (OSError, ValueError) as exc:
+        print("Invalid input: %s" % exc); return 1
+    iss = check(data)
+    print("report check: %d issue(s)" % len(iss))
+    for x in iss:
+        print("  [blocking] " + x)
+    return 2 if iss else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main(sys.argv))

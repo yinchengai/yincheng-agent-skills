@@ -1,28 +1,42 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
+  "project": "b2b software valuation fixture",
+  "basis": "USD millions; FY2026 actuals, 3-year forecast; illustrative fixture",
   "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+    "Inputs normalised to USD and fiscal year",
+    "Revenue forecast uses customers x ARPU",
+    "Peer multiple range justified",
+    "Bridge ties EV to equity and per share"
   ],
   "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
+    "Peer EV/EBITDA 11.0x-19.0x, median 14.0x; selected 14.0x",
+    "EV 542.7 - net debt 30.0 = equity 512.7; shares 19.24"
   ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "conclusion": "Base value USD 542.7m EV and USD 26.6 per share; use range 375-560 in the report",
+  "revenue_forecast": [
+    120.0,
+    138.6,
+    160.0,
+    184.0
+  ],
+  "peer_multiples": [
+    11.0,
+    12.5,
+    14.0,
+    16.0,
+    19.0
+  ],
+  "selected_multiple": 14.0,
+  "enterprise_value": 542.7,
+  "net_debt": 30.0,
+  "equity_value": 512.7,
+  "shares_millions": 19.24,
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "Net debt = debt 80 minus cash 50; no minority interest in this simplified fixture"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "Input table",
+    "Forecast",
+    "Multiple valuation",
+    "Per-share bridge"
   ]
 }

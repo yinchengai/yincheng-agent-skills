@@ -1,35 +1,24 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""增长计划与漏斗诊断 交付校验器（零依赖，仅用标准库）。
+"""Growth funnel diagnosis delivery validator (standard library only).
 
-用法：
+Usage:
   python scripts/verify_delivery.py --selftest
   python scripts/verify_delivery.py examples/sample_case.json
 
-输入 JSON 字段：
-  project       项目名称
-  basis         一次只认一个主约束环节；要并列两个必
-  checks        数组，任何数字都要标来源：实测、用户提供、
-  evidence      数组，数据缺失时的假设必须写明证伪条件，不
-  conclusion    行动清单每条必须有验证指标与判停条件
-  assumptions   数组，本轮用到的显式假设
-  deliverables  数组，本轮交付物
-
-退出码：0 校验完成（可能含提示项）；1 参数或输入不合法；2 存在阻断级问题。
-空值一律按「未填写」处理，不臆测负面结论。
+Exit codes: 0 valid, 1 bad arguments or input, 2 blocking findings.
+Missing values are treated as not filled and never turned into invented facts.
 """
 import json
 import sys
 
-BLOCK = "阻断"
-WARN = "提示"
-LABELS = {
-    "title": "增长计划与漏斗诊断",
-    "basis": "一次只认一个主约束环节；要并列两个必",
-    "checks": "任何数字都要标来源：实测、用户提供、",
-    "evidence": "数据缺失时的假设必须写明证伪条件，不",
-    "conclusion": "行动清单每条必须有验证指标与判停条件"
-}
+BLOCK = "blocking"
+WARN = "notice"
+TITLE = "Growth funnel diagnosis"
+PLACEHOLDER_CONCLUSIONS = (
+    "it depends", "depends", "uncertain", "not sure", "let the user decide",
+    "case by case", "to be decided",
+)
 
 
 def validate(data):
@@ -47,67 +36,148 @@ def validate(data):
         if v is None:
             return []
         if not isinstance(v, list):
-            raise ValueError("字段 %s 必须是数组" % k)
+            raise ValueError("field %s must be an array" % k)
         return v
 
     if not isinstance(data, dict):
-        raise ValueError("输入必须是 JSON 对象")
+        raise ValueError("input must be a JSON object")
     if not txt("project"):
-        add(WARN, "项目名称未填写", "未提供 project，结果按通用口径给出")
+        add(WARN, "project not filled", "project is missing; use a generic label")
     if not txt("basis"):
-        add(BLOCK, LABELS["basis"] + "缺失", "未提供 basis，依据链无法复核")
+        add(BLOCK, "basis missing", "basis is required; the result cannot be rechecked")
     checks = [x for x in arr("checks") if str(x).strip()]
     if len(checks) < 4:
-        add(BLOCK, "核对项不足", "checks 有 %d 项，至少需 4 项" % len(checks))
-    ev = [x for x in arr("evidence") if str(x).strip()]
-    if not ev:
-        add(BLOCK, LABELS["evidence"] + "缺失", "evidence 为空，结论无出处可核")
+        add(BLOCK, "checks too few", "checks has %d item(s); at least 4 required" % len(checks))
+    evidence = [x for x in arr("evidence") if str(x).strip()]
+    if not evidence:
+        add(BLOCK, "evidence missing", "evidence is empty; findings have no traceable support")
     con = txt("conclusion")
     if not con:
-        add(BLOCK, LABELS["conclusion"] + "缺失", "未提供 conclusion")
-    elif con in ("视情况而定", "不确定", "待定", "由用户决定", "视项目情况"):
-        add(BLOCK, "结论被推回", "结论不得用「%s」把判断推回给使用者" % con)
+        add(BLOCK, "conclusion missing", "conclusion is required")
+    elif con.lower().strip(" .") in PLACEHOLDER_CONCLUSIONS:
+        add(BLOCK, "conclusion pushed back", "conclusion must not defer judgment with %r" % con)
     if not arr("assumptions"):
-        add(WARN, "未标注假设", "assumptions 为空，推断与事实未区分")
+        add(WARN, "assumptions not listed", "assumptions is empty; inference and fact are not separated")
     if not arr("deliverables"):
-        add(WARN, "交付物未列", "deliverables 为空，无法核对首轮产出")
+        add(WARN, "deliverables not listed", "deliverables is empty; the round output is not stated")
+
+    funnel = data.get("funnel")
+    keys = ("visitors", "signups", "activated", "retained", "payers")
+    if not isinstance(funnel, dict):
+        add(BLOCK, "funnel missing", "provide funnel object with five integer counts")
+    else:
+        vals = {}
+        for key in keys:
+            val = funnel.get(key)
+            if not isinstance(val, int) or val < 0:
+                add(BLOCK, "funnel %s invalid" % key, "must be an integer >= 0")
+                vals[key] = None
+            else:
+                vals[key] = val
+        if all(vals[k] is not None for k in keys):
+            if not (vals["visitors"] >= vals["signups"] >= vals["activated"] >= vals["retained"]):
+                add(BLOCK, "funnel not monotonic", "visitors >= signups >= activated >= retained required")
+            if vals["payers"] > vals["activated"]:
+                add(BLOCK, "payers exceed activated", "payers must be <= activated")
+    if not str(data.get("constraint", "")).strip():
+        add(BLOCK, "constraint missing", "name one primary constraint")
+    actions = arr("actions")
+    if len(actions) < 3:
+        add(BLOCK, "actions too few", "at least 3 actions required")
+    for i, action in enumerate(actions):
+        if not isinstance(action, dict) or not all(str(action.get(k, "")).strip() for k in ("action", "owner", "indicator", "stop_condition")):
+            add(BLOCK, "action incomplete", "actions[%d] needs action, owner, indicator, stop_condition" % i)
     return findings
 
 
 def good_case():
     return {
-        "project": "某市政道路改造工程",
-        "basis": "招标文件第二章与现行计价依据",
-        "checks": ["资格条件逐条比对", "商务条款偏离核对", "时效与签章核对", "依据出处回查", "风险项分级"],
-        "evidence": ["招标文件第二章 1.1", "公告发布页", "企业资质证书", "计价规范条文"],
-        "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
-        "assumptions": ["公告版本为现行有效版本", "资质证书在有效期内"],
-        "deliverables": ["结论与依据", "核对项清单", "风险与待确认项", "下一轮动作"],
-    }
+    "project": "b2b portal monthly funnel",
+    "basis": "Product analytics and billing export 2026-12-18; referral event shipped last week",
+    "checks": [
+        "Stage definitions and windows stated",
+        "Missing referral data marked instead of estimated",
+        "Constraint chosen by absolute loss and downstream value",
+        "Each action has owner, indicator and stop condition"
+    ],
+    "evidence": [
+        "24,000 visitors -> 1,440 signups (6.0%) -> 720 activated (50%) -> 288 retained (40%) -> 72 payers (10%)",
+        "Referral stage data missing because share event shipped last week"
+    ],
+    "conclusion": "Primary constraint is activation-to-payment; secondary candidate is retention; close referral instrumentation in week 1",
+    "funnel": {
+        "visitors": 24000,
+        "signups": 1440,
+        "activated": 720,
+        "retained": 288,
+        "payers": 72
+    },
+    "referral": "data missing: share event shipped last week; owner instrumentation",
+    "constraint": "activation-to-payment",
+    "actions": [
+        {
+            "action": "Add pricing FAQ and ROI calculator to pricing page",
+            "owner": "Growth PM",
+            "indicator": "Pricing CTA click rate from 9% to 11% within 7 days",
+            "stop_condition": "Stop if CTA click rate falls below 9% after 7 days"
+        },
+        {
+            "action": "Trigger upgrade prompt after 50th document upload",
+            "owner": "Product manager",
+            "indicator": "Prompt click rate and upgrade starts within 7 days",
+            "stop_condition": "Stop if prompt dismiss rate exceeds 85%"
+        },
+        {
+            "action": "Instrument referral share and qualified visit events",
+            "owner": "Data analyst",
+            "indicator": "Referral stage present in weekly dashboard",
+            "stop_condition": "Escalate if event not live in 7 days"
+        }
+    ],
+    "assumptions": [
+        "Channel mix unchanged during the 4-week period",
+        "Payer counts exclude refunded transactions"
+    ],
+    "deliverables": [
+        "Funnel table",
+        "Constraint diagnosis",
+        "Prioritized action plan",
+        "Weekly review agenda"
+    ]
+}
 
 
 def selftest():
     g = good_case()
     cases = [
-        ("合规输入无阻断", g, False),
-        ("缺依据必须阻断", {k: v for k, v in g.items() if k != "basis"}, True),
-        ("核对项少于4项必须阻断", dict(g, checks=["只核对一项"]), True),
-        ("缺证据出处必须阻断", {k: v for k, v in g.items() if k != "evidence"}, True),
-        ("缺结论必须阻断", {k: v for k, v in g.items() if k != "conclusion"}, True),
-        ("结论写视情况而定必须阻断", dict(g, conclusion="视情况而定"), True),
-        ("缺项目名称只提示不阻断", {k: v for k, v in g.items() if k != "project"}, False),
-        ("缺假设只提示不阻断", {k: v for k, v in g.items() if k != "assumptions"}, False),
-        ("空输入必须阻断", {}, True),
+        ("compliant input has no blocking issue", g, False),
+        ("missing basis blocks", {k: v for k, v in g.items() if k != "basis"}, True),
+        ("fewer than 4 checks blocks", dict(g, checks=["only one check"]), True),
+        ("missing evidence blocks", {k: v for k, v in g.items() if k != "evidence"}, True),
+        ("missing conclusion blocks", {k: v for k, v in g.items() if k != "conclusion"}, True),
+        ("deferred conclusion blocks", dict(g, conclusion="it depends"), True),
+        ("missing project only notices", {k: v for k, v in g.items() if k != "project"}, False),
+        ("missing assumptions only notices", {k: v for k, v in g.items() if k != "assumptions"}, False),
+        ("empty input blocks", {}, True),
+        ('non-monotonic funnel blocks', dict(g, funnel=dict(g["funnel"], activated=2000)), True),
+        ('payers above activated blocks', dict(g, funnel=dict(g["funnel"], payers=800)), True),
+        ('missing constraint blocks', dict(g, constraint=""), True),
+        ('fewer than 3 actions blocks', dict(g, actions=g["actions"][:2]), True),
     ]
     failed = 0
     for name, data, expect_block in cases:
-        f = validate(data)
-        blocked = any(x[0] == BLOCK for x in f)
+        try:
+            f = validate(data)
+            blocked = any(x[0] == BLOCK for x in f)
+        except Exception as exc:
+            print("[FAIL] %s: raised %s" % (name, exc))
+            failed += 1
+            continue
         ok = (blocked == expect_block)
         if not ok:
             failed += 1
         print(("[PASS] " if ok else "[FAIL] ") + name)
-    print("自检 %d 项，失败 %d 项" % (len(cases), failed))
+    print("selftest %d cases, %d failed" % (len(cases), failed))
     return 1 if failed else 0
 
 
@@ -115,24 +185,24 @@ def main(argv):
     if len(argv) == 2 and argv[1] == "--selftest":
         return selftest()
     if len(argv) != 2:
-        print("用法：python scripts/verify_delivery.py --selftest | <input.json>")
+        print("Usage: python scripts/verify_delivery.py --selftest | <input.json>")
         return 1
     try:
         with open(argv[1], "r", encoding="utf-8-sig") as fh:
             data = json.load(fh)
         findings = validate(data)
-    except (OSError, ValueError) as e:
-        print("输入不合法：%s" % e)
+    except (OSError, ValueError) as exc:
+        print("Invalid input: %s" % exc)
         return 1
     blocks = [x for x in findings if x[0] == BLOCK]
     notices = [x for x in findings if x[0] == WARN]
-    print("%s：阻断 %d 项，提示 %d 项" % (LABELS["title"], len(blocks), len(notices)))
+    print("%s: %d blocking, %d notice" % (TITLE, len(blocks), len(notices)))
     for lv, label, msg in findings:
-        print("  [%s] %s：%s" % (lv, label, msg))
+        print("  [%s] %s: %s" % (lv, label, msg))
     for k in ("project", "basis", "conclusion"):
         v = data.get(k)
         if v:
-            print("  %s = %s" % (k, str(v)[:60]))
+            print("  %s = %s" % (k, str(v)[:100]))
     return 2 if blocks else 0
 
 

@@ -1,28 +1,55 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
+  "project": "pricing and signup sample audit",
+  "basis": "10 pages, mobile 375 px and desktop 1280 px, 2026-12-18; scorecard v1.0.1",
   "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+    "Six dimensions scored",
+    "P0 gate checked separately",
+    "Manual keyboard and contrast checks done",
+    "Weights applied as stated"
   ],
   "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
+    "SEO 6.0, accessibility 5.0, responsiveness 8.5, performance 6.5, visual 8.0, structure 7.5",
+    "Total 67.0; one P0 form label"
   ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "conclusion": "Gate blocked by one P0; fix signup form labels, duplicate titles, LCP hero and CLS before re-audit",
+  "dimension_scores": {
+    "seo": 6.0,
+    "accessibility": 5.0,
+    "responsiveness": 8.5,
+    "performance": 6.5,
+    "visual_consistency": 8.0,
+    "structure": 7.5
+  },
+  "total_score": 67.0,
+  "issues": [
+    {
+      "code": "A11Y-02",
+      "severity": "P0",
+      "target": "signup form labels"
+    },
+    {
+      "code": "SEO-05",
+      "severity": "P1",
+      "target": "blog template duplicate titles"
+    },
+    {
+      "code": "PERF-02",
+      "severity": "P1",
+      "target": "homepage LCP 4.1 s"
+    },
+    {
+      "code": "VIS-01",
+      "severity": "P2",
+      "target": "off-token card radius"
+    }
+  ],
+  "gate": "blocked",
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "Scores are from a 10-page sample, not a legal compliance audit"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "Scorecard",
+    "P0-P2 fix list",
+    "Re-audit plan"
   ]
 }

@@ -1,86 +1,35 @@
-# 返工判定、门槛与复检
+# Rework Thresholds, Tickets and Recheck
 
-## 一、差异分级
+## Evidence
 
-差异不是「有或没有」，而是分档处理。分档的目的只有一个：把有限的返工预算花在观众真正会出戏的地方。
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| Rework threshold rulebook | v1.0.2 | 银橙AI | 2026-12-18 | Difference grading, scores, rework ticket fields, recheck rules | Verified (package internal) | 2026-12-18 |
+| consistency-spec.md, color-and-lighting-continuity.md, character-and-camera-continuity.md in this skill | v1.1 | 银橙AI | 2026-12-18 | Dimensions, weights, continuity rules | Verified (package internal) | 2026-12-18 |
+| Rework fixture | package example | 银橙AI | 2026-12-18 | Two defect tickets and recheck | Illustrative fixture | 2026-12-18 |
 
-| 等级 | 表现 | 观众感知 | 处置 |
-|---|---|---|---|
-| A 类 | 面部不可辨为同一人、主要角色服装换了、场景换了空间 | 立刻出戏，评论区会指出来 | 必须返工，不设例外 |
-| B 类 | 配饰增减、道具位置偏移、光位方向不同、色调明显偏色 | 细看能发现，影响沉浸 | 按镜头权重决定返工或记录 |
-| C 类 | 纹理细节、背景人群、轻微色差 | 基本无感 | 记录不返工，纳入下一部改进 |
+## 1. Difference grading
 
-判定的关键不是技术差异大小，而是「观众会不会因此不再相信这个故事」。
+Grade each dimension difference: **D0 match** (no visible difference within tolerance); **D1 minor** (visible on pause or side-by-side, not on normal playback); **D2 major** (noticeable on normal viewing, breaks immersion); **D3 critical** (character identity, story logic, legal/rating issue). Map to 0-4 consistency score: D0=4, D1=3, D2=2, D3=0-1. Rework triggers: any D3 on any dimension; any D2 in C1 (identity); weighted total below 3.2/4 (80%); or two or more D2 scores. A single D2 in other dimensions may be conditional if a fix is scheduled before lock and the total stays >= 3.2.
 
-## 二、六项评分与权重
+## 2. Rework ticket fields
 
-每一镜按六项打分，单项 0 到 5 分，5 分为完全一致。加权后得到该镜的一致性得分。
+Each ticket: ID; shot ID and timecode/frame; dimension and state/setup ID; difference grade; reference artifact (version); actual vs expected description; affected downstream shots; owner; due date; status (`open`, `fixed-pending-recheck`, `closed`, `deferred-approved`, `rejected`); fix notes and recheck result. Include a side-by-side or overlay reference image for visual defects where possible. One ticket per defect, but link tickets caused by the same root asset change.
 
-| 检查项 | 权重 | 最低线 | 说明 |
-|---|---|---|---|
-| 面部 | 30 | 4 | 权重最高，因为人脸是最强的识别锚点 |
-| 造型 | 15 | 4 | 发型与配饰变化比脸部微调更显眼 |
-| 服装 | 20 | 4 | 跨场换装必须有剧情理由 |
-| 场景 | 15 | 4 | 空间结构变化等同于换地方 |
-| 道具与光位 | 10 | 3 | 允许因机位变化产生的合理遮挡 |
-| 色调与风格 | 10 | 3 | 允许因情绪需要的有意偏移 |
+## 3. Recheck and sign-off
 
-「最低线」是单项不返工的下限，不是放行线。六项刚好都压最低线时，加权为 30×4 加 15×4 加 20×4 加 15×4 加 10×3 加 10×3，合计 380，即 3.80 分，判为有条件通过而非通过。
+Recheck covers 100% of changed shots plus every shot sharing the changed asset/setup, and the cuts immediately before and after. The rechecker is independent of the fixer. A shot passes recheck only when the defect grade drops to D0/D1 and no new defect appears in the same or adjacent dimension. Final sign-off report includes: dimensions and weights used; number of shots; score distribution; open D2/D3 count; deferred D1 items with reason; reference pack versions; signer names. A deferred D2 needs written director/supervisor approval and a date before it can count as closed.
 
-放行按加权得分定档，区间统一为含下不含上，同一分值只归属一档：
+## Worked Example
 
-| 加权得分 | 结论 | 处置 |
-|---|---|---|
-| 大于等于 4.20 | 通过 | 直接放行 |
-| 大于等于 3.80 且小于 4.20 | 有条件通过 | 需总控签字 |
-| 小于 3.80 | 不通过 | 开返工单 |
+Shot 12: C1 difference D2 (character face too round compared with model sheet v3); ticket CT-012 status open, owner lead 2D artist, due before animation lock. Shot 18: C3 D2 (key light from screen-right in wide, screen-left in close-up); ticket CT-018. Shot 22: C2 D1 (belt buckle missing on pause); deferred with note, acceptable on playback. Weighted scores after fixes: shot 12 C1 improves to D0; recheck covers shots 12-15 that share the model and adjacent cuts 11/16; no new defect. Shot 18 is regraded with fill light; recheck passes. Final: 42 shots, 39 pass, 3 deferred D1, 0 open D2/D3; signed by consistency supervisor and director; reference pack v3.1 archived.
 
-这样定档的理由是让两条线各管一件事：单项最低线防「某一维度彻底崩掉」，加权线防「六项都勉强及格」。只有前者没有后者，会出现六项全 3 分却整体放行的漏洞。
+## Common Misjudgments
 
-## 三、镜头权重
-
-同样的 B 类差异，放在不同镜头里代价完全不同。按下表给镜头加权后再决定是否返工。
-
-| 镜头类型 | 权重 | 理由 |
-|---|---|---|
-| 开场三秒 | 3 | 决定完播，任何破绽都会放大 |
-| 付费卡点前 | 3 | 决定转化，观众此刻最专注 |
-| 情绪高潮特写 | 2 | 面部被放大，瑕疵无处可藏 |
-| 常规叙事中景 | 1 | 可容忍轻微差异 |
-| 过场与空镜 | 1 | 观众注意力低 |
-
-A 类差异不看权重，直接返工；B 类差异在权重 2 及以上的镜头里返工，权重 1 的记录；C 类一律记录。
-
-## 四、返工单字段
-
-返工单是唯一凭证，口头交代不算。字段固定，缺项视为无效单。
-
-| 字段 | 填写要求 |
-|---|---|
-| 单号 | 项目代号加三位流水号 |
-| 镜号 | 与分镜编号一致，不另立编号 |
-| 缺陷编码 | 按「维度代号加等级编号」填写，如 面部-A01，便于统计 |
-| 缺陷描述 | 一句话说清「哪个要素、和哪一镜不一致」 |
-| 参照物 | 指向具体资产文件或具体镜号 |
-| 等级 | A 类、B 类或 C 类 |
-| 处置 | 重渲、局部修、换资产、接受并记录 |
-| 复检人 | 与初检人不同，避免自检自过 |
-
-## 五、复检规则
-
-1. 重渲后的镜头重新走完整六项，不做只查差异项的抽检。
-2. 同一镜连续返工两次仍未过，判定为资产问题，退回资产层，不再第三次重渲。
-3. 复检通过后，原返工单标记关闭并记录返工次数，用于统计资产质量。
-4. 复检人与初检人分离，是硬规则，不因人手紧张取消。
-
-## 六、统计口径
-
-每月按项目统计三项指标，用于判断资产是否在退化。
-
-| 指标 | 算法 | 观察意义 |
-|---|---|---|
-| 一次通过率 | 首检通过镜数除以总镜数 | 低于六成说明资产没锁住 |
-| 平均返工次数 | 总返工次数除以返工镜数 | 高于 1.5 说明参照物不足 |
-| A 类缺陷占比 | A 类单数除以总单数 | 高于一成说明角色资产不合格 |
-
-指标只用于改进资产，不用于考核个人。把指标挂在人头上，结果一定是少开单而不是少出错。
+1. Using one overall score to hide a D3 identity break. Automatic rework triggers exist for a reason; a high average cannot cancel a critical defect.
+2. Deferring major issues without an approval and a date. "We will fix later" becomes never; deferred D2 requires named approver and deadline.
+3. Self-rechecking a fix. The artist who fixed it often repeats the same interpretation; independent recheck is required.
+4. Checking only the changed shot. Shared assets and adjacent cuts can inherit the change or reveal a new mismatch; widen to all affected.
+5. Closing a ticket when "fixed" is marked but before the recheck. Status `fixed-pending-recheck` stays open until independent verification.
+6. Redefining weights or thresholds after seeing a failing shot. This destroys the honesty of the gate; changes apply to future projects or with written approval.
+7. Losing reference versions. Without knowing which model sheet or LUT was approved, a "fix" may target the wrong reference; archive the pack per version.

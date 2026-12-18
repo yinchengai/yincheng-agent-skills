@@ -1,58 +1,42 @@
-# 定价模型对照与选型
+# Pricing Models and Selection
 
-> 模型选错，后面怎么调价都别扭。改编自 coreyhaines31/marketingskills（MIT License, Copyright (c) 2025 Corey Haines）。
+## Evidence
 
-## 要看什么
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| Pricing model rulebook | v1.0.2 | 银橙AI | 2026-12-18 | Six models, selection criteria, common errors | Verified (package internal) | 2026-12-18 |
+| tier-structure.md, price-testing-and-willingness-to-pay.md, billing-metrics-and-packaging-rules.md in this skill | v1.1 | 银橙AI | 2026-12-18 | Tiers, price testing, billing metrics | Verified (package internal) | 2026-12-18 |
+| Pricing fixture | package example | 银橙AI | 2026-12-18 | Model comparison for a B2B tool | Illustrative fixture | 2026-12-18 |
 
-先看客户怎么用你的产品（一次性、持续、按量），再看客户怎么衡量价值（省时间、省钱、赚钱）。
+## 1. Six models
 
-## 怎么做
-
-### 六种模型
-
-| 模型 | 适用场景 | 优点 | 代价 |
+| Model | Fits when | Revenue driver | Main risk |
 |---|---|---|---|
-| 一次性买断 | 工具型、模板型、内容型 | 决策简单，现金流前置 | 无持续收入，升级空间小 |
-| 订阅 | 持续使用的软件与服务 | 收入可预测，鼓励留存 | 需持续交付价值，退订压力大 |
-| 用量计费 | 成本随使用增长的服务 | 与价值对齐，公平 | 账单不可预测，客户怕超支 |
-| 分层订阅 | 客户差异明显的产品 | 覆盖多类客户，可向上引导 | 档位设计复杂，易堆砌 |
-| 免费增值 | 获客依赖规模的产品 | 降低试用门槛，口碑扩散 | 免费用户成本高，转化率低 |
-| 按效果计费 | 效果可归因的服务 | 与客户利益绑定 | 归因争议大，收入波动 |
+| Cost-plus | Commodity, regulated or simple cost recovery | Cost x markup | Ignores willingness to pay; underprices value |
+| Value-based | Clear quantifiable outcome (cost saved, revenue gained) | Share of value created | Buyers dispute measurement; needs proof |
+| Competitor-based | Transparent, comparable category | Market price band | Race to the bottom; no differentiation |
+| Freemium | Large top-of-funnel, low marginal cost, natural upgrade trigger | Conversion to paid tier | Free riders, support cost, weak trigger |
+| Flat-rate / subscription | Ongoing recurring value, simple packaging | Monthly or annual fee | Usage mismatch: heavy users underpay, light users churn |
+| Usage-based / hybrid | Variable consumption with predictable unit | Platform fee plus metered usage | Bill anxiety; needs caps and alerts |
 
-### 选型判据
+## 2. Selection criteria
 
-| 问题 | 是 | 否 |
-|---|---|---|
-| 客户是否持续使用 | 考虑订阅 | 考虑买断 |
-| 使用量差异是否巨大 | 考虑用量或分层 | 单一价格即可 |
-| 边际成本是否随用量上升 | 用量计费更稳 | 订阅更简单 |
-| 获客是否依赖试用规模 | 考虑免费增值 | 直接付费更健康 |
-| 效果能否清晰归因 | 可考虑按效果 | 不要按效果 |
+Score models on four questions: is the value measurable and understood by the buyer? Can the vendor meter and enforce the metric? Does the price scale with value as the customer grows? Does the model fit the sales motion (self-serve vs sales-led)? For most B2B tools, a platform fee plus usage or seats is a workable hybrid; for consumer apps, freemium or flat subscription fit better. Avoid mixing more than two dimensions in one public price (for example seats x projects x API calls) unless enterprise contracts require it.
 
-### 常见错误
+## 3. Common errors
 
-| 错误 | 后果 | 修法 |
-|---|---|---|
-| 按成本加成定价 | 价格与价值脱节 | 改为按价值与分层定价 |
-| 免费版给得太多 | 无人升级 | 收紧限制点，保留核心价值 |
-| 档位按功能微调 | 客户看不出差异 | 按客户类型重划分 |
-| 只有一个价格 | 无法向上引导 | 加一个高价档做锚 |
-| 频繁小步涨价 | 客户疲劳 | 一次调整到位并给过渡 |
+Matching a competitor's price without comparing segment, value and cost to serve; launching usage pricing without billing alerts; choosing cost-plus for a product with high differentiation; using freemium when the free use case can fully replace the paid one. Always model ARPU and margin at 10th, 50th and 90th percentile usage, not just average.
 
-## 硬约束
+## Worked Example
 
-1. 选型必须回答「客户是否持续使用」与「使用量差异是否巨大」两问。
-2. 不得按成本加成单独定价，成本只是下限。
-3. 免费增值必须设限制点，且限制点与升级理由一致。
-4. 按效果计费只在归因清晰时使用。
-5. 模型变更必须评估存量客户影响。
+A B2B document portal evaluates four models: cost-plus at $4/user would underprice large firms; competitor flat $19/workspace matches market but undercharges heavy usage; usage-based at $0.02/document scares light users; selected model: platform fee $29/month plus $0.15 per active client beyond 50, with a usage calculator. At 50 clients monthly revenue is $29; at 200 clients it is $29 + 150 x $0.15 = $51.50; at 1,000 clients $171.50. Modelling 10th/50th/90th percentile clients (20, 90, 300): revenue $29, $35, $66.50; average cost to serve per active client $0.04, margin stays above 80% at the 90th percentile.
 
-## 自检清单
+## Common Misjudgments
 
-- 已确认客户使用方式（一次性、持续、按量）
-- 已确认客户衡量价值的方式
-- 选型有判据，不是凭感觉
-- 已对照常见错误逐条排查
-- 免费档限制点与升级理由一致
-- 按效果计费已确认归因可行
-- 模型变更的存量影响已评估
+1. Copying competitor prices without comparing segments. A competitor may target smaller teams or include different features; price alone is not comparable.
+2. Choosing cost-plus for a highly differentiated product. It leaves most willingness-to-pay on the table; value or market-based models capture more.
+3. Launching usage pricing with no cap or alerts. Surprise bills cause churn and disputes; provide estimate, alerts at 50/80/100% and a hard cap option.
+4. Mixing three or more billing dimensions in one public tier. Buyers cannot forecast cost; simplify to one primary metric with one scaling dimension.
+5. Using freemium with a free tier that solves the whole job. Nobody upgrades; the boundary must leave a real growth or governance constraint.
+6. Testing only average usage. Heavy and light segments cross-subsidize or churn; model percentile cases.
+7. Changing the pricing model without migrating existing customers. A clear grandfathering and notice plan is part of the model design, not an afterthought.

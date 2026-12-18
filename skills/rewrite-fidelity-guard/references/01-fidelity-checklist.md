@@ -1,107 +1,35 @@
-# 保真核对清单
+# Seven-Category Fidelity Checklist
 
-> 七类核对项，逐条过。**每一类都必须给结论**，写「不适用」也要写。
-> 判定只有三态：一致、偏离、不适用。没有「大概一致」。
+## Evidence
 
-## 一、数字
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| Fidelity checklist rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Seven categories, diff set, verification table | Verified (package internal) | 2026-12-18 |
+| 02-disclosure-template.md, 03-math-units-and-terminology.md, 04-diff-log-and-reviewer-response.md in this skill | v1.1 | 银橙AI | 2026-12-18 | Disclosure format, math/terms, diff log | Verified (package internal) | 2026-12-18 |
+| Fidelity fixture | package example | 银橙AI | 2026-12-18 | Methods paragraph rewrite audit | Illustrative fixture | 2026-12-18 |
 
-| 核对什么 | 常见偏离 | 处置 |
-|---|---|---|
-| 数值本身 | 340 毫秒写成 430 毫秒 | 回退，改回原值 |
-| 数值精度 | 0.75 写成 0.8 | 回退，保留原精度 |
-| 百分比与基数 | 35% 未说明是占总样本还是占实验组 | 补上基数，不改变原意 |
-| 范围表述 | 「五百以上」改成「五百左右」 | 回退，范围词不可替换 |
-| 样本量 | 两个班写成若干班 | 回退，样本量必须精确 |
+## 1. Seven categories
 
-数字是硬伤里最硬的一类。**改写语句可以，改写数字不行**，没有例外。
+Check every rewrite against the source in this order: **(1) numbers**: values, dates, percentages, ranges, sample sizes; **(2) units and dimensions**: unit labels, conversions, per-time-period basis, currency; **(3) formulas and symbols**: equations, variable names, subscripts, signs, operators; **(4) technical terms**: terminology, acronyms, defined terms, proper nouns; **(5) citations and references**: author/year, page, DOI/URL, citation placement; **(6) figure/table numbering**: cross-references match exhibit numbers; **(7) conclusion direction**: claims, qualifiers, comparison direction and strength. For each item record `match`, `deviation` or `not applicable` with a short note; a deviation needs explanation and user decision.
 
-## 二、单位与量纲
+## 2. Diff set and severity
 
-| 核对什么 | 常见偏离 |
-|---|---|
-| 单位符号 | 毫秒改成秒，毫米改成厘米 |
-| 单位与数值是否分离 | 「190 毫秒」被拆成「190」，单位丢失 |
-| 复合单位 | 千字每小时这类复合单位被改写 |
-| 单位统一 | 全文原本统一为毫米，改写后混入厘米 |
+List every changed item in the diff set: before, after, category, location and reason. Classify severity: critical (changes meaning, number, direction or citation identity), major (alters technical precision or quantifier), minor (stylistic wording with same meaning), note (punctuation). Critical and major must be resolved or explicitly approved before delivery; minor and note items may be summarized by count.
 
-## 三、公式与符号
+## 3. Verification table format
 
-| 核对什么 | 判据 |
-|---|---|
-| 公式本体 | 逐字符比对，上下标与括号不放过 |
-| 变量命名 | 全篇同一变量不得在改写段里换名 |
-| 符号体系 | 希腊字母、斜体、粗体用法保持一致 |
-| 编号 | 公式编号顺序与正文引用对应 |
+Use a table with columns: category, source item, rewritten item, status (`match`/`deviation`/`not applicable`), evidence/location, action. Do not mark a category as "match" without comparing the actual source and rewrite; "not applicable" must state why (for example, "no equations in source"). Run the checklist twice: once by the rewriter right after editing, once by a second reader or after a break, focusing on critical items.
 
-公式密集段落（难度系数 2.0）本来就排在改写队列末尾，原因就在这里：动它的收益低，风险高。
+## Worked Example
 
-## 四、专业术语
+Source methods paragraph: "Samples were collected from 120 participants (60 per group) over 14 days; the response rate was 72.5%." Rewrite: "We recruited 120 participants (60 in each group) and collected responses over two weeks; 87 participants responded (72.5%)." Check: numbers 120, 60 per group, 72.5%, 87 (120 x 72.5% = 87) all match; unit "14 days" became "two weeks" (match); no formula; terms "participants", "groups" unchanged; no citation; no figure reference; conclusion direction unchanged ("collected"). One deviation: "we recruited" introduces first-person voice not present in source, classified minor style; user approved. Verification table has 7 rows: 5 match, 1 match with unit restatement, 1 minor deviation approved.
 
-| 核对什么 | 判据 |
-|---|---|
-| 术语本体 | 学科术语原样保留，不做同义替换 |
-| 自建名称 | 模型名、模块名、系统名、表名一处不改 |
-| 首次出现 | 术语首次出现处是否仍有定义或全称 |
-| 缩写一致 | 缩写与全称的对应关系全篇统一 |
+## Common Misjudgments
 
-术语被换掉是改写里最常见的失误，因为换词看起来最像「改写」。判定方法很简单：**把原文术语表和改写稿术语表做集合比较，差集必须为空**。
-
-## 五、引用与文献
-
-| 核对什么 | 常见偏离 |
-|---|---|
-| 上标编号 | 改写时删句导致编号缺失或重复 |
-| 作者年份 | 「张三（2023）」被改成「有研究指出」 |
-| 引用位置 | 引用从支持句挪到了不支持它的句子后面 |
-| 文献数量 | 改写后引用条数减少 |
-
-第三条最隐蔽：句子改写了，引用还在原位，但新句子已经不支撑那个结论。核对时要读一遍「引用所在句是否还支持被引文献」。
-
-## 六、图表编号
-
-| 核对什么 | 判据 |
-|---|---|
-| 编号连续性 | 图 3-1、图 3-2 不跳号不重复 |
-| 正文引用 | 每个「如图所示」都能对上存在的图 |
-| 图表标题 | 标题未被改写导致与内容不符 |
-| 跨章节引用 | 第 4 章引用图 3-1 时编号仍然正确 |
-
-## 七、结论方向
-
-| 核对什么 | 判据 |
-|---|---|
-| 强弱程度 | 「显著提升」不得改成「有所改善」，反之亦然 |
-| 条件限定 | 原本有条件限定的结论不得改成无条件 |
-| 正负方向 | 正相关不得改成相关 |
-| 不利结果 | 原文承认的局限不得删除 |
-
-这一类的偏离比错字严重得多，因为它改变的是论文的主张。
-
-## 八、差集清点
-
-把原文切成信息单元（一个判断、一个数据、一个条件算一个），逐个在改写稿里找对应。找不到的写下落：
-
-| 去向 | 说明 | 是否可接受 |
-|---|---|---|
-| 删于套话 | 原本就是不承载信息的组织句 | 可接受 |
-| 并入他段 | 内容仍在，位置变了 | 可接受，需注明 |
-| 被误删 | 内容有信息但改写时丢了 | 不可接受，必须补回 |
-
-**「被误删」计数必须为零**，这是本节唯一的硬指标。
-
-## 九、核对表的写法
-
-固定七行加一行合计，每行三列：
-
-| 类别 | 结果 | 说明 |
-|---|---|---|
-| 数字 | 一致 | 全部数值与原文相同 |
-| 单位与量纲 | 一致 | 无单位丢失 |
-| 公式与符号 | 不适用 | 本段无公式 |
-| 专业术语 | 一致 | 术语集合差集为空 |
-| 引用与文献 | 偏离 | 上标 3 处的引用句已改写，需复核支撑关系 |
-| 图表编号 | 不适用 | 本段无图表 |
-| 结论方向 | 一致 | 强弱程度未变 |
-| 差集合计 | 被误删 0 处 | 通过 |
-
-有一项标「偏离」就不能写「核对通过」，要写「除引用支撑关系待复核外，其余一致」，把话说准。
+1. Checking only numbers and ignoring term precision. Replacing a technical term with a near-synonym can change meaning in medical, legal or engineering text.
+2. Converting units silently. If 14 days becomes two weeks, note the conversion; if a rate changes basis, recalculate throughout.
+3. Treating 87/120 = 72.5% as a new fact. Derived values should be labeled derived and checked against source; if they conflict, find the source of the discrepancy.
+4. Marking a category "not applicable" without checking. A paragraph may contain a citation or table reference you missed; state why it is not applicable.
+5. Summarizing deviations without locations. The user cannot verify or decide without the exact sentence; include section and paragraph/line.
+6. Treating a qualifier change as stylistic. "May be associated with" to "causes" is a critical change in claim strength, not a minor edit.
+7. Running the checklist only by the rewriter. Authors overlook their own changes; a second pass or reading against the source side-by-side catches more.

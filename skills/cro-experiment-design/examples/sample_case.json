@@ -1,28 +1,36 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
+  "project": "checkout annual-default experiment",
+  "basis": "Baseline from last 28 days of checkout events; sample formula alpha 0.05, power 0.80",
   "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+    "Friction evidence tied to checkout drop-off",
+    "Hypothesis changes one variable only",
+    "Sample size and duration computed from baseline and MDE",
+    "Stopping rule and guardrails fixed before launch"
   ],
   "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
+    "Baseline checkout completion 5.0%; 5,040 daily visitors",
+    "Required 13,905 per arm after 5% buffer; 7-day minimum cycle"
   ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "conclusion": "Launch the annual-default variant for 7 days with checkout error rate and revenue per visitor as guardrails",
+  "hypothesis": "Because 41% of monthly visitors choose monthly billing and churn at 6.8% monthly, making annual billing the visual default will raise annual-plan share of new paid subscriptions from 59% to 65% in 14 days without raising checkout abandonment above 32%",
+  "primary_metric": "Annual-plan share of new paid subscriptions within 14 days",
+  "baseline_pct": 59.0,
+  "mde_pp": 6.0,
+  "sample_per_arm": 2100,
+  "duration_days": 7,
+  "guardrails": [
+    "Checkout abandonment stays at or below 32%",
+    "Refund rate does not rise more than 0.3 pp"
+  ],
+  "decision_rule": "Ship if annual share rises 4 pp or more with guardrails intact; iterate if 1-4 pp; stop if negative or guardrail breach",
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "New visitors only; existing customers excluded",
+    "7-day minimum cycle accepted for this high-traffic page"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "Experiment card",
+    "Sample-size derivation",
+    "Result interpretation plan",
+    "Ramp checklist"
   ]
 }

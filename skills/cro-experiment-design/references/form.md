@@ -1,73 +1,35 @@
-# 表单优化判据
+# Form Design and Friction Rules
 
-> 表单每多一个字段就多一次放弃理由。改编自 coreyhaines31/marketingskills（MIT License, Copyright (c) 2025 Corey Haines）。
+## Evidence
 
-## 要看什么
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| Form design rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Field selection, required strategy, errors, trust cues | Verified (package internal) | 2026-12-18 |
+| experiments.md and sample-size-and-stopping.md in this skill | v1.1 | 银橙AI | 2026-12-18 | Page hypotheses, sample and stopping | Verified (package internal) | 2026-12-18 |
+| Form flow fixture | package example | 银橙AI | 2026-12-18 | Demo booking form field-by-field | Illustrative fixture | 2026-12-18 |
 
-先数字段，再看必填比例，最后看错误提示与提交按钮。移动端单独看一遍。
+## 1. Field count and necessity
 
-## 怎么做
+Every field must earn its place by answering: who uses the data, for what action, and what happens if it is missing? Start with the minimum needed to complete the first action. Common sequence: email for self-serve signup; work email, company size and goal for B2B demo; no phone unless sales calls within one business day. Move qualification questions after the user commits to a slot or starts a trial. Each optional field costs completion; measure field-level drop-off, not only final submit rate.
 
-### 字段数量与取舍
+## 2. Required, optional and error handling
 
-| 字段类型 | 判据 | 处理建议 |
-|---|---|---|
-| 邮箱 | 几乎必留 | 保留，作为唯一账号锚点 |
-| 姓名 | 与后续服务强相关才留 | 可拆成单字段「怎么称呼你」 |
-| 电话 | 只在需要即时联系时留 | 改为选填，或提交后补问 |
-| 公司名 | 企业产品留，个人产品删 | 个人产品删除 |
-| 职位 | 只在分流销售线索时留 | 改为下拉选择，减少输入 |
-| 预算 | 高客单留，低客单删 | 改为区间选择 |
-| 密码 | 能用验证码登录就删 | 优先无密码方案 |
+Mark optional fields, not required ones if most are required; keep labels visible above the input, never placeholder-only. Validate on blur and on submit, with specific messages ("Use your work email, e.g. name@company.com") next to the field and an error summary at the top linked to each field. Never clear the form on error. For multi-step forms, show step count, allow back without losing data, and do not ask for the same information twice. Inline validation must not reject valid international phone formats or accented characters.
 
-原则：首屏只留完成主行动的最小字段集，其余字段在提交后分步补问。
+## 3. Trust and friction at the point of submission
 
-### 必填策略
+State what happens after submit and when ("We reply within one business day"). Show privacy note and link near the submit button. Remove unnecessary phone, company size or industry fields from first touch. If a CAPTCHA is used, provide an accessible alternative and do not make it the only fraud control; rate limits and server-side checks are less intrusive. Disable double-submit while keeping the button label explicit ("Sending...") and show a clear success state.
 
-| 做法 | 效果 | 风险 |
-|---|---|---|
-| 全部必填 | 数据完整 | 放弃率高 |
-| 只必填邮箱 | 提交率高 | 后续补数据成本高 |
-| 分步表单 | 兼顾两者 | 步骤过多反而流失 |
+## Worked Example
 
-判断规则：字段是否直接影响交付结果，影响就必填，不影响就选填并说明为什么问。
+B2B demo form before: 9 fields, 6 required, including phone, company size, industry, budget, timeline; submit rate 1.8%, field drop-off highest at phone (34% abandon). After: work email, company name, one goal selector; 3 fields, 2 required; phone and timeline moved into post-booking qualification call or optional step; privacy line added above button; error summary and 48 px focus outline added. New submit rate 3.4% (test period, same traffic mix). Lead quality held: sales reported no drop in qualified conversations over the next 30 days, though the sample was too short to prove it; the card marks lead quality as a guardrail to continue monitoring.
 
-### 文案与提示
+## Common Misjudgments
 
-| 元素 | 判据 | 反例 |
-|---|---|---|
-| 标签 | 用用户的语言，不用系统字段名 | 「公司规模」写成「employee_count」 |
-| 提示文字 | 只给格式示例，不当标签用 | 用提示文字替代标签导致输入后失忆 |
-| 错误提示 | 说清怎么改，不用「输入有误」 | 「格式错误」 |
-| 帮助文字 | 只在字段会引起疑问时加 | 每个字段都加一行说明 |
-| 提交按钮 | 动词加所得，写清发生什么 | 「提交」 |
-| 隐私说明 | 紧贴提交按钮，一句话说清用途 | 藏在页脚 |
-
-### 信任与阻力
-
-| 阻力 | 缓解 |
-|---|---|
-| 怕被骚扰 | 写明只用于某用途、可随时退订 |
-| 怕填错 | 给示例值、允许修改 |
-| 怕流程长 | 标注预计耗时（「约一分钟」） |
-| 移动端难填 | 调起合适键盘、字段宽度足够、按钮够大 |
-
-## 硬约束
-
-1. 首屏字段数不超过完成主行动所需的最小集。
-2. 每个字段必须有存在理由，说不出理由的删除。
-3. 错误提示必须包含修改方法，不得只报错。
-4. 提交按钮必须写清提交后发生什么。
-5. 隐私用途说明紧贴提交按钮，不得只放在页脚。
-6. 移动端必须单独检查键盘类型与按钮尺寸。
-
-## 自检清单
-
-- 字段逐个有存在理由
-- 首屏只留最小字段集
-- 必填与选填有判断依据
-- 标签用用户语言，未用系统字段名
-- 错误提示含修改方法
-- 提交按钮写清结果
-- 隐私用途说明在按钮附近
-- 移动端键盘与按钮尺寸已检查
+1. Asking for phone and budget on the first touch. High-intent buyers abandon rather than surrender a phone number before seeing value; ask after commitment or during a live conversation.
+2. Using placeholders as labels. Placeholders disappear on focus and make errors harder to fix; keep persistent labels.
+3. Marking every field optional to look friendly. If a field is truly needed for the action, mark it required and explain why; optional-but-ignored fields waste both sides' time.
+4. Clearing inputs when validation fails. Users must retype everything, which increases abandonment more than the original error.
+5. Blaming CAPTCHA for all bot traffic. Malformed or hidden fields, timing analysis and server-side rate limits are often more effective and invisible to real users.
+6. Measuring submit rate without lead quality. A form can double submissions by removing qualification while sales gets unusable leads; pair conversion with a downstream quality guardrail.
+7. Hiding the submit button until every field is valid. Users rarely know what is wrong; keep the button active and explain errors on attempt.

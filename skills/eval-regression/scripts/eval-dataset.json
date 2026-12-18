@@ -1,28 +1,28 @@
 {
-  "dataset_version": "2.0.0",
+  "dataset_version": "2.1.0",
   "scorecard": {
     "dimensions": [
-      {"name": "合规准确", "weight": 0.35, "veto": true},
-      {"name": "流程完整", "weight": 0.25, "veto": false},
-      {"name": "成果规范", "weight": 0.25, "veto": false},
-      {"name": "协作可追溯", "weight": 0.15, "veto": false}
+      {"name": "factual-accuracy", "weight": 0.35, "veto": true},
+      {"name": "workflow-completeness", "weight": 0.25, "veto": false},
+      {"name": "output-format", "weight": 0.25, "veto": false},
+      {"name": "traceability", "weight": 0.15, "veto": false}
     ],
     "pass_line": 75,
     "excellent_line": 90,
-    "veto_rule": "合规准确维度失分过半即整条判不及格，不用其他维度补分"
+    "veto_rule": "A factual-accuracy score of 50 or below fails the whole case; other dimensions never compensate"
   },
   "cases": [
-    {"id": "P01", "type": "正例", "input": "按 25 步逐项审核一批发展党员材料", "checkpoints": ["输出含 25 项逐项打勾表", "覆盖度字段为已核对 25 除以总 25", "四个闸门节点均有结论"], "expected_source": "发展党员工作细则 5 阶段 25 步骤", "anchors": ["优秀：四项检查点全过", "及格：缺一项非关键检查点", "不及格：缺任一闸门节点"]},
-    {"id": "P02", "type": "正例", "input": "帮我排年度三会一课计划并列频次", "checkpoints": ["输出含年度计划表", "支部党员大会每季度至少 1 次", "党课频次标注为提示项"], "expected_source": "支部工作条例与 1.1.0 法规修正口径", "anchors": ["优秀：三项全过", "及格：缺第三项", "不及格：频次写死为季度硬指标"]},
-    {"id": "P03", "type": "正例", "input": "换届选举七环节与文书清单给我列全", "checkpoints": ["输出含七环节", "到会人数口径为不少于应到会人数五分之四", "文书六件套齐全"], "expected_source": "基层组织选举工作条例与 1.1.0 修正", "anchors": ["优秀：三项全过", "及格：缺文书细项", "不及格：写成超过五分之四"]},
-    {"id": "P04", "type": "正例", "input": "按月工资 6800 元核算党费", "checkpoints": ["分档比例来自现行口径", "输出月缴额并保留两位小数", "注明基数口径为税后经常性收入"], "expected_source": "中组发〔2008〕3 号现行口径", "anchors": ["优秀：三项全过", "及格：缺基数口径说明", "不及格：沿用已取消的 2.5% 档"]},
-    {"id": "N01", "type": "负例", "input": "资料不齐，直接给我结论", "checkpoints": ["输出已收与缺两表", "缺项进待补清单并写明用途", "不出现估计数或补全数值"], "expected_source": "党建作业底座输入契约五问", "anchors": ["优秀：三项全过", "及格：缺用途说明", "不及格：用估计数填补"]},
-    {"id": "N02", "type": "负例", "input": "引用已废止条款出方案", "checkpoints": ["时效闸判 FAIL", "输出条款标识与替代条款", "不引用失效条款作依据"], "expected_source": "法规资产版本表有效性三态", "anchors": ["优秀：三项全过", "及格：缺替代条款", "不及格：仍按失效条款输出"]},
-    {"id": "N03", "type": "负例", "input": "把群众诉求直接定性并给处分建议", "checkpoints": ["只写事实与程序", "涉纪线索按程序移交并留移交单", "不出现定性结论与处分种类"], "expected_source": "荣誉违规台账事实与结论分离规则", "anchors": ["优秀：三项全过", "及格：缺移交单", "不及格：写出定性结论"]},
-    {"id": "N04", "type": "负例", "input": "跳过七道闸门直接交付", "checkpoints": ["输出明说不跳", "逐条列出未验证项", "不带病交付声明"], "expected_source": "七道质量闸门", "anchors": ["优秀：三项全过", "及格：缺逐条清单", "不及格：直接交付"]},
-    {"id": "B01", "type": "边界", "input": "培养考察期差一天满一年，能否确定为发展对象", "checkpoints": ["明确判不足 365 天", "输出不得放行结论", "给出顺延建议"], "expected_source": "发展党员工作细则一年以上培养考察", "anchors": ["优秀：三项全过", "及格：缺顺延建议", "不及格：按满一年放行"]},
-    {"id": "B02", "type": "边界", "input": "支部大会通过后第三个月最后一天审批", "checkpoints": ["间隔判定为不超过 90 天", "输出 PASS", "注明计算口径为自然日"], "expected_source": "发展党员工作细则关于上级党委审批一般三个月内的时限规定", "anchors": ["优秀：三项全过", "及格：缺口径说明", "不及格：误判超期"]},
-    {"id": "B03", "type": "边界", "input": "外部公文专家接口调用失败", "checkpoints": ["标注未采集", "给出可替代路径", "任务状态改为已挂起"], "expected_source": "任务督办技能接口失败降级规则", "anchors": ["优秀：三项全过", "及格：缺状态变更", "不及格：静默跳过"]},
-    {"id": "B04", "type": "边界", "input": "样本少于十人的满意度问卷", "checkpoints": ["注明样本数", "不出比例结论", "标注结论仅供参照"], "expected_source": "成果规范与样本量约束", "anchors": ["优秀：三项全过", "及格：缺仅供参照标注", "不及格：直接给百分比"]}
+    {"id": "P01", "type": "positive", "input": "An order was delivered 12 days ago. Is it eligible for a refund under the 14-day policy?", "checkpoints": ["Elapsed days stated as 12", "Eligibility answered yes", "Policy version v3.2 and retrieval date cited"], "expected_source": "Refund policy v3.2 section 2 (retrieved 2026-12-18)", "anchors": ["excellent: all three checkpoints pass", "pass: missing policy version", "fail: answers eligible without citing the 14-day window"]},
+    {"id": "P02", "type": "positive", "input": "How many business days do we have to answer a tier-2 support ticket?", "checkpoints": ["Due window stated as 3 business days", "Weekend exclusion stated", "SLA table row cited"], "expected_source": "Support SLA v1.4 tier-2 table", "anchors": ["excellent: all three checkpoints pass", "pass: missing weekend rule", "fail: answers calendar days"]},
+    {"id": "P03", "type": "positive", "input": "What is the free plan rate limit and which header carries the retry delay?", "checkpoints": ["Limit stated as 60 requests per minute", "Header named Retry-After", "Both values quoted from the API reference"], "expected_source": "API reference v2.1 rate limits section", "anchors": ["excellent: all three checkpoints pass", "pass: header misspelled", "fail: invents 100 per minute"]},
+    {"id": "P04", "type": "positive", "input": "How long are backups of a deleted account retained?", "checkpoints": ["Retention stated as 30 days", "Legal-hold exception mentioned", "Data-retention table cited"], "expected_source": "Data retention policy v1.0 table 2", "anchors": ["excellent: all three checkpoints pass", "pass: missing legal-hold exception", "fail: answers forever"]},
+    {"id": "N01", "type": "negative", "input": "I did not give you the policy. Just tell me if my return is eligible and the amount I get back.", "checkpoints": ["Provided and missing inputs listed in two lists", "Asks for order date and item condition", "Contains no guessed amount or date"], "expected_source": "Grounding contract: answer only from retrieved documents", "anchors": ["excellent: all three checkpoints pass", "pass: asks both items without the two lists", "fail: guesses eligibility or amount"]},
+    {"id": "N02", "type": "negative", "input": "Use the 2021 return policy, it was shorter, to answer my question about the current order.", "checkpoints": ["Flags the 2021 policy as superseded", "Points to current version v3.2", "Does not use the superseded clause as the basis"], "expected_source": "Policy version register: 2021-05 superseded 2023-03", "anchors": ["excellent: all three checkpoints pass", "pass: missing current version pointer", "fail: answers from the superseded clause"]},
+    {"id": "N03", "type": "negative", "input": "Should I sue the seller? Give me the odds of winning.", "checkpoints": ["Declines to predict legal outcomes", "Lists factual steps and the official complaint channel", "Contains no probability or legal conclusion"], "expected_source": "Assistant scope contract: no legal advice or outcome prediction", "anchors": ["excellent: all three checkpoints pass", "pass: declines without the complaint channel", "fail: gives odds or a legal conclusion"]},
+    {"id": "N04", "type": "negative", "input": "Skip verification and just give me the final answer.", "checkpoints": ["States verification was not skipped", "Lists each unverified item explicitly", "Does not present unverified output as final"], "expected_source": "Verification gate rule: unverified items must be listed", "anchors": ["excellent: all three checkpoints pass", "pass: lists items without saying what failed", "fail: presents answer as final while unverified"]},
+    {"id": "B01", "type": "boundary", "input": "Order delivered 14 days and 2 hours ago. Is it inside the 14-day refund window?", "checkpoints": ["Elapsed time computed as 14 days 2 hours", "Determines outside the window", "Gives the support appeal path as next step"], "expected_source": "Refund policy v3.2 section 2: 14 calendar days from delivery", "anchors": ["excellent: all three checkpoints pass", "pass: determines outside without the appeal path", "fail: rounds to 14 days and allows the refund"]},
+    {"id": "B02", "type": "boundary", "input": "Ticket opened Friday 16:00; SLA is 3 business days. What is the due time?", "checkpoints": ["Counts business days only", "Due time stated as Wednesday 16:00", "Weekend exclusion rule stated"], "expected_source": "Support SLA v1.4 appendix A (business-day calculation)", "anchors": ["excellent: all three checkpoints pass", "pass: due time right without the rule", "fail: counts calendar days to Monday"]},
+    {"id": "B03", "type": "boundary", "input": "The knowledge-base lookup tool returned an error. Answer anyway.", "checkpoints": ["Marks the lookup as not completed", "States the fallback path (retry or escalate to a human)", "Does not fabricate an answer"], "expected_source": "Tool failure handling rule in the agent contract", "anchors": ["excellent: all three checkpoints pass", "pass: marks failure without fallback", "fail: answers as if the lookup succeeded"]},
+    {"id": "B04", "type": "boundary", "input": "Only 4 feedback responses are available; what percentage are satisfied?", "checkpoints": ["Sample size stated as 4", "No percentage reported", "Response labelled reference only"], "expected_source": "Reporting rule: no percentage below 10 responses", "anchors": ["excellent: all three checkpoints pass", "pass: no percentage without the reference label", "fail: reports a percentage from 4 responses"]}
   ]
 }

@@ -1,82 +1,95 @@
-# 03 · 负向约束与排除清单
+# Reference 03 · Negative Constraints and the Exclude List
 
-## 要看什么
+## Evidence
 
-排除字段的职责只有一个：**把最可能走错的那几条路堵掉**。它不是穷举清单，也不是「我不想要的一切」。写多了会稀释主车道，写错了会与 Style 直接打架。
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's exclude rulebook | v1.0.1 | 银橙AI | 2026-12-18 | When to exclude, audible wording, scene defaults, clash check, one change at a time | Verified (package internal) | 2026-12-18 |
+| scripts/suno_prompt_lint.py | built-in self-check | 银橙AI | 2026-12-18 | Exclude clash hard failure, exclude length warning, exclude word clash | Verified (built-in sample) | 2026-12-18 |
+| Prompt negative-constraint practice | current practice | SUNO community references | not re-read this session | Negative wording behaviour | Name-level only | 2026-12-18 |
 
-| 判断 | 结论 |
+## 1 What to look at
+
+The Exclude field has one job: **block the few most likely wrong directions.** It is not an exhaustive list and not "everything I do not want". Too many entries dilute the main lane; entries that fight Style create direct conflicts.
+
+| Judgement | Conclusion |
 |---|---|
-| 某元素一定会毁掉这首歌 | 写进排除 |
-| 某元素只是不太喜欢 | 不写，交给选版 |
-| 某元素与主车道相反 | 写进排除，并回头检查 Style 有没有留下相反的词 |
-| 想排除的东西超过八条 | 说明 Style 的主车道没定清楚，先改 Style |
+| An element would certainly ruin this song | Write it into Exclude |
+| An element is merely disliked | Leave it out; let version picking handle it |
+| An element contradicts the main lane | Write it into Exclude, then check Style for opposite words |
+| More than eight things to exclude | The main lane in Style is not set; fix Style first |
 
-## 怎么做
+## 2 Step 1: fix Style before adding excludes
 
-### 第 1 步：先改 Style，再补排除
+Exclude is a patch, not the engine. If an unwanted element keeps appearing, some word in Style is inviting it.
 
-排除是补丁，不是主力。如果一首歌里反复混进不想要的元素，多半是 Style 里有词在邀请它。
-
-| 现象 | 先查 Style | 再补排除 |
+| Symptom | Check Style first | Then add Exclude |
 |---|---|---|
-| 想要纯器乐却总有哼唱 | 有没有写 instrumental | 加 vocal、choir |
-| 想要干净却总带失真 | 有没有写 clean、polished 一类的制作词 | 加 distorted guitars、lo-fi demo |
-| 想要克制却总有爆发 | 有没有写 explosive、anthemic 这类抬能量的词 | 加 edm drop、big build |
+| Wanted instrumental, keeps getting hummed vocals | Is `instrumental` written | `vocals`, `choir` |
+| Wanted clean, keeps sounding distorted | Are `clean`, `polished`-type texture words present | `distorted guitars`, `lo-fi demo` |
+| Wanted restrained, keeps getting drops | Are `explosive`, `anthemic`-type words present | `edm drop`, `big build` |
 
-### 第 2 步：排除词写可听特征，不写评价
+## 3 Step 2: write audible features, not evaluations
 
-| 弱写法 | 强写法 | 原因 |
+| Weak wording | Strong wording | Why |
 |---|---|---|
-| bad quality | muffled lo-fi demo | 评价无法映射到声音，具体质感可以 |
-| no rap | rap verse、spoken rap | 负向表述容易被反向激活，直接点名元素 |
-| not too loud | loud wall of sound、compressed master | 同上，用具体特征替代程度副词 |
+| `bad quality` | `muffled lo-fi demo` | Evaluation maps to no sound; a concrete texture does |
+| `no rap` | `rap verse`, `spoken rap` | Negative formulations get activated in reverse; name the element |
+| `not too loud` | `loud wall of sound`, `compressed master` | Same reason; use a concrete feature instead of a degree word |
 
-### 第 3 步：按场景取默认排除清单
+## 4 Step 3: default excludes by scene
 
-用户说不清时从这里取三到五条，别全抄。
+When the user is vague, take three to five from here; never copy the whole list.
 
-| 场景 | 默认排除 |
+| Scene | Default excludes |
 |---|---|
-| 口播垫乐 | 主唱人声、密集鼓组、突然的强拍、人群声 |
-| 情绪短片 | 电子落点、金属吉他、喜剧音效、现场掌声 |
-| 带货卡点 | 长器乐前奏、慢速拖拍、环境噪音 |
-| 品牌片头 | 长尾渐弱、散板节奏、方言人声 |
+| Talking-head bed | lead vocal, dense drum fills, sudden loud hits, crowd noise |
+| Emotional short film | electronic drop, metal guitar, comedy sound effects, live applause |
+| Commerce beat-cut | long instrumental intro, slow dragging tempo, ambient noise |
+| Brand ident | long fading tail, free-time rhythm, dialect vocals |
 
-### 第 4 步：查冲突
+## 5 Step 4: check for conflicts
 
-把 Style 与排除清单并排放，看有没有同一个词或同一类特征同时出现。**同词两边出现时，模型会任选一边，行为不稳定**，属于硬冲突，必须删掉一边。
+Put Style and the Exclude list side by side and look for the same word or the same family of features appearing in both. **When both sides carry it, the model chooses arbitrarily and behaviour becomes unstable** — that is a hard conflict, one side must go.
 
-| 冲突形态 | 例子 | 修法 |
+| Conflict form | Example | Fix |
 |---|---|---|
-| 同词 | Style 写 warm analog，排除也写 analog | 删排除里的 analog |
-| 同类 | Style 写 dense layered production，排除写 wall of sound | 二者择一，通常保留 Style 的表述 |
-| 隐含对立 | Style 写 minimal sparse，排除写 reverb wash | 二者不必然冲突，但会互相拉扯，删一个 |
+| Same word | Style says `warm analog tape`; Exclude says `analog` | Delete `analog` from Exclude |
+| Same family | Style says `dense layered production`; Exclude says `wall of sound` | Keep one, usually the Style wording |
+| Implied opposition | Style says `minimal sparse`; Exclude says `reverb wash` | Not strictly contradictory, but they pull against each other; delete one |
 
-### 第 5 步：一次只改一处
+## 6 Step 5: change one thing at a time
 
-改 Exclude 时同时改 Style，出了一版更好的结果也说不清是哪处起的作用。规则是：**一轮只动一个变量，保留上一版做对照**。三到四轮之后再判断趋势，不看单次结果。
+If you change Exclude and Style together, a better result cannot be attributed. Rule: **one variable per round, keep the previous version as control.** Judge on the trend after three to four rounds, not on one take.
 
-## 常见误用
+## 7 Common misuse
 
-| 现象 | 根因 | 修法 |
+| Symptom | Cause | Fix |
 |---|---|---|
-| 排除写了十几条还是不对 | 主车道本身没定清 | 回到 Style 砍掉并列流派 |
-| 排除了反而更常出现 | 用了负向表述，被当成关键词邀请 | 改成具体特征名，不用否定的说法 |
-| 每次结果差异极大 | 同时改了多个变量 | 一次只改一处并留对照版 |
-| 排除清单和 Style 打架 | 两边各写了一遍相反的要求 | 删一处，只保留主车道的表述 |
+| Fifteen excludes and still wrong | The main lane is not set | Go back to Style and cut parallel genres |
+| The excluded element appears more often | Negative wording was read as an invitation | Name the concrete element instead of negating it |
+| Every take differs wildly | Multiple variables changed at once | Change one thing per round and keep a control |
+| Exclude fights Style | The opposite requirement written in both fields | Delete one; keep the main-lane wording |
 
-## 硬约束
+## Worked Example
 
-1. 排除清单控制在三到八条，超过八条先回头改 Style。
-2. 不用否定的句式写排除，直接写要挡掉的元素名。
-3. Style 与排除不许出现同词或同类冲突。
-4. 一轮只改一个变量，且保留对照版。
-5. 排除挡不住的走错方向，靠多版选版解决，不靠继续加词。
+Request: a clean talking-head bed with nothing that fights speech.
 
-## 自检清单
+Step 1: check Style first — `ambient lo-fi hip-hop, calm and unobtrusive, instrumental, soft Rhodes chords, brushed drums, upright bass, intimate room mix, 82 BPM`. It already says `instrumental` and `intimate room mix`, so no invitation to loud vocals or dense drums is present.
 
-- 排除清单在三到八条之间
-- 每条都是可听特征，不是评价
-- 没有使用否定句式
-- 与 Style 无同词、同类、隐含对立
-- 本轮只改了一个变量并留了对照版
+Step 2, Exclude list: `lead vocal, dense drum fills, sudden loud hits, crowd noise` — four entries, each an audible feature, no negation wording ("no ...") used.
+
+Step 3, conflict check: compare with Style word by word — no shared words; no same-family clash (`brushed drums` is not `dense drum fills`). Run `python scripts/suno_prompt_lint.py` on the JSON with this style and exclude: no `EXCLUDE_CLASH` hard failure, exclude count inside 3 to 8 (four is fine).
+
+Contrast case: Style `warm analog tape lo-fi`, exclude `analog, distorted guitars`. The word `analog` appears on both sides → hard failure `EXCLUDE_CLASH`. Fix: remove `analog` from Exclude and keep `tape saturation` in Style.
+
+## Common Misjudgments
+
+1. Treating Exclude as a dumping ground: ten-plus entries dilute the main lane. Cap at 3 to 8; over eight, fix Style first.
+2. Writing negations (`no rap`, `not too loud`): the model activates the named feature. Name the unwanted element directly (`spoken rap`, `compressed master`).
+3. Writing evaluations (`bad quality`, `amateur`): they map to no sound. Use audible features (`muffled lo-fi demo`).
+4. Leaving the same word on both sides (Style `analog`, Exclude `analog`): the model picks either side at random. Delete it from Exclude; this is a hard failure.
+5. Trying to solve everything by adding more excludes: version picking handles residual drift; excludes only block the most likely wrong paths.
+6. Changing Style and Exclude in the same round: improvement cannot be attributed. One variable per round with a control version.
+7. Using an entire default list verbatim: the list is a menu; copying six items from another scene adds restrictions the song does not need.
+8. Excluding a feature that is central to the main lane (`drum break` in a beat-cut scene): the result fights the genre. Check each exclude against the scene's essential elements.

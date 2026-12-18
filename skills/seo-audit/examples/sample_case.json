@@ -1,28 +1,67 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
+  "project": "b2b saas sample audit",
+  "basis": "10-page sample, crawl 2026-12-18, GSC unavailable; technical rulebook v1.0.2",
   "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+    "Indexability gate checked on sample",
+    "Template issues grouped",
+    "Titles unique on indexable pages",
+    "Fix list prioritized P0-P2"
   ],
   "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
+    "8/10 sample pages indexable; 2 noindexed staging flags",
+    "Two indexable article pages share identical title"
   ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "conclusion": "Fix noindex flags and duplicate titles first; re-audit same 10 pages in two weeks",
+  "pages": [
+    {
+      "url": "https://example.com/",
+      "indexable": true,
+      "title": "Example - Project tracking for small teams",
+      "canonical": "https://example.com/"
+    },
+    {
+      "url": "https://example.com/pricing/",
+      "indexable": true,
+      "title": "Pricing and plans - Example",
+      "canonical": "https://example.com/pricing/"
+    },
+    {
+      "url": "https://example.com/blog/a/",
+      "indexable": true,
+      "title": "How to run a weekly client update",
+      "canonical": "https://example.com/blog/a/"
+    },
+    {
+      "url": "https://example.com/blog/b/",
+      "indexable": true,
+      "title": "Client update checklist for agencies",
+      "canonical": "https://example.com/blog/b/"
+    }
+  ],
+  "issues": [
+    {
+      "code": "SEO-01",
+      "severity": "P0",
+      "target": "/lp/staging-preview/ noindex flag left on"
+    },
+    {
+      "code": "SEO-05",
+      "severity": "P1",
+      "target": "/pricing/ meta description missing"
+    },
+    {
+      "code": "SEO-08",
+      "severity": "P2",
+      "target": "/blog/ images missing alt"
+    }
+  ],
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "Sample of four representative URLs used in this fixture"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "Indexability gate table",
+    "Issue list",
+    "Rewrite plan",
+    "Re-audit checklist"
   ]
 }

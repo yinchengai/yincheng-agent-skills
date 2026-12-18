@@ -1,77 +1,35 @@
-# 跨引擎导入规格对照
+# Cross-Engine Import Reference
 
-> 同一套资产进不同引擎，**尺寸与格式不用改，导入设置必须改**。本文件只写"设置"和"差异"，具体菜单路径以对应引擎版本的官方文档为准。
+## Evidence
 
-## 一、先做与引擎无关的三件事
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| Engine import rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Engine-neutral rules, 2D/3D/UI/animation import, checklists | Verified (package internal) | 2026-12-18 |
+| platform-export-matrix.md and handoff-acceptance-checklist.md in this skill | v1.1 | 银橙AI | 2026-12-18 | Format/compression matrix, acceptance gates | Verified (package internal) | 2026-12-18 |
+| Import fixture | package example | 银橙AI | 2026-12-18 | Character export to Unity and Godot | Illustrative fixture | 2026-12-18 |
 
-1. **尺寸与格式定稿**：2 的幂、透明底、命名、版本号，这些与引擎无关，进任何引擎都一样。
-2. **资产分类定稿**：贴图 / 精灵 / 图集 / UI 九宫格 / 模型 / 材质，先分类再谈导入。
-3. **单位与轴向定稿**：1 单位 = 1 米（或厘米，但要全项目统一）、Y-up 还是 Z-up、前向轴。**这一项定错，所有 3D 资产都要重导。**
+## 1. Three engine-neutral rules first
 
-## 二、2D 贴图与精灵
+Before any engine-specific switch, enforce three things: source units and axis are recorded, scale and rotation are applied in the DCC file, and material/texture names follow the project convention. Engine differences are handled at import or by an import preset, not by fixing the source differently for each engine. A model that leaves the DCC with unapplied transforms cannot be validated across targets.
 
-| 项 | Unity | Unreal | Godot | Cocos Creator |
-|---|---|---|---|---|
-| 纹理类型 | Texture Type = Sprite (2D and UI) | Texture2D（UI 用 Slate/UMG 贴图） | 直接导入为 Texture2D，2D 项目用 Sprite2D | Texture Type = sprite-frame |
-| 压缩 | 平台相关（ASTC / ETC2）在 Platform 覆盖页设置 | 按平台设置（Android ASTC / iOS ASTC） | 导入面板 Compress Mode | 图集与纹理压缩在构建面板按平台设置 |
-| sRGB | 勾 sRGB (Color Texture) | 勾 sRGB | 勾 sRGB（源是颜色图时） | 有 sRGB 选项，颜色图勾选 |
-| Mipmap | UI 关闭；3D 场景贴图开启 | UI 关闭；3D 开启 | UI 关闭 | UI 关闭 |
-| 过滤 | Point（像素风）/ Bilinear（手绘） | Filter 同左 | 项目设置里 Default Texture Filter | 纹理 Filter Mode |
-| 九宫格 | Sprite Editor 设 Border | 无原生九宫格，用材质或 UMG Border | NinePatchRect（StyleBoxTexture 设边距） | Sprite 组件 + Sliced |
-| 图集 | Sprite Atlas | 无统一图集，靠材质合并或 Virtual Texture | AtlasTexture | 自动图集（Auto Atlas） |
+## 2. 2D and UI import
 
-**像素风通用要求**：Point 过滤 + 关闭 mipmap + 关闭压缩（或无损）+ 整数缩放，四条全中才不会糊。
+For 2D sprites, agree on pixels-per-unit, pivot, filter (point or bilinear), compression format and atlas padding. Keep UI source art at 1x and 2x sizes; generate platform mipmaps only where needed. Fonts: include license, character set, size and fallback font; test missing glyphs for non-Latin text. Nine-slice or sliced sprites record border insets in the import sheet so padding is not compressed by atlas packing.
 
-## 三、3D 模型与材质
+## 3. 3D, animation and materials
 
-| 项 | Unity | Unreal | Godot | Cocos Creator |
-|---|---|---|---|---|
-| 单位 | 1 单位 = 1 米，导入 Scale Factor 保持 1 | 1 单位 = 1 厘米，模型需 ×100 或导入时改缩放 | 1 单位 = 1 米 | 按项目设置，注意缩放 |
-| 轴向 | Y-up，左手系 | Z-up，左手系 | Y-up，右手系 | Y-up |
-| 前向 | +Z | +X | -Z | -Z（视项目而定） |
-| 法线贴图 | OpenGL（Y+），可勾 Flip Green | DirectX（Y−），需翻转绿通道 | OpenGL | OpenGL |
-| 材质 | Standard / URP Lit / HDRP Lit | 母材质 + 实例 | StandardMaterial3D | 内置 PBR 材质 |
-| 通道打包 | Metallic=Smoothness(A) 常见 | ORM 常见 | ORM 常见 | 按材质属性映射 |
+3D model format depends on engine: FBX for Unity/Unreal, glTF preferred for Godot 4. Check axis and unit conversion on import; verify normal map convention; map material slots to shared engine materials rather than creating a new material per asset. Animations: keep clip names, frame rate, loop flag and events; root motion either enabled or disabled consistently. On import, test a character, a static prop and an environment tile before batching. For mobile/mini-game targets, also test package size and texture memory limits; some platforms cap per-package size or disallow runtime shader compilation.
 
-**口径**：法线绿通道翻转、单位缩放、轴向旋转这三件事，**在导入设置里解决，不要手动改模型**，否则下次重导又会错。
+## Worked Example
 
-## 四、UI 与字体
+Character `SK_Hero_A` exported once from the DCC as FBX (1 unit = 1 m, Y-up, scale applied) and glTF 2.0 for Godot 4. Unity imports FBX with OpenGL normals, one shared material `M_Hero_A`, clips `idle`, `run`, `attack_a` with events intact. Godot imports glTF with the same units and clip names; its import preset applies ETC2/ASTC. Unreal import uses the same FBX with Z-up conversion at import, no source rotation. Three-asset smoke test checks height 1.8 m, normal lighting direction, material slots and clip event names on all targets before batch import.
 
-| 项 | 通用要求 |
-|---|---|
-| 九宫格边距 | 四边数值写进资产清单，导入时逐个填，不靠记忆 |
-| 字体 | 动态字体优先；图片字只用于标题。字体文件需商用授权 |
-| 多语言 | 按最长语言排一次版；字体需覆盖目标语言字符集（含西里尔、日文假名） |
-| 适配 | 定设计分辨率 + 安全区，三种比例验证（16:9 / 19.5:9 / 4:3） |
+## Common Misjudgments
 
-## 五、动画与特效
-
-| 项 | 通用要求 |
-|---|---|
-| 序列帧 | 帧率与帧数写死；播放器关闭插值，避免"糊帧" |
-| 精灵表 | 行列与帧序写进规格，导入时按行列切分 |
-| 骨骼 | 导出格式与引擎匹配（部分引擎需插件），图集缩放一致 |
-| 粒子 | 粒子峰值与生命周期写进规格；不同引擎的默认重力与坐标系不同，需在引擎内校准一次 |
-
-## 六、小游戏与自研引擎的额外约束
-
-| 约束 | 说明 |
-|---|---|
-| 包体 | 首包大小有硬上限，首屏资源必须与控制流分离，其余走分包或远程 |
-| 纹理格式 | 平台支持的压缩格式固定，选错等于不压缩 |
-| 内存 | 低端机可用显存远低于标称，按 60% 打折做预算 |
-| 图集尺寸 | 单图集有上限（常见 2048），超了要拆 |
-| 音频与视频 | 不属于美术资产，但会挤占总包体预算，需一起算 |
-
-## 七、导入前通用检查表
-
-- 尺寸 2 的幂（或已说明为何不是）
-- 透明边已裁、四周无脏点
-- 命名与版本号符合规范
-- 同族画布比例一致，朝向统一
-- 单位 / 轴向 / 前向 / 原点已确认
-- 法线格式与目标引擎一致
-- 色彩空间逐张标注（sRGB / 线性）
-- 九宫格四边距、精灵表行列、帧率与帧数都写进清单
-- 已算过纹理内存与 draw call（见 `performance-budget.md`）
-- 标注哪些是 AI 生成、哪些需人工精修
+1. Exporting a rotated model to fix a Z-up engine. The 90-degree rotation gets baked into source data and breaks re-import elsewhere.
+2. Letting the importer auto-create one material per mesh. Shared materials become duplicated; draw calls grow even with atlased textures.
+3. Using pixel units without a pixels-per-unit convention for 2D. Sprites import at wildly different scales and pivots land off-center.
+4. Testing only on the primary engine. A second target reveals axis, compression or shader differences late; run the three-asset smoke test on every target.
+5. Forgetting font licensing and glyph coverage. A missing font or character set breaks the UI after handoff and can create legal exposure.
+6. Packing sliced UI sprites without preserving borders. Nine-slice edges distort when the atlas compresses or pads; record insets and use uncompressed or lossless for UI where needed.
+7. Assuming animation events survive every importer. Some pipelines drop or rename events; verify the event list after import and re-map if necessary.

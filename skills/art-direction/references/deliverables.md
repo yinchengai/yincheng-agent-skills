@@ -1,96 +1,104 @@
-# 交付物规范（Markdown 优先）
+# Deliverable Standards (Markdown First)
 
-> 默认交付物是 **Markdown 美术文档**，不是对话里的一段回复，也不是 PPT。PPT 属"确认后再做的动作"。
+## Evidence
 
-## 一、四类文档与命名
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's delivery rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Four document types, naming, required sections, chat summary, PPT confirmation | Verified (package internal) | 2026-12-18 |
+| scripts/verify_delivery.py | selftest 11 cases | 银橙AI | 2026-12-18 | Delivery JSON contract | Verified (selftest 11 pass) | 2026-12-18 |
+| references/ppt-module.md | v1.0.1 | 银橙AI | 2026-12-18 | PPT generation only after confirmation | Verified (package internal) | 2026-12-18 |
 
-| 文档 | 命名 | 什么时候出 |
+> The default deliverable is a **Markdown art document**, not a chat reply and not a PPT. PPT is an action taken only after confirmation.
+
+## 1 Four document types and naming
+
+| Document | File name | When produced |
 |---|---|---|
-| 美术风格提案 | `<项目名>-美术风格提案.md` | 入口 A 风格定调 |
-| 美术评审报告 | `<项目名>-美术评审报告.md` | 入口 C 评审 |
-| 美术资产清单 | `<项目名>-美术资产清单.md` | 入口 B 盘点、入口 D 产出前后 |
-| 美术规格与预算 | `<项目名>-美术规格与预算.md` | 入口 E 规格与预算 |
+| Art style proposal | `<project>-art-style-proposal.md` | Style setting |
+| Art review report | `<project>-art-review-report.md` | Review |
+| Art asset inventory | `<project>-art-asset-inventory.md` | Inventory; before and after production |
+| Art spec and budget | `<project>-art-spec-budget.md` | Spec and budget |
 
-- 项目名用中文项目名或代号，去掉空格与特殊字符；
-- 需要阶段性留版时加批次或日期后缀，例如第 2 批；
-- 文件名冲突时加序号区分，**不要覆盖已有文件**；
-- 默认存到当前工作区根目录，用户指定目录则用指定的。
+- Project name in Chinese or code name; strip spaces and special characters.
+- For staged versions add batch or date suffix, e.g. batch 2.
+- On filename conflict add an index; **never overwrite an existing file**.
+- Save to the workspace root by default, or the directory the user specifies.
 
-## 二、风格提案必含章节
+## 2 Required sections of the style proposal
 
-```markdown
-# 《项目名》美术风格提案
+```
+# <Project> Art Style Proposal
 
-> 版本 v1 ｜ 日期 YYYY-MM-DD ｜ 设计分辨率 720×1280 ｜ 目标平台与引擎
+> version v1 | date YYYY-MM-DD | design resolution 720x1280 | target platform and engine
 
-## 1. 风格锚点（逐字复用，生成时整段复制）
-## 2. 色彩板（色号 + 明度 + 用途）
-## 3. 明度阶梯与背景/主体分离要求
-## 4. 各资产类别的表现约定（角色 / 怪物 / 场景 / UI / 图标 / 特效 / 动画 / 3D）
-## 5. 禁忌清单
-## 6. 参考坐标（提取的是哪些结构特征）
-## 7. 第 1 批基准图产出计划（只出 1–2 张）
+## 1. Style anchor (reused verbatim, copy whole block when generating)
+## 2. Palette (hex + luminance + use)
+## 3. Luminance ladder and background/subject separation requirements
+## 4. Presentation conventions per asset category (character / monster / scene / UI / icon / VFX / animation / 3D)
+## 5. Taboo list
+## 6. Reference coordinates (which structural features were extracted)
+## 7. Batch 1 base-image plan (only 1-2 images)
 ```
 
-## 三、规格与预算文档必含章节
+## 3 Required sections of the spec and budget document
 
-```markdown
-# 《项目名》美术规格与预算
+```
+# <Project> Art Spec and Budget
 
-> 版本 v1 ｜ 日期 ｜ 目标引擎与版本 ｜ 机型档位
+> version v1 | date | target engine and version | device tier
 
-## 1. 动画规格（帧率 / 帧数 / 循环点 / 状态接口）
-## 2. 特效规格（贴图与叠加方式 / 粒子数 / 时长与节奏）
-## 3. 3D 规格（面数 / LOD / UV / 材质通道）
-## 4. 跨引擎导入设置表（Unity / Unreal / Godot / Cocos / 小游戏平台）
-## 5. 性能预算（纹理内存 / draw call / 包体）
-## 6. 待实测项（低端机型）
+## 1. Animation spec (fps / frame count / loop point / state interface)
+## 2. VFX spec (texture and blend mode / particle count / duration and rhythm)
+## 3. 3D spec (polygon count / LOD / UV / material channels)
+## 4. Cross-engine import settings table (Unity / Unreal / Godot / Cocos / minigame platform)
+## 5. Performance budget (texture memory / draw calls / package size)
+## 6. Items awaiting measurement (low-end devices)
 ```
 
-## 四、对话里回什么
+## 4 What to put in chat
 
-**不要把 .md 全文再贴一遍。** 交付时只给三块：
+**Do not paste the whole .md again.** Deliver exactly three blocks:
 
-1. 文件已生成 + 路径
-2. **简短摘要**：关键结论 3–5 条（含已确认 / 待定）
-3. **询问一次**：是否需要 PPT
+1. File generated + path.
+2. **Short summary**: three to five key conclusions (confirmed / pending).
+3. **Ask once**: whether a PPT is wanted.
 
-```text
-已生成：月夜瓜田-美术风格提案.md
+```
+Generated: moonlit-melon-field-art-style-proposal.md
 
-风格锚点：国风剪影 + 月夜高对比双色调 + Q 版三头身，左上主光、统一 3px 描边。
-关键结论：
-1. 色彩板 6 色已定，主体明度比背景高 2 档以上，缩略图可辨识；
-2. 角色只做朝右单方向，左向走代码镜像；独眼类怪物需左右各一版；
-3. 生成一律纯色底（#FF00FF），再 keyout 转透明底，双版本交付；
-4. 待定：瓦片是否需无缝拼接（影响场景批次的出图方式）。
+Style anchor: ink silhouette + high-contrast two-tone night palette + chibi three-head-tall, top-left key light, uniform 3px outline.
+Key conclusions:
+1. Palette of 6 colours settled; subject sits 2+ luminance steps above background, separable at thumbnail size.
+2. Characters drawn facing right only, left side mirrored in code; one-eyed monsters need both directions.
+3. Generation uses a solid background (#FF00FF) then keyout to transparent; both versions delivered.
+4. Pending: whether tiles must be seamless (affects how the scene batch is produced).
 
-需要我把这份提案做成 PPT 吗？（要 / 不要）
+Do you want this proposal turned into a PPT? (yes / no)
 ```
 
-## 五、PPT 只在确认后生成
+## 5 PPT is generated only after confirmation
 
-- 用户回答「要 / 可以 / 做成 PPT」→ 按 `ppt-module.md` 生成，**内容只复用已确认文档**
-- 用户未回答或说不需要 → **到此为止，不再追问第二次**
-- 用户主动提出「做成 PPT / 汇报 / 提案演示」→ 可直接生成
+- User answers "yes / ok / make a PPT" → follow `ppt-module.md`, **content reuses the confirmed document only**.
+- User does not answer or says no → **stop here; never ask a second time**.
+- User proactively asks for "a PPT / a deck / a proposal presentation" → may generate directly.
+- File name same as the .md with `.pptx`; same directory. The PPT default name follows `meta.doc_type`, aligned with the four document types: `风格提案` → `<project>-美术风格提案.pptx`, `评审报告` → `<project>-美术评审报告.pptx`, `资产清单` → `<project>-美术资产清单.pptx`, `规格与预算` → `<project>-美术规格与预算.pptx`. (These four literal values are the ones the bundled builder accepts; other values are rejected by its data validation.)
 
-命名同 .md，扩展名换 `.pptx`，放同一目录。**PPT 默认文件名由 `meta.doc_type` 决定，与四类文档对齐**：
+## Worked Example
 
-| `meta.doc_type` | 默认输出名 |
-|---|---|
-| `风格提案`（缺省） | `<项目名>-美术风格提案.pptx` |
-| `评审报告` | `<项目名>-美术评审报告.pptx` |
-| `资产清单` | `<项目名>-美术资产清单.pptx` |
-| `规格与预算` | `<项目名>-美术规格与预算.pptx` |
+Style proposal for the moonlit melon-field game, 2026-12-18.
 
-> 其他取值会被数据校验拦下并提示可用值。
+- File saved: `moonlit-melon-field-art-style-proposal.md` in workspace root (not overwritten; first version).
+- Top meta line present: version v1, date 2026-12-18, 720×1280 portrait, WeChat mini game.
+- Sections 1-7 all present; style anchor has eight fields including a four-item taboo list; palette has six hex colours with luminance bands; batch 1 plan lists one hero and one monster base image only.
+- Chat reply contains exactly the three blocks above: path, four summary lines, and one PPT question. When the user answered "not now", no second question was asked and no `.pptx` was produced.
 
-## 六、自检
+## Common Misjudgments
 
-- .md 已落盘（不是只在对话里输出）
-- 文件名符合命名规范，且未覆盖已有文件
-- 顶部有版本 / 日期 / 设计分辨率 / 目标平台与引擎元信息行
-- 风格提案含"禁忌"与"待定"两部分
-- 规格与预算文档含"待实测项"
-- 对话里只给摘要 + 路径，未重复贴全文
-- 询问了是否要 PPT，且只问一次
+1. Pasting the whole Markdown document into chat: the user asked for a file, not a wall of text. Reply with path + summary + one question.
+2. Writing the file only into the chat answer without saving: no deliverable exists. Save to disk first, then report the path.
+3. Asking about PPT more than once: it turns a confirmation into nagging. Ask once; stop on no or silence.
+4. Generating the PPT before confirmation: order violated. Markdown first; PPT only on yes.
+5. Overwriting an existing file with the same name: earlier versions are lost. Add an index or date suffix.
+6. Leaving out the version/date/resolution/platform meta line: two versions become indistinguishable. Include the meta line at the top.
+7. Omitting taboos or pending items from the proposal: later generation drifts and open questions get lost. Both sections are required.
+8. Sending an English filename that breaks the suffix convention (e.g. spaces, Chinese project name with spaces): downstream tools fail. Use clean names and the suffix family above.

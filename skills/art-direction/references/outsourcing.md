@@ -1,83 +1,106 @@
-# 外包 Brief、产能估算与验收
+# Outsourcing Brief, Capacity Estimation and Acceptance
 
-> 外包翻车的两大原因不是画得不好，而是**需求没写清**和**验收没标准**。本文件把这两件事固定成模板与清单。
+## Evidence
 
-## 一、外包 Brief 模板（六段，缺一段不发出）
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's outsourcing rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Brief template, capacity and quote estimation, acceptance checklist, revision rounds, copyright terms | Verified (package internal) | 2026-12-18 |
+| references/style-control.md | v1.0.1 | 银橙AI | 2026-12-18 | Style anchor copied verbatim into every brief | Verified (package internal) | 2026-12-18 |
+| scripts/verify_delivery.py | selftest 11 cases | 银橙AI | 2026-12-18 | Delivery JSON contract | Verified (selftest 11 pass) | 2026-12-18 |
 
-```markdown
-# 《项目名》美术外包需求 ｜ 批次 <N> ｜ 版本 v1
+Outsourcing failures come from two causes more than from poor drawing: **the requirement was not written clearly** and **acceptance has no criteria**. This file turns both into a template and a checklist.
 
-## 1. 项目背景（3 行以内）
-玩法类型、目标平台、目标年龄层，一句话风格定位。
+## 1 Outsourcing brief template (six parts; missing one means do not send)
 
-## 2. 风格锚点（逐字复制，不允许改写）
-<从风格提案里整段粘贴，含禁忌清单>
+```
+# <Project> Art Outsourcing Request | Batch <N> | Version v1
 
-## 3. 交付清单（表格）
-| # | 资产名 | 类别 | 尺寸 | 格式 | 透明底 | 朝向 | 份数 | 截止 |
-|---|---|---|---|---|---|---|---|---|
+## 1. Project background (3 lines max)
+Gameplay genre, target platform, target age group, one-line style positioning.
 
-## 4. 验收标准（可量化）
-- 尺寸与格式逐项一致，误差 0
-- 缩略图缩到 10% 仍能认出主体
-- 主体与背景明度差 ≥ 2 档
-- 线宽与参考基准图一致（附基准图文件）
-- 命名符合规范，版本号正确
+## 2. Style anchor (copy verbatim, no rewriting)
+<paste the whole anchor from the style proposal, including taboos>
 
-## 5. 协作规则
-修改轮次、每轮反馈期限、交付方式（源文件 + 导出图）、沟通渠道。
+## 3. Delivery list (table)
+| # | asset name | category | size | format | alpha | orientation | copies | deadline |
 
-## 6. 版权与授权
-著作权归属、是否可复用素材、是否可用于作品集、是否允许二次转包。
+## 4. Acceptance criteria (quantified)
+- Size and format match item by item, zero tolerance
+- At 10% thumbnail the subject is still recognisable
+- Subject-background luminance gap ≥ 2 steps
+- Line weight matches the reference base image (base image file attached)
+- Naming follows the convention; version number correct
+
+## 5. Collaboration rules
+Revision rounds, feedback deadline per round, delivery method (source files + exported images), communication channel.
+
+## 6. Copyright and licence
+Ownership of copyright, whether assets may be reused, whether usable in portfolios, whether subcontracting is allowed.
 ```
 
-**禁止**：只发一句"画个国风卡通怪物"。没有验收标准的 Brief，等于把验收权交给对方。
+**Forbidden**: sending one line such as "draw an ink-style cartoon monster". A brief without acceptance criteria hands the acceptance decision to the vendor.
 
-## 二、产能估算（给数字，不给"大概几天"）
+## 2 Capacity estimation (give numbers, not "a few days")
 
-| 资产类型 | 单件工时区间（参考） | 折算说明 |
+| Asset type | Unit effort range (reference) | Note |
 |---|---|---|
-| 角色基准图（含三版草图） | 2–4 人日 | 首次定风格，含来回沟通 |
-| 同族怪物变体 | 0.5–1 人日 | 锚点已定、只换主体 |
-| 场景背景（单层） | 1–2 人日 | 不含分层与出血 |
-| 场景背景（三层视差） | 3–5 人日 | 近 / 中 / 远景分开导出 |
-| UI 控件一套（10 件） | 2–3 人日 | 含三态与九宫格切图 |
-| 图标（单个） | 0.2–0.4 人日 | 同族批量时取下限 |
-| 帧动画（每秒 12 帧） | 1–2 人日 | 循环片段另计 |
-| 特效（单个技能） | 1–3 人日 | 含序列帧导出与引擎内调参 |
-| 3D 角色（低模 + 贴图） | 5–10 人日 | 不含绑定与动画 |
+| Character base image (with 3 sketch options) | 2-4 person-days | First style setting, includes back-and-forth |
+| Same-family monster variant | 0.5-1 person-day | Anchor fixed; only the subject changes |
+| Scene background (single layer) | 1-2 person-days | Excludes layers and bleed |
+| Scene background (three-layer parallax) | 3-5 person-days | Near / mid / far exported separately |
+| UI control set (10 pieces) | 2-3 person-days | Includes three states and 9-patch slicing |
+| Icon (single) | 0.2-0.4 person-day | Lower bound for batch family work |
+| Frame animation (12 fps) | 1-2 person-days | Loops counted separately |
+| VFX (one skill) | 1-3 person-days | Includes frame export and in-engine tuning |
+| 3D character (low-poly + textures) | 5-10 person-days | Excludes rigging and animation |
 
-**报价口径**：`报价 = 工时 × 人日单价 × (1 + 返工系数)`。返工系数按需求清晰度取值：Brief 齐全取 0.2，Brief 模糊取 0.5 以上。**不要用"整包一口价"对外包，返工成本会全部由你承担。**
+**Quote rule**: `quote = effort × day rate × (1 + rework factor)`. The rework factor follows brief clarity: 0.2 when the brief is complete, 0.5 or more when the brief is vague. **Never quote outsourcing as a flat package price** — rework cost lands on you.
 
-## 三、验收清单（逐项打勾，不允许"看着还行"）
+## 3 Acceptance checklist (tick item by item; "looks okay" is not allowed)
 
-| # | 检查项 | 判据 |
+| # | Check | Criterion |
 |---|---|---|
-| 1 | 份数与命名 | 与交付清单逐条对齐，命名符合同一套规范 |
-| 2 | 尺寸与格式 | 与规格表完全一致，无"接近" |
-| 3 | 透明底 | 四周无脏点与半透明毛边 |
-| 4 | 缩略图测试 | 10% 仍可辨识主体 |
-| 5 | 明度层级 | 灰度下主体与背景可分 |
-| 6 | 风格一致性 | 与基准图同屏比对，线宽与比例同族 |
-| 7 | 源文件 | 分层 / 工程文件齐全，能二次修改 |
-| 8 | 版权 | 无第三方素材、无 AI 生成未声明的部分 |
+| 1 | Count and naming | Matches the delivery list item by item; naming follows the same convention |
+| 2 | Size and format | Exactly as the spec sheet; "close enough" does not exist |
+| 3 | Transparent background | No specks or semi-transparent fringes around edges |
+| 4 | Thumbnail test | Subject still recognisable at 10% |
+| 5 | Luminance hierarchy | Subject and background separable in grayscale |
+| 6 | Style consistency | Compared on one screen with the base image: same line weight and proportion |
+| 7 | Source files | Layered / project files complete and editable |
+| 8 | Copyright | No third-party material; any AI-generated part declared |
 
-**不合格处理顺序**：先判定是"不符合 Brief"还是"Brief 本身没写清"。前者要求修改，后者补 Brief 并承担成本 —— 这条判定必须在验收单上写明，避免下次重复。
+**Handling failures in order**: first decide whether it is "does not meet the brief" or "the brief itself was unclear". The former requires revision; the latter means fixing the brief and bearing the cost — write this determination into the acceptance record so it does not repeat.
 
-## 四、修改轮次与争议处理
+## 4 Revision rounds and disputes
 
-| 情形 | 处理 |
+| Situation | Handling |
 |---|---|
-| 第 1–2 轮修改 | 正常范围内，属于 Brief 内应包含的打磨 |
-| 第 3 轮起 | 先复查 Brief 是否有歧义；有歧义则补 Brief 并支付增量 |
-| 提出 Brief 外的新需求 | 按新增工作量计价，不并入原单 |
-| 交付与 Brief 明显不符 | 拒收并要求重做，此轮不计入修改轮次 |
+| Revision rounds 1-2 | Within normal range; polish included in the brief |
+| From round 3 | Re-check the brief for ambiguity first; if ambiguous, amend the brief and pay the increment |
+| New request outside the brief | Quoted as additional work; not merged into the original order |
+| Delivery clearly off-brief | Reject and require redo; this round does not count as a revision round |
 
-## 五、自检
+## Worked Example
 
-- Brief 六段齐全，风格锚点是整段复制而非重写
-- 交付清单有尺寸、格式、透明底、朝向、份数
-- 验收标准全部可量化，没有"感觉"
-- 报价写了返工系数与取值依据
-- 版权条款覆盖著作权归属、作品集、转包三项
-- 验收单记录了不合格原因归属（乙方 / Brief）
+Outsourcing batch 2 (monster family variants) for the moonlit melon-field project, 2026-12-18.
+
+| Asset | Unit effort | Copies | Person-days |
+|---|---|---|---|
+| Monster variant (boar family, normal / attack / hurt) | 0.75 | 3 | 2.25 |
+| Scene tile set | 1.5 | 2 | 3.0 |
+| Total | | 5 | 5.25 |
+
+Quote: 5.25 person-days × day rate 1,200 CNY × (1 + 0.2 complete brief) = 7,560 CNY. Brief six parts complete: background three lines; style anchor pasted verbatim including taboos; delivery list with size 256×256 PNG alpha, orientation "single direction, code mirror"; acceptance criteria as above; collaboration rules two revision rounds with 48-hour feedback; copyright terms state work-for-hire ownership, portfolio use allowed after release, subcontracting forbidden.
+
+Acceptance on delivery: items 1-8 ticked except item 3 (one variant has a faint white rim on the alpha edge) and item 6 (line weight 3px where the base image is 2px). Both are "does not meet the brief" → one revision round; re-delivered copies pass all eight.
+
+## Common Misjudgments
+
+1. Sending a one-line request with no acceptance criteria: acceptance becomes the vendor's call. Use the six-part brief and quantify each criterion.
+2. Rewriting the style anchor inside the brief instead of pasting it: anchor fidelity drifts. Paste verbatim.
+3. Quoting a flat package price: rework is absorbed by you without limit. Quote by effort with the rework factor stated.
+4. Using the low rework factor for a vague brief: the estimate looks cheap and revisions explode. 0.5 or more when the brief is vague.
+5. Accepting without the grayscale luminance check: wrong luminance passes on a bright monitor. Include item 5 in every acceptance.
+6. Not distinguishing "off-brief" from "unclear brief": the wrong party pays and the same dispute repeats. Record the determination on the acceptance sheet.
+7. Letting new requests merge into the original order: scope creep with no price. Quote them separately.
+8. Skipping copyright terms (ownership, portfolio, subcontracting): disputes have no written basis. All three lines are mandatory.

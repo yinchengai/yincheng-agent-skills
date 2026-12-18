@@ -1,66 +1,40 @@
-# 缺陷编码、返工与复检
+# Defect Codes, Severity and Rework Loop
 
-## 一、编码体系
+## Evidence
 
-编码的目的是让缺陷可统计。没有编码，一年后回看只剩一堆「当时觉得不对」。
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| Defect taxonomy rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Codes, severity, rework tickets, recheck rules | Verified (package internal) | 2026-12-18 |
+| continuity-and-eyeline-rules.md and sampling-and-recheck-protocol.md in this skill | v1.0.2 | 银橙AI | 2026-12-18 | Continuity rules, sampling, metrics | Verified (package internal) | 2026-12-18 |
+| Defect log fixture | package example | 银橙AI | 2026-12-18 | Mixed defect set with severity and rework | Illustrative fixture | 2026-12-18 |
 
-| 前缀 | 对应维度 | 覆盖内容 |
-|---|---|---|
-| CH | 角色 | 面部、造型、服装 |
-| SC | 场景 | 空间结构、家具、门窗 |
-| PR | 道具 | 数量、位置、手别、朝向、状态量 |
-| LT | 光位 | 方向、色温、影子、时间态 |
-| CL | 色调 | 黑位、饱和度、主色占比、质感 |
-| CT | 连续性 | 越轴、跨场衔接、人数、文字方向 |
+## 1. Code system
 
-每类给两位序号，例如 CH-02 表示角色维度的第二类缺陷。序号表全项目统一，不随场次变化。
+Use one short code per defect family, with a second field for location and timecode. Recommended families: `CONT-EYE` (eyeline or axis), `CONT-PROP` (object position/state), `CONT-WARD` (wardrobe/hair/makeup/injury), `CONT-LIGHT` (light direction, color temperature, shadow), `CONT-BG` (background action, extras, clock), `CONT-SOUND` (room tone, foley mismatch), `EDIT-JUMP` (unmotivated jump cut), `VFX-SYNC` (effect out of sync with action), `TITLE-TXT` (spelling or number error in titles/captions). Do not invent a new code when a family code plus a note works; code consistency makes trend analysis possible.
 
-## 二、严重度
+## 2. Severity levels
 
-| 级别 | 判定 | 处置 |
-|---|---|---|
-| A | 角色不可辨、换空间、服装逻辑断裂 | 必返工，不看镜头权重 |
-| B | 配饰、道具位置、光位方向、明显偏色 | 按镜头权重决定 |
-| C | 纹理、背景细节、轻微色差 | 记录，不返工 |
+| Level | Definition | Examples | Disposition |
+|---|---|---|---|
+| Blocker | Continuity error visibly breaks story logic or a legal/broadcast requirement | Character in two places, dead character visible, wrong subtitle on broadcast | Must fix before lock |
+| Major | Most viewers notice on a normal viewing; damages immersion | Eyeline reversal in dialogue, missing injury, boom shadow, prop swaps hands | Must fix before release |
+| Minor | Noticeable on rewatch or careful view; small distraction | Glass fill level slightly changes, background extra missing | Fix if schedule allows, or accepted with note |
+| Note | Cosmetic preference or possible improvement, not a continuity error | Color could be warmer, cut could be 2 frames earlier | Log only; no rework required |
 
-判定 A 与 B 的分界线是「观众是否会因此不再相信这个故事」，而不是技术差异的大小。技术差异再大，观众看不见就不值得返工。
+## 3. Rework ticket and recheck
 
-## 三、返工单
+Each ticket contains: defect ID, timecode in/out, shot ID, code, severity, description, reference frame or previous shot, assigned editor/artist, fix due date, status (`open`, `fixed`, `accepted-with-note`, `rejected`). When a fix is marked fixed, it returns to QC; recheck verifies the corrected shot and both adjacent cuts. A fix that introduces a new defect creates a linked child ticket. Close the batch only when zero blockers and zero majors are open and every minor has a disposition.
 
-| 字段 | 必填 | 说明 |
-|---|---|---|
-| 单号 | 是 | 项目代号加三位流水 |
-| 镜号 | 是 | 与分镜表一致 |
-| 缺陷编码 | 是 | 主编码一个，附带项不超过两个 |
-| 描述 | 是 | 一句话说清哪个要素和哪一镜不一致 |
-| 参照物 | 是 | 具体资产文件或具体镜号 |
-| 严重度 | 是 | A、B 或 C |
-| 处置 | 是 | 重渲、局部修、换资产、接受记录 |
-| 初检人 | 是 | 开单人 |
-| 复检人 | 是 | 必须与初检人不同 |
+## Worked Example
 
-## 四、复检规则
+Log from a 42-minute cut: `CONT-EYE-014` at 00:12:41 (major, reverse angle on character B looks screen-right while A looks screen-right; fixed by re-cropping/reversing to alternate take); `CONT-PROP-021` at 00:18:05 (minor, coffee cup level higher in cut 2; accepted-with-note because cut is fast and cup is out of focus); `TITLE-TXT-003` at 00:01:12 (blocker, misspelled company name in lower third; fixed and rechecked); `CONT-LIGHT-008` at 00:31:20 (major, key light switches from screen-left to right across reverse; regraded with shadow fill and rechecked). Blocker and majors open count drops from 3 to 0; defect density 4 logged defects / 42 minutes = 0.095 per minute in this sample.
 
-1. 复检重走完整六项，不做差异项抽检。
-2. 同一镜连续返工两次仍未过，判定为资产问题，退回资产层。
-3. 退回资产层后，该镜暂停返工，等资产升版再重新生成。
-4. 复检通过后关闭单据，记录返工次数。
-5. 复检人与初检人分离，人手不足时由总控代检，不得自检自过。
+## Common Misjudgments
 
-## 五、缺陷分布分析
-
-每部作品结束后按两个维度看分布：按维度看哪类缺陷最多，按场次看哪几场最集中。
-
-| 观察结果 | 可能原因 | 改进方向 |
-|---|---|---|
-| 角色类缺陷占比最高 | 角色资产不合格或参考不足 | 补参考图，重做设定卡 |
-| 场景类缺陷集中在少数场景 | 这些场景没建包 | 优先为高频场景建包 |
-| 光位缺陷集中在一场 | 时间态未统一 | 补该场的光位参考 |
-| 连续性缺陷集中在跨场处 | 衔接镜没做加严处理 | 跨场镜单独走重点清单 |
-| 色调缺陷全片分散 | 没有统一基线 | 回到风格锁定重定基线 |
-
-## 六、复盘的三条原则
-
-1. 只复盘可改变的事：模型能力不足这类结论没有行动价值，不写进报告。
-2. 每次只改一个环节：同时改资产、分镜和质检，无法判断哪一项起了作用。
-3. 改进要写进方法而不是写进记忆：方法落在资产模板与清单字段里，人才会照做。
+1. Rating every defect as major. Severity inflation makes triage useless and delays release for minor continuity that no viewer notices.
+2. Logging a defect without in/out timecodes or shot IDs. The editor cannot locate it, and recheck cannot prove it was addressed.
+3. Fixing a shot and closing the ticket without rechecking adjacent cuts. The new crop or take can create a new eyeline or prop mismatch at the cut.
+4. Using severity to describe how hard the fix is. Severity describes viewer/story impact; effort is a separate field for scheduling.
+5. Deleting accepted minor defects from the log. They are evidence of a conscious decision and help during final review or director sign-off.
+6. Mixing editorial preferences with continuity defects. "I would cut slower" is a note unless it violates a stated creative requirement; keep it out of the blocker count.
+7. Treating a repeated defect as many unrelated tickets. Five instances of the same wrong eyeline from one camera setup are one root cause; link them and widen the check.

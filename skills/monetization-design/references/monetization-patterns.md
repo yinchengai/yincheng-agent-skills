@@ -1,76 +1,39 @@
-# 变现与开源商业化判据
+# Monetization Patterns and Open-Core Boundaries
 
-> 托管与自托管分层的思路参考 Postiz 开源项目公开说明中的对照表，采集日 2026-11-07；以下为本模块归纳的规则，非原表复制。
+## Evidence
 
-## 一、先找价值指标
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| Monetization rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Value metrics, triggers, hosting layers, abuse and license checks | Verified (package internal) | 2026-12-18 |
+| pricing-and-packaging.md, free-vs-paid-boundary.md, conversion-and-revenue-metrics.md in this skill | v1.1 | 银橙AI | 2026-12-18 | Packaging, boundary, conversion metrics | Verified (package internal) | 2026-12-18 |
+| Monetization model fixture | package example | 银橙AI | 2026-12-18 | CLI tool with free core and paid cloud | Illustrative fixture | 2026-12-18 |
 
-| 判据 | 说明 |
-|---|---|
-| 随使用增长 | 用户用得越多，该量越大 |
-| 与获得的价值同向 | 不是单纯的成本或噪音指标 |
-| 用户愿意为之付费 | 能在合同、账单或访谈中观察到支付意愿 |
-| 可计量 | 有明确计数规则与时间窗 |
+## 1. Find the value metric first
 
-| 反例 | 为什么不行 |
-|---|---|
-| 注册数 | 与价值不同向，且易被免费额度灌水 |
-| 页面浏览量 | 与成本相关，未必与价值相关 |
-| 累计用户数 | 只增不减，无法反映当期价值 |
+Ask what grows when the customer gets more value: seats, projects, active users, events processed, documents stored, API calls or outcomes. The value metric should be predictable from the buyer's normal usage, measurable by the vendor and correlated with willingness to pay. Reject metrics that are hard to forecast or that punish adoption. Write one sentence: "We charge by X because when a customer uses more X, they receive Y more value."
 
-## 二、免费到付费的触发点
+## 2. Free-to-paid triggers
 
-| 类型 | 适用 | 触发阈值写法 |
-|---|---|---|
-| 用量 | 按调用、存储、席位计费 | 写具体数量与时间窗，例如每月超过某次调用 |
-| 协作 | 团队型产品 | 写成员数或项目数阈值 |
-| 功能深度 | 高级能力对资深用户有价值 | 写清为什么不靠功能阉割也能分层 |
-| 合规与管理 | 企业采购需要审计、权限、数据驻留 | 写清对应资质或管理需求 |
+A trigger is the moment a free user feels the limit of the free tier and has a clear reason to pay. Common triggers: a project/collaborator limit reached, a retention window expiring, a team governance need (SSO, roles, audit), a need for reliability or support, or a manual step the paid tier automates. State triggers in measurable terms on the pricing page. Good triggers arrive when the user has already received value; bad triggers block the first experience or surprise the user mid-task.
 
-默认取向是**不靠功能阉割做分层**：免费版保留核心能力，付费点放在托管、规模、协作与合规上。若采用功能分层，必须写出理由与代价。
+## 3. Hosted vs self-hosted and license boundary
 
-## 三、托管与自托管分层
+Decide what is open and what is paid by customer scale and operational burden. A useful baseline: core library/CLI under a permissive license; hosted cloud, team admin, compliance, SSO, backups and SLAs paid. Copyleft or source-available licenses can protect hosted revenue but are not OSI-approved open source and can slow enterprise procurement; choose with counsel. Do not cripple the open core to force upgrades. Keep license files, package metadata and README consistent.
 
-| 维度 | 托管服务 | 自托管开源版 |
-|---|---|---|
-| 成本 | 按方案订阅 | 软件免费，自担基础设施 |
-| 部署与维护 | 由服务方负责 | 自行部署、升级、备份 |
-| 第三方接入审批 | 服务方已备好已审批接入 | 自行申请各平台开发者权限 |
-| 额度 | 按方案分档 | 不设软件层面的功能门槛 |
-| 数据与合规 | 服务方托管 | 数据留在自有环境 |
-| 支持 | 优先支持 | 社区支持 |
+## 4. Anti-abuse and validation
 
-分层对照的价值在于「省掉什么麻烦」，不在于「少给什么功能」。写建议时逐项说明用户为哪一项付费。
+List abuse paths: multiple free accounts, quota resetting by changing identifiers, scraped API keys, resale of free tier outputs, refund abuse. Controls are soft first: usage alerts, rate limits, verified email, payment-method checks for hosted free tiers and a written fair-use policy. For validation, test three things with real users: whether they understand the value metric, whether the free tier is useful enough to adopt, and whether the trigger produces an upgrade conversation or click. A pricing page nobody can explain to a colleague is not validated.
 
-## 四、防滥用清单
+## Worked Example
 
-| 项 | 保护对象 | 写法要求 |
-|---|---|---|
-| 免费额度 | 变动成本 | 写额度、时间窗与超额后的行为 |
-| 速率限制 | 服务稳定性 | 写阈值与触发后的降级方式 |
-| 多租户隔离 | 成本与数据安全 | 写隔离依据字段 |
-| 异常检测 | 毛利 | 写可观测信号与人工复核入口 |
+A CLI document converter: core CLI is open under Apache-2.0; local use unlimited. Hosted web converter is paid: free 100 conversions/month, Pro $9/month for 2,000, Team $39/month for 20,000 plus SSO and audit log. Value metric is converted documents per month; triggers are the 80% usage warning and the 100-document limit; the free tier stays useful for occasional users. Anti-abuse: rate limit 20 conversions/hour for unverified accounts, email verification for API keys, no resale of hosted output. Validation plan: interview 8 free users after 2 weeks; target 5 of 8 can state the value metric and at least 2 used the upgrade link. In a 30-day test, 410 free accounts produced 27 upgrade clicks and 6 paid conversions, which is a small sample but shows the trigger path is reachable.
 
-每条必须注明保护的是成本还是价值分层，不写「防刷」这类无信息表述。
+## Common Misjudgments
 
-## 五、开源许可边界核对清单
-
-| 检查 | 说明 |
-|---|---|
-| 许可类型 | 明确是宽松许可、弱著佐权还是著佐权许可 |
-| 商用与再分发 | 是否允许、需要履行什么义务 |
-| 衍生作品 | 修改后分发的义务与署名要求 |
-| 商标与名称 | 项目名称与标识的使用边界 |
-| 第三方组件 | 依赖组件的许可是否冲突 |
-
-本清单只用于自查，不构成法律意见；涉及具体许可解释时提示用户咨询专业人士。
-
-## 六、验证方式
-
-| 项 | 要求 |
-|---|---|
-| 主指标 | 付费转化率或净收入留存，与口径字典一致 |
-| 护栏指标 | 退款率、激活率、支持工单量至少一项 |
-| 停止条件 | 护栏指标越过什么阈值就回滚，开跑前写定 |
-| 数字标注 | 引用来的写来源与日期；自行设计的标「假设，待验证」 |
-
-不承诺收入提升幅度；所有定价建议一律写成待验证假设。
+1. Choosing a value metric that buyers cannot forecast. A complex blended unit makes budgeting impossible and pushes buyers to ask for custom contracts.
+2. Setting the free tier so low that users never experience value. They churn before reaching the trigger; the free tier should be enough for a real use case.
+3. Hiding the trigger until the user hits a hard wall. Announce limits at 50-80% and offer a clear upgrade path before blocking.
+4. Crippling the open-source core to force paid upgrades. That damages adoption and trust; compete on hosted convenience, governance and scale instead.
+5. Mixing license terms across README, package metadata and source headers. Enterprise buyers run license scans; inconsistency stalls procurement.
+6. Copying a closed-source SaaS boundary onto an open-core project. Open-core needs a defensible paid layer that does not depend on removing basic functionality.
+7. Launching a free tier with no abuse controls. A handful of automated accounts can exhaust support and infrastructure budget before revenue appears.

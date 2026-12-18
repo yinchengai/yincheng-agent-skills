@@ -1,28 +1,64 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
+  "project": "doc-portal monetization model",
+  "basis": "Product and buyer assumptions v1.0.1; open-core boundary draft; not legal advice",
   "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+    "Value metric tied to customer value and predictable billing",
+    "Free boundary keeps core useful for individuals",
+    "At least two measurable upgrade triggers",
+    "Tier limits and guardrails recorded"
   ],
   "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
+    "Free tier covers 100 conversions/month; Pro $9 for 2,000; Team $39 for 20,000 with SSO and audit log",
+    "Upgrade triggers: 80% usage warning and 100-conversion cap",
+    "Hosted layer paid; local CLI stays Apache-2.0"
   ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "conclusion": "Proceed with free 100-conversion tier and two paid tiers; validate pricing with 8 free users before changing prices",
+  "value_metric": "Converted documents per month, because it grows with the value the customer receives and is predictable from normal usage",
+  "free_boundary": "Local CLI is open and unlimited; hosted web conversion is free up to 100 documents per month; team governance, audit log and higher volume are paid",
+  "paid_triggers": [
+    "80% usage warning before the 100-document monthly cap",
+    "Need for SSO, audit log or more than 2,000 conversions per month"
+  ],
+  "tiers": [
+    {
+      "name": "Free",
+      "price_monthly": 0,
+      "features": [
+        "100 conversions per month",
+        "7-day history",
+        "Community support"
+      ]
+    },
+    {
+      "name": "Pro",
+      "price_monthly": 9,
+      "features": [
+        "2,000 conversions per month",
+        "90-day history",
+        "Email support"
+      ]
+    },
+    {
+      "name": "Team",
+      "price_monthly": 39,
+      "features": [
+        "20,000 conversions per month",
+        "SSO and audit log",
+        "Priority support"
+      ]
+    }
+  ],
+  "guardrails": [
+    "Existing customers receive 60 days notice and a grandfathering option before price changes",
+    "Unverified accounts are rate limited at 20 conversions per hour to limit abuse"
+  ],
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "Self-serve buyer assumed; enterprise sales not staffed in this phase"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "Value-metric note",
+    "Tier table",
+    "Boundary matrix",
+    "Pricing validation plan"
   ]
 }

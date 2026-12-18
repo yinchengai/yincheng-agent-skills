@@ -1,28 +1,67 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
+  "project": "b2b software valuation report",
+  "basis": "Model outputs 2026-12-18; report rulebook v1.0.2; illustrative fixture",
   "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+    "Conclusion appears before chapters",
+    "Every key number traceable to an exhibit",
+    "Bridge arithmetic ties",
+    "Assumptions labelled by type"
   ],
   "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
+    "EV 542.7 - debt 80.0 + cash 50.0 = equity 512.7; shares 19.24",
+    "10 exhibits built with unit, source and date"
   ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "conclusion": "Report v1 is ready for sponsor review; confirm reference 3 page number before client release",
+  "chapters": [
+    "Valuation conclusion",
+    "Company overview",
+    "Industry and market",
+    "Valuation framework",
+    "Model and calculations",
+    "Financial analysis",
+    "Risks and conclusion"
+  ],
+  "exhibits": [
+    {
+      "number": 1,
+      "title": "Company snapshot",
+      "unit": "USD millions",
+      "source": "Registry and filings 2026-12-18"
+    },
+    {
+      "number": 2,
+      "title": "Revenue by segment",
+      "unit": "USD millions",
+      "source": "Management accounts"
+    },
+    {
+      "number": 3,
+      "title": "Peer multiple table",
+      "unit": "x",
+      "source": "Market data 2026-12-18"
+    },
+    {
+      "number": 4,
+      "title": "Enterprise-to-equity bridge",
+      "unit": "USD millions",
+      "source": "Model and cap table"
+    }
+  ],
+  "bridge": {
+    "enterprise_value": 542.7,
+    "debt": 80.0,
+    "cash": 50.0,
+    "equity_value": 512.7,
+    "shares_millions": 19.24
+  },
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "USD millions unless stated",
+    "Cash and debt as of 2026-09-30 balance sheet"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "Report outline",
+    "Exhibit catalog",
+    "Bridge exhibit",
+    "QA log"
   ]
 }

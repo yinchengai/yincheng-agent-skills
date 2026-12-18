@@ -1,28 +1,75 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
+  "project": "saas design tokens v1",
+  "basis": "Primary #1F6FEB; 10-step ramp, semantic roles and type scale; rulebook v1.0.2",
   "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+    "Primary ramp derived with contrast checks",
+    "Semantic tokens cover surfaces/text/actions/status",
+    "Type scale ascending and body >= 16 px",
+    "Breakpoints cover mobile to desktop"
   ],
   "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
+    "Body text #16181D on #FFFFFF contrast 17.8:1",
+    "Muted text #5B6472 on #FFFFFF 6.0:1; action #1A5FD0 5.9:1"
   ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "conclusion": "Approve token set for component specs; test dark theme action contrast before launch",
+  "primary_color": "#1F6FEB",
+  "semantic_tokens": [
+    "surface",
+    "surface-raised",
+    "text-primary",
+    "text-muted",
+    "border",
+    "action",
+    "action-hover",
+    "focus-ring",
+    "success",
+    "danger"
+  ],
+  "type_scale": [
+    12,
+    14,
+    16,
+    20,
+    24,
+    30,
+    38,
+    48
+  ],
+  "breakpoints": [
+    480,
+    768,
+    1024,
+    1280
+  ],
+  "contrast_checks": [
+    {
+      "pair": "text-primary on surface",
+      "ratio": 17.8,
+      "theme": "light"
+    },
+    {
+      "pair": "text-muted on surface",
+      "ratio": 6.0,
+      "theme": "light"
+    },
+    {
+      "pair": "action on surface",
+      "ratio": 5.9,
+      "theme": "light"
+    },
+    {
+      "pair": "text-primary on dark surface",
+      "ratio": 16.8,
+      "theme": "dark"
+    }
+  ],
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "Brand primary #1F6FEB supplied; font family system sans-serif"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "Color ramp",
+    "Semantic token table",
+    "Type/spacing scale",
+    "Contrast check table"
   ]
 }

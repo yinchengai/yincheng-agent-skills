@@ -1,38 +1,67 @@
-# 01 · 测试策略与金字塔
+# Reference 01 · Test Strategy and the Pyramid
 
-## 要看什么
+## Evidence
 
-测试分层的目的不是「多测」，是**让每一层干自己最擅长的事**：单测快而准、集成测拼接、端到端只守最关键路径。比例没有死数，参考区间是单测最多、集成次之、端到端最少；偏了就调整投入。
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's test strategy rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Layer roles, unit/integration/e2e rules, backfill ranking | Verified (package internal) | 2026-12-18 |
+| scripts/verify_delivery.py regression suite | 13 cases | 银橙AI | 2026-12-18 | Delivery contract including review and gate fields | Verified (selftest 13 pass) | 2026-12-18 |
+| Test pyramid and testing levels (ISTQB glossary) | current | ISTQB | not re-read this session | Level definitions and test types | Name-level only | 2026-12-18 |
 
-## 怎么做
+## 1 What to look at
 
-### 第 1 步：单测写什么、不写什么
+The point of layers is not "more tests" but **letting each layer do what it is best at**: unit tests are fast and precise, integration tests check the seams, end-to-end only guards the most critical paths. There is no fixed ratio; the reference shape is most unit tests, fewer integration, fewest end-to-end. When it is skewed, adjust the investment.
 
-写：分支与边界、纯函数与转换逻辑、修过的缺陷的回归用例。不写：纯展示层的布局断言、依赖大量外部环境的伪单测。一个单测一个断言焦点，名字说清「什么条件下期望什么」。
+## 2 Step 1: what unit tests write and do not write
 
-### 第 2 步：集成测试管拼接
+Write: branches and boundaries, pure functions and transformation logic, regression cases for fixed defects. Do not write: layout assertions on presentation layers, fake unit tests that depend on a large external environment. One assertion focus per test; the name says "under what condition, what is expected".
 
-测模块之间真实拼起来的行为：接口从入口到库、消息从发出到消费。环境用容器的真实依赖，不 mock 到只剩自己的代码——mock 过度的集成测试什么都没测到。
+## 3 Step 2: integration tests own the seams
 
-### 第 3 步：端到端只留最少集
+Test the behaviour of modules actually put together: API from the entrance to the database, message from publish to consumption. Use real dependencies in containers; do not mock down to your own code only — an over-mocked integration test tests nothing.
 
-只覆盖最关键的几条用户路径（注册、下单、支付这类主链路）；跑得慢、脆，多一条都是维护负担。端到端失败先怀疑环境，再怀疑代码，排查路径写死。
+## 4 Step 3: end-to-end keeps only the minimum set
 
-### 第 4 步：按收益排序补测试
+Cover only the few most critical user paths (sign-up, order, payment). They are slow and brittle; every extra one is maintenance burden. When an e2e test fails, suspect the environment first, then the code; write the triage path down.
 
-给现状打分：哪些模块改得最频繁却没测试覆盖，就是收益最高的补测对象。产出一张「新增什么测试收益最大」的排序清单交负责人排期，不铺开写一堆没人维护的空壳测试。
+## 5 Step 4: backfill tests ranked by benefit
 
-## 硬约束
+Score the current state: modules changed most often yet with no test coverage are the highest-yield targets. Produce a "which new tests give the most benefit" ranked list for the owner to schedule; do not spread a pile of unmaintained empty shells.
 
-1. 端到端只覆盖最关键路径，不超十个。
-2. 集成测试不 mock 到只剩自身代码。
-3. 修过的缺陷必须留回归用例。
-4. 补测按收益排序，交负责人排期。
+## 6 Hard constraints
 
-## 自检清单
+1. End-to-end covers only the most critical paths, no more than ten.
+2. Integration tests do not mock down to their own code only.
+3. Every fixed defect keeps a regression case.
+4. Backfill is ranked by benefit and handed to the owner for scheduling.
 
-- 分层比例与项目实际匹配
-- 单测聚焦分支边界与修复回归
-- 集成测试用真实依赖
-- 关键路径端到端清单确定
-- 收益排序清单已交排期
+## 7 Self-check list
+
+- Layer proportions match the project's reality
+- Unit tests focus on branches, boundaries and regression for fixes
+- Integration tests use real dependencies
+- The critical-path end-to-end list is fixed
+- The benefit-ranked backfill list has gone to scheduling
+
+## Worked Example
+
+Checkout module, 2026-12-18. Recent 90 days: pricing and coupon modules changed 34 times with 12% unit coverage; help pages changed once with no tests; four end-to-end tests exist for sign-up, checkout, refund and profile.
+
+| Layer | Target | Planned cases | Reason |
+|---|---|---|---|
+| Unit | Coupon rule and order total calculation | 14 cases: expiry boundary, minimum spend boundary, stacked discount cap, zero-quantity line | Changed most often, pure logic, cheap to pin |
+| Integration | `POST /orders` from entrance to database | 3 cases: happy path, duplicate idempotency key, invalid field returns 422 before write | Seam risk, real database in container |
+| End-to-end | Existing 4 critical paths | Keep 4, add none; delete the stale profile-hover step | Already at the ceiling of ten |
+
+Benefit-ranked backfill list handed to the owner: (1) coupon and total unit tests, expected to catch the last two pricing incidents; (2) order creation integration cases; (3) regression case for the duplicate-submit defect; (4) delete three obsolete end-to-end steps that only test layout. Unit share rises from 12% to a planned 48% after the first two items.
+
+## Common Misjudgments
+
+1. Inverting the pyramid by writing most tests at the end-to-end layer: the suite becomes slow, flaky and abandoned. Keep end-to-end at the critical paths and push branch coverage down to unit level.
+2. Mocking every dependency in an integration test: it only re-tests the module against its own mocks. Leave the database and message broker real, mock only what cannot run locally.
+3. Writing unit tests for layout pixels: they break on every styling change and prove nothing about behavior. Assert behavior and output values; leave appearance to visual review.
+4. Fixing a defect without a regression test: the same defect returns under new wording. Add one test named after the reproduction and keep it forever.
+5. Writing tests for everything before ranking: effort spreads thin and nothing important gets covered. Rank by change frequency times missing coverage and hand the list over for scheduling.
+6. Adding "just one more" end-to-end case whenever a bug slips through: the suite crosses ten and slows every pipeline. Put the case in unit or integration unless it is a main user path.
+7. Treating e2e failure as a code bug first: flaky environments page the wrong person for hours. Triage environment and test data before reading application code.
+8. Testing only the happy path because "negative cases are obvious": the last two pricing incidents were both boundaries. Cover both sides of each boundary with one case per condition.

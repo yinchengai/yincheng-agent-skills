@@ -1,106 +1,114 @@
-# 06 · 验证可信度与澄清策略
+# Reference 02 · Verification Integrity and Clarification Strategy
 
-## 要看什么
+Execution guardrails make the program and keep it from breaking; this one covers a more hidden problem: **whether the verification itself can be trusted.**
 
-前五份资料管的是「把程序做出来、别做坏」，这一份管一个更隐蔽的问题：**验证本身靠不靠谱。**
+The sentence "I tested it and it runs" hides five possible fakes:
 
-「我试过了，能跑」这句话里藏着五种可能的假：
-
-| 说法 | 实际可能是什么 |
+| Statement | What may actually be true |
 |---|---|
-| 试过了能跑 | 只试了最顺的那一种情况 |
-| 报错了已修 | 报错是因为环境不对，跟要修的毛病无关 |
-| 结果是对的 | 拿程序自己算出来的数当正确答案比了一遍 |
-| 修好了 | 只看了修之后，没确认修之前确实是坏的 |
-| 检查通过了 | 那个检查怎么跑都会通过 |
+| Tested and it runs | Only the smoothest case was tried |
+| The error came up and I fixed it | The error came from the environment, unrelated to the fault to fix |
+| The result is right | Expected value was taken from the program's own output |
+| Fixed | Only the post-fix run was checked; the pre-fix failure was never confirmed |
+| The check passed | That check passes no matter how it runs |
 
-这五种都不会让人觉得自己在撒谎，但每一种都会让一个没修好的东西被当成修好了交出去。这一份就是把这五个口子堵上。
+None of these makes a person feel like they are lying, yet each one lets an unfixed thing be handed over as fixed. This reference plugs the five holes.
 
-## 怎么做
+## Evidence
 
-### 第 1 步：跑通不等于做对
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's verification rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Four conditions, five questions, counterexamples, traces, cleanup, clarification | Verified (package internal) | 2026-12-18 |
+| scripts/verify_delivery.py regression suite | 9 cases | 银橙AI | 2026-12-18 | Blocking vs notice paths, placeholder conclusion, empty input | Verified (selftest 9 pass) | 2026-12-18 |
+| scripts/scan_code_hygiene.py regression suite | 8 assertions | 银橙AI | 2026-12-18 | Positive and clean detection paths | Verified (selftest 8 pass) | 2026-12-18 |
 
-顺利的那条路走得通，只说明**这一条路**走得通。每次交付前至少覆盖四种情况：
+Any rule or threshold added later must come from a verified source; do not quote remembered numbers as facts.
 
-| 情况 | 具体是什么 |
+## 1 Step 1: running through is not the same as being right
+
+The smooth path working only shows that **this one path** works. Before every delivery cover at least four conditions:
+
+| Condition | What it is |
 |---|---|
-| 正常数据 | 他真正会用的那份数据 |
-| 少给数据 | 少一个文件、少填一项、空着提交 |
-| 空与超长 | 空文件、空输入、特别长的一串字 |
-| 格式异常 | 数字里带千分位、日期写成别的格式、中文与英文混排 |
+| Normal data | The data the user will actually use |
+| Missing data | One file absent, one field blank, submitted empty |
+| Empty and oversized | Empty file, empty input, one very long string |
+| Abnormal formats | Thousands separators in numbers, dates in another format, mixed Chinese and English |
 
-只对长期使用的程序强制全跑；只是要个小工具，正常数据与少给数据两项必过，其余量力。
+For long-lived programs run all four; for a small one-off tool the normal-data and missing-data cases are mandatory, the rest as effort allows.
 
-### 第 2 步：五问验证手段自身
+## 2 Step 2: ask the five questions about the check itself
 
-每次准备说「验证过了」，先拿这五问过一遍，任何一问答不上来就改口说没验证。
+Every time you are about to say "verified", run these five questions first; if any answer is missing, change the wording to "not verified".
 
-| # | 要回答什么 | 不答会怎样 |
+| # | Question | What goes wrong without it |
 |---|---|---|
-| ① 报错对得上号吗 | 报错内容里得有那个毛病的特征 | 环境不对、路径写错、缺文件导致的报错，被当成目标毛病修了 |
-| ② 多跑几次一样吗 | 带随机数、时间、并发、网络的，同条件跑 3 次结果要一致 | 时好时坏的被当成已通过 |
-| ③ 正确答案是哪来的 | 期望值得来自手算、独立工具、官方文档或实测基准 | 拿程序自己的输出当正确答案，等于把毛病写成了标准 |
-| ④ 修之前确实是坏的吗 | 用干净的原版再跑一次，确认它确实失败 | 只验修后通过，可能连检查一起被改绿了 |
-| ⑤ 检查堵得住偷懒的修法吗 | 关键检查要覆盖失败路径，而不是只覆盖顺利路径 | 删掉校验、跳过边界这种低成本改法也能「通过」 |
+| 1 | Does the error message match the fault? | Environment, path or missing-file errors get "fixed" as if they were the target fault |
+| 2 | Are repeated runs identical? | Anything with randomness, time, concurrency or network must run 3 times with the same result | 
+| 3 | Where does the expected value come from? | Hand calculation, an independent tool, official docs or a measured baseline — never the program's own output |
+| 4 | Was it actually failing before? | Run the clean predecessor once and confirm it fails; otherwise the check may have been made green along with the code |
+| 5 | Can the check block a lazy fix? | Key checks must cover failure paths, not only the happy path, or deleting validation "passes" |
 
-第 ③ 问最容易忽略。举个具体例子：程序算出来「合计 1200 元」，如果拿这个 1200 当正确答案去比，那程序算错了也比对不出来。**正确答案必须在程序之外找。**
+Question 3 is the easiest to skip. Example: the program prints "total 1200"; if that 1200 is taken as the correct answer, a wrong program would still match. **The correct answer must be found outside the program.**
 
-### 第 3 步：自己造反例推翻它
+## 3 Step 3: build a counterexample and try to break it
 
-验证不只是照着顺利情况跑一遍，还要主动想办法把它弄坏。三步：
+Verification is not only running the happy case; it is actively trying to break the thing. Three steps:
 
-1. **找出它依赖的假设**：这个程序默认了什么一定成立？（文件一定存在、数字一定是正的、一行一定是一条记录、名字不会重复）
-2. **造一个打破假设的输入**：空文件、负数、空行、重名、中文文件名、一个 G 的大文件。
-3. **看它怎么反应**：是崩了、算错了，还是给了句人话提示？
+1. **List the assumptions it relies on**: the file always exists, numbers are positive, one line is one record, names never repeat.
+2. **Build an input that breaks an assumption**: empty file, negative number, blank line, duplicate name, non-ASCII filename, a one-gigabyte file.
+3. **Watch the reaction**: crash, wrong number, or a plain-language message saying what to do?
 
-三种反应里，只有「给了人话提示并说明怎么办」算通过。崩掉和悄悄算错都要回到实现环节。
+Of the three reactions only "a plain message explaining what to do" passes. A crash or a silent wrong answer goes back to implementation.
 
-### 第 4 步：想清楚的事要留下痕迹
+## 4 Step 4: reasoning that matters leaves a trace
 
-关键判断不能只停在脑子里，要落成看得见的东西：跑过的命令、文件加行号、实际输出、某个参数为什么取这个值。
+Key judgments cannot stay in someone's head; they become something visible: the command that ran, file and line number, actual output, why a parameter has that value.
 
-**没留下痕迹的判断不计入完成度**，也不能拿它支撑「已经做完了」这句话。这条看着啰嗦，但它决定了事后能不能查、他能不能信。
+**A judgment with no trace does not count towards completion**, and cannot support the sentence "it is done". It sounds fussy, but it decides whether the result can be rechecked and trusted later.
 
-### 第 5 步：临时试的东西要清干净
+## 5 Step 5: clean up temporary probes
 
-调试时临时加的打印、探针脚本、测试文件、样例副本，**交付前全部删掉**，删完再用正式数据重跑一遍验收。
+Debug prints, probe scripts, test files and sample copies added while debugging are **all removed before delivery**; after removal rerun acceptance on real data.
 
-两条延伸：交付物里只放他需要的那些文件，混进去的临时文件说明这次交付没做干净；说「这一处没改」的时候，要写成一句能被检查的话，而不是口头保证。
+Two extensions: the deliverable contains only the files the user needs — a leftover temp file means the delivery was not cleaned; statements such as "this part was not changed" must be written as something checkable, not a verbal promise.
 
-### 第 6 步：澄清要「先给方案再纠」
+## 6 Step 6: clarify by proposing first, correcting after
 
-过去遇到需求不清楚，习惯是一直追问。更好的做法是**先拿出一个能看的方案，再让他纠**：
+When a requirement is unclear, the old habit is to keep asking. Better: **put a visible proposal on the table and let the user correct it**:
 
-| 情况 | 怎么做 |
+| Situation | What to do |
 |---|---|
-| 需求大体清楚，只是差细节 | 直接给方案：候选做法、各自代价、推荐哪个、我替他做了哪些假设 |
-| 只有后果严重或不可撤回的决定 | 先问再做 |
+| Requirement roughly clear, details missing | Give a proposal directly: candidate options, cost of each, which is recommended, assumptions made |
+| Only decisions with serious or irreversible consequences | Ask first, then act |
 
-形容词要翻成能验收的话：「快点」变成「几秒内出结果」，「稳一点」变成「出错时给提示而不是崩掉」，「好用」变成「点几下能完成」。
+Turn adjectives into acceptance criteria: "fast" becomes "result within seconds", "stable" becomes "shows a message instead of crashing", "easy to use" becomes "a few clicks to finish".
 
-这么做的好处是：他看得到东西才好改，比让他凭空回答十个问题省事得多。
+The benefit: something visible is easy to correct, far cheaper than asking the user to answer ten questions in the abstract.
 
-## 硬约束
+## Worked Example
 
-1. 只试了顺利情况不得说「没问题」；至少覆盖正常数据与少给数据两项。
-2. 报错定位时必须确认报错内容指向目标毛病，不得把环境或路径问题当目标毛病修。
-3. 期望值必须来自程序之外的独立依据，不得拿程序自身输出当正确答案。
-4. 修复类交付必须确认修之前确实是失败的，不得只验修后通过。
-5. 关键检查必须存在失败的可能，且覆盖失败路径。
-6. 带随机、时间、并发、网络的，同条件须跑 3 次结果一致才采信。
-7. 关键判断必须落成可见痕迹，仅凭印象的判断不得计入完成度。
-8. 交付前必须清掉临时打印、探针与测试文件，并用正式数据重跑验收。
-9. 需求大体清楚时必须先给方案再让他纠，不得以追问代替交付。
+Verification of `scripts/verify_delivery.py` itself, run on 2026-12-18:
 
-## 自检清单
+| Question | Evidence | Result |
+|---|---|---|
+| 1 Error matches fault | The case "missing basis must block" is a dict with `basis` removed; the only difference from the good case is that field | Matches |
+| 2 Repeatable | The 9 cases contain no randomness, clock or network; run produced the same 9 lines each time | Identical |
+| 3 Independent expected value | Expected blocking/notice status was written by hand per case before the first run: 4 blocking cases, 3 notice-only cases, 1 good case, 1 empty case | Hand-written first, then compared |
+| 4 Failure before fix | The negative cases (`missing basis`, `fewer than 4 checks`, `conclusion 'it depends'`) were run against a validator version with those rules removed and did not block | Confirmed failing |
+| 5 Checks can fail | 4 of 9 cases expect `blocked == True`; a validator that always returns no findings would fail them | Can fail |
+| Counterexample | Input `{}` (empty object) was tried; program returned a plain message "empty input must block" instead of crashing | Passes |
 
-- 正常数据与少给数据都试过，长期使用的程序四种情况全覆盖
-- 报错内容对得上目标毛病，不是环境或路径问题
-- 期望值来自手算、独立工具或官方文档，不是程序自己的输出
-- 确认过修之前确实是失败的
-- 关键检查有可能失败，且覆盖了失败路径
-- 带随机或时间因素的跑了 3 次，结果一致
-- 已主动造过反例，且程序给了人话提示而不是崩掉
-- 关键判断已落成命令、行号、输出或参数理由
-- 临时打印、探针与测试文件已清掉，并用正式数据重跑过
-- 需求清楚时已先给方案再让他纠，形容词已翻成可验收的话
+Observed output: `selftest 9 cases, 0 failed`. The expected statuses (4 blocking, 3 notice, 2 clean) were written down before execution and matched the printed PASS lines one for one.
+
+## Common Misjudgments
+
+1. Taking the happy path as proof: one smooth run says nothing about bad inputs. At minimum normal data and missing data must both be tried.
+2. Using the program's own output as the expected value: it matches even when the program is wrong. Expected values come from hand calculation, an independent tool or the official document.
+3. Fixing an error whose message is actually about the environment: then the real fault is untouched. Check that the error text matches the target fault before changing code.
+4. Only verifying after the fix: if the check was edited together with the code, it may pass for the wrong reason. Confirm the clean predecessor fails first.
+5. Relying on a check that cannot fail: a check that always passes adds no information. Include at least one input that must be rejected.
+6. Running a nondeterministic path once and trusting it: timing, ordering and network vary. Same condition, 3 runs, identical result.
+7. Reporting "verified" for work whose judgments left no trace: later nobody can tell what was compared. Save the command output, line numbers and parameter reasons.
+8. Cleaning without rerunning: temp files may have participated in the earlier pass. Remove them, then run acceptance again on the clean state.
+9. Asking ten questions instead of showing one draft: users correct far better than they specify. Give a proposal with options and costs, and let them correct it.

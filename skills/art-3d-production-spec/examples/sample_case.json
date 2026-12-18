@@ -1,28 +1,41 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
+  "project": "mobile prop pack spec review",
+  "basis": "Mobile tier, Unity target; model-spec v1.0.2",
   "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+    "Triangle budget checked per asset",
+    "Naming follows SM_/SK_ prefix",
+    "Each asset has at least one LOD",
+    "Collision proxy delivered separately"
   ],
   "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
+    "SM_Crate_A 3,980 / 4,000 triangles; texel 290 px/m; 3 LODs; 2 hulls",
+    "SK_Hero_A 11,840 / 12,000 triangles; texel 540 px/m; 4 LODs; 1 capsule"
   ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "conclusion": "Approve both assets; fix hero texel density note before final export",
+  "assets": [
+    {
+      "name": "SM_Crate_A",
+      "triangles": 3980,
+      "budget": 4000,
+      "texel_density": 290,
+      "lod_count": 3,
+      "collision_hull_count": 2
+    },
+    {
+      "name": "SK_Hero_A",
+      "triangles": 11840,
+      "budget": 12000,
+      "texel_density": 540,
+      "lod_count": 4,
+      "collision_hull_count": 1
+    }
+  ],
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "Mobile mid-tier target assumed; counts are illustrative"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "Spec table",
+    "Review checklist",
+    "Handoff manifest"
   ]
 }

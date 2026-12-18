@@ -1,72 +1,42 @@
-# 事件库与命名规范
+# Event Library and Naming Conventions
 
-> 事件名是报表的地基，改一次名字等于重做一次历史数据。改编自 coreyhaines31/marketingskills（MIT License, Copyright (c) 2025 Corey Haines）。
+## Evidence
 
-## 要看什么
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| Event library rulebook | v1.0.2 | 银橙AI | 2026-12-18 | Event naming, four-stage core events, properties, taboos | Verified (package internal) | 2026-12-18 |
+| funnel-math-and-cohorts.md, ga4-implementation.md, privacy-and-data-governance.md in this skill | v1.1 | 银橙AI | 2026-12-18 | Funnel math, implementation, privacy | Verified (package internal) | 2026-12-18 |
+| Event schema fixture | package example | 银橙AI | 2026-12-18 | Signup-to-paid event set | Illustrative fixture | 2026-12-18 |
 
-先看阶段，再看事件，最后看属性。一个阶段下的事件不超过十个，属性不超过五个。
+## 1. Naming rules
 
-## 怎么做
+Use `object_action` in lower snake_case, past tense for completed events (`project_created`), present for UI impressions if needed (`pricing_viewed`). Keep names stable once shipped; version breaking renames explicitly. No spaces, no camelCase, no vague verbs (`clicked`, `submitted`) without object. Event names describe what the user did, not internal implementation (`button_2_clicked` is forbidden). Properties use snake_case and units in the name (`amount_usd`, `duration_ms`).
 
-### 命名规范
+## 2. Four-stage core events
 
-| 规则 | 说明 | 正确 | 错误 |
-|---|---|---|---|
-| 对象加动作 | 谁做了什么 | signup_complete | complete |
-| 小写加下划线 | 统一风格 | game_start | GameStart |
-| 过去式表示已完成 | 完成态才计数 | order_paid | order_pay |
-| 不用缩写 | 三个月后还看得懂 | subscription_cancel | sub_cxl |
-| 版本不写进名字 | 版本放属性 | paywall_view | paywall_view_v2 |
-
-### 四阶段核心事件
-
-| 阶段 | 事件 | 触发时机 | 关键属性 |
-|---|---|---|---|
-| 获客 | page_view | 页面曝光 | source、medium、campaign |
-| 获客 | cta_click | 主按钮点击 | position、label |
-| 激活 | signup_start | 打开注册表单 | method |
-| 激活 | signup_complete | 注册成功 | method |
-| 激活 | first_value | 首次完成关键动作 | action_name、duration |
-| 留存 | session_start | 会话开始 | days_since_signup |
-| 留存 | feature_use | 使用某功能 | feature、count |
-| 留存 | churn_risk | 连续未活跃达阈值 | inactive_days |
-| 营收 | paywall_view | 付费墙曝光 | plan_shown |
-| 营收 | order_paid | 支付成功 | plan、amount、currency |
-| 营收 | subscription_cancel | 取消订阅 | reason |
-
-### 属性规范
-
-| 属性 | 类型 | 说明 |
+| Stage | Core events | Key properties |
 |---|---|---|
-| source / medium / campaign | 字符串 | 与投放参数一致 |
-| plan | 字符串 | 档位标识，不用价格代替 |
-| amount | 数值 | 单位统一，币种单列 |
-| days_since_signup | 数值 | 用于留存分层 |
-| is_first | 布尔 | 是否首次触发 |
+| Acquisition | `page_viewed`, `signup_started`, `signup_completed` | source, medium, campaign, landing_page, referrer |
+| Activation | `project_created`, `first_value_action_completed` | project_id, elapsed_since_signup_seconds, template_used |
+| Retention | `session_started`, `core_action_completed` | cohort_week, days_since_signup, device_type |
+| Revenue | `checkout_started`, `purchase_completed`, `refund_completed` | plan_id, billing_interval, amount, currency, seats |
 
-### 禁忌
+Add events only when a decision or metric needs them. Every event in the schema must have owner, purpose, trigger, properties, allowed values and privacy classification; an event without a consumer is noise and costs maintenance.
 
-1. 一个动作发两个事件（点击与完成各算一次却名字相同）。
-2. 把用户信息写进事件名或属性（手机号、姓名）。
-3. 用事件记录页面滚动的每一像素，噪音淹没信号。
-4. 同一含义出现中英两套事件名。
-5. 事件属性里塞自由文本，无法聚合。
+## 3. Properties and taboos
 
-## 硬约束
+Standardize global properties: `user_id` (opaque internal ID), `anonymous_id`, `session_id`, `timestamp`, `app_version`, `platform`, `country` (from coarse IP or profile, not precise location). Never send emails, names, phone numbers, free-text form contents, payment card data, health data or exact addresses. Do not put high-cardinality IDs with no analytical use into event properties. Keep event volume bounded; debounce scroll and hover events.
 
-1. 事件名必须符合对象加动作与过去式两条。
-2. 每阶段事件数控制在十个以内。
-3. 属性不超过五个，且每个属性有明确取值集合。
-4. 不得在事件名或属性中记录个人信息。
-5. 命名变更必须保留新旧映射表，历史数据才可对齐。
+## Worked Example
 
-## 自检清单
+A B2B signup flow schema: `page_viewed` (page_path, source, medium, campaign), `signup_started` (method), `signup_completed` (method, user_id, elapsed_ms), `project_created` (project_id, template_used), `first_value_action_completed` (action_type, elapsed_since_signup_seconds), `checkout_started` (plan_id, billing_interval, seats), `purchase_completed` (plan_id, billing_interval, amount, currency, seats, coupon_id). Test: a QA signup fires `signup_started` once, `signup_completed` once, `project_created` once; a page refresh does not duplicate `signup_completed` because dedup key is `user_id + event + date`. Schema review removes a proposed `user_email` property and replaces it with internal `user_id`.
 
-- 事件名全部符合对象加动作
-- 全部小写加下划线，无缩写
-- 完成态事件用过去式
-- 每阶段事件不超过十个
-- 属性不超过五个且有取值集合
-- 无个人信息进事件
-- 无同义重复事件
-- 命名变更已留映射表
+## Common Misjudgments
+
+1. Using generic event names like `click` or `submit`. You cannot tell what was clicked, and funnels mix unrelated actions; name the object and action.
+2. Changing event names after launch without versioning. Dashboards and historical funnels break; keep old events or dual-emit with a migration window.
+3. Tracking every click because it is easy. Volume and schema drift explode; track only events with a named consumer and decision.
+4. Putting email or free-text content into properties. That creates privacy risk and contaminates analytics storage; use opaque IDs and non-sensitive categories.
+5. Mixing snake_case and camelCase across teams. Queries and dashboards become inconsistent; enforce one naming convention in schema review.
+6. Forgetting deduplication for critical events. Page refresh or retry can double-count purchases; define event_id or dedup key.
+7. Defining a metric without naming the exact event that produces it. Metric definitions drift from implementation; link each metric to events and properties in the schema.

@@ -1,63 +1,35 @@
-# 标题与描述标签判据
+# Title and Meta Description Rules
 
-> 标题是搜索结果里唯一的点击理由，长度、位置与唯一性三项最容易踩坑。改编自 coreyhaines31/marketingskills（MIT License, Copyright (c) 2025 Corey Haines）。
+## Evidence
 
-## 要看什么
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| Title and description rulebook | v1.0.2 | 银橙AI | 2026-12-18 | Length, keyword placement, uniqueness, snippet rules | Verified (package internal) | 2026-12-18 |
+| local-seo.md, technical-crawl-and-indexing.md, content-intent-and-internal-links.md in this skill | v1.1 | 银橙AI | 2026-12-18 | Local signals, crawlability, content intent | Verified (package internal) | 2026-12-18 |
+| Tag audit fixture | package example | 银橙AI | 2026-12-18 | 120-page template and tag audit | Illustrative fixture | 2026-12-18 |
 
-逐页看四件事：长度会不会被截断、关键词在不在前部、是否全站重复、描述有没有给出点击理由。
+## 1. Title tag rules
 
-## 怎么做
+Each indexable page has one unique title. Target roughly 50-60 characters or about 580 pixels so it is not truncated on common desktop results; put the primary topic and differentiator first, brand last if space allows. Match search intent: use the wording users search and the page answers, not a slogan. Avoid keyword stuffing, repeated brand names, all caps, clickbait and the same title across template pages. Template pattern: `Primary Keyword | Qualifier | Brand`; for location pages include the location name naturally; for product/category pages include category plus key attribute.
 
-### 标题
+## 2. Meta description rules
 
-| 判据 | 标准 | 常见错误 |
-|---|---|---|
-| 长度 | 中文 25 字内，英文 60 字符内 | 堆三个关键词导致截断 |
-| 关键词位置 | 主关键词落在前 12 个字 | 品牌词占满前半段 |
-| 唯一性 | 全站无重复标题 | 栏目页都用同一个模板词 |
-| 可读性 | 一句通顺的话，不是词堆 | 「北京 装修 公司 报价 哪家好」 |
-| 品牌词 | 放尾部，用分隔符 | 品牌词放最前挤掉关键词 |
+Descriptions are not a ranking factor but affect click-through. Aim for roughly 120-160 characters (about 920 pixels), write a human summary with the page's promise and a soft call to action, include the primary phrase naturally, and keep each description unique. Do not duplicate the title; explain why the page is worth clicking. For product pages mention price range, key feature or benefit if true; for guides state what the reader will learn. Search engines may rewrite snippets, so the visible page must deliver what the description promises.
 
-### 描述
+## 3. Headings and duplicates
 
-| 判据 | 标准 | 常见错误 |
-|---|---|---|
-| 长度 | 中文 60 到 80 字 | 过长被截断，过短留白 |
-| 内容 | 一句价值加一句行动 | 直接复制正文首段 |
-| 关键词 | 自然出现一次 | 堆叠关键词 |
-| 唯一性 | 每页单独写 | 全站使用同一段描述 |
+One H1 per page that reflects the page topic; H2/H3 structure supports scanning. Priorities from audit: duplicate titles across many pages, missing titles, title-template bugs on pagination/filter pages, descriptions auto-generated from the same paragraph. For paginated pages, keep page 1 title clean and distinguish deeper pages with "Page 2" only if indexable; for filter pages, decide canonical/noindex rather than creating thousands of near-duplicate titles.
 
-### 分页面模板
+## Worked Example
 
-| 页面类型 | 标题结构 | 描述结构 |
-|---|---|---|
-| 首页 | 品牌加核心服务加地域 | 服务对象加结果加行动 |
-| 栏目页 | 栏目名加细分场景 | 覆盖内容加内页引导 |
-| 详情页 | 具体对象加关键属性 | 属性摘要加差异点 |
-| 文章页 | 问题或结论加限定 | 文章解决的问题加阅读收益 |
+A 120-page site audit finds: 22 blog pages share the default title "Blog | Acme"; 9 location pages use "Location | Acme"; meta descriptions absent on 60 product pages; one page title is 91 characters and truncated; H1 on pricing page is "Plans" while title is "Pricing". Fixes: template `{Topic} - {Category} | Acme` for blog with article-specific topic; location template `{Service} in {City} | Acme`; unique 140-character descriptions generated from each product's actual differentiator and checked manually; shorten long title; change pricing H1 to "Pricing and plans". Re-crawl shows 0 duplicate titles in the sample, titles within 60 characters for 93% of pages, descriptions unique for 96%. Click-through rate for pricing page rises from 3.1% to 4.0% over 8 weeks with impression volume stable; other factors not isolated, so marked as directional.
 
-### 批量检查方法
+## Common Misjudgments
 
-1. 导出全站标题与描述清单（可从站点地图逐页打开复制，或让技术导出）。
-2. 按长度排序，先修超长与过短的。
-3. 按标题去重，重复的逐页改写。
-4. 抽查前二十个重点页面，确认关键词在前部且语句通顺。
-
-## 硬约束
-
-1. 标题长度必须逐页核对，不得按模板估算。
-2. 同一站点不得出现重复标题与重复描述。
-3. 关键词不得堆砌，出现一次主词加一次长尾即可。
-4. 描述必须包含行动指向，不得只做摘要。
-5. 标题与描述必须与页面实际内容一致，禁止挂羊头卖狗肉。
-
-## 自检清单
-
-- 全站标题长度已排序核对
-- 主关键词均在前 12 个字内
-- 无重复标题
-- 无重复描述
-- 标题可通读，不是关键词堆
-- 描述有行动指向
-- 标题描述与页面内容一致
-- 抽查的二十个重点页面已逐页确认
+1. Writing titles for search engines with keyword lists. "Best cheap SEO services company India 2026" reads as spam and lowers trust; write for the searcher with keywords natural.
+2. Using the same title template for every location or category page. Duplicate titles compete with each other; include the unique service/topic/location.
+3. Judging length by character count only. Search results truncate by pixel width; Asian characters and wide glyphs differ; check in a snippet preview tool.
+4. Treating meta descriptions as a ranking-optimization field. They influence click-through when shown; focus on accuracy and benefit, not keyword repetition.
+5. Rewriting titles without checking the actual page content. A title that promises something the page lacks increases bounce and can be treated as misleading.
+6. Ignoring search-intent shifts. A page titled "What is X" while the results are "best X tools" may rank poorly; align title and format with intent.
+7. Changing titles and descriptions all at once and attributing CTR change to one factor. Record baseline and isolate template vs individual changes when possible.

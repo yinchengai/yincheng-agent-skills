@@ -1,28 +1,46 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
+  "project": "hero and crate handoff pack",
+  "basis": "Unity 2022 LTS and Godot 4; mobile mid-tier 60 fps; illustrative fixture",
   "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+    "One DCC source exported with engine presets",
+    "Three-asset smoke test on both engines",
+    "Budgets compared actual vs limit",
+    "Manifest and provenance rows complete"
   ],
   "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
+    "SK_Hero_A 11,840 tris, 18.5 MB textures, 6 draw calls against 12,000 / 24 / 8",
+    "SM_Crate_A 3,980 tris, 2.5 MB textures, 1 draw call"
   ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "conclusion": "Accept the pack for both engines; replace missing provenance row for one texture before release",
+  "targets": [
+    "Unity",
+    "Godot"
+  ],
+  "assets": [
+    {
+      "name": "SK_Hero_A",
+      "triangles": 11840,
+      "texture_mb": 18.5,
+      "draw_calls": 6
+    },
+    {
+      "name": "SM_Crate_A",
+      "triangles": 3980,
+      "texture_mb": 2.5,
+      "draw_calls": 1
+    }
+  ],
+  "budgets": {
+    "triangles": 12000,
+    "texture_mb": 24.0,
+    "draw_calls": 8
+  },
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "Mobile mid-tier tier values are starting points until device test"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "Export matrix",
+    "Asset budget sheet",
+    "Acceptance checklist"
   ]
 }

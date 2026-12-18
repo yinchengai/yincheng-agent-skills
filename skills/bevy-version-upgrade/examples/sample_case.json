@@ -1,28 +1,39 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
+  "project": "starlight-drift upgrade assessment",
+  "basis": "Current release notes and plugin changelogs checked 2026-12-18; illustrative plan",
   "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+    "Support window of current release recorded",
+    "At least three benefit cases tied to issues or requirements",
+    "Save schema and replay behavior verified on a branch",
+    "Rollback trigger includes a numeric threshold"
   ],
   "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
+    "42 compile errors across 11 files; 3 behavior differences found by deterministic replay",
+    "Save fixtures v3 migrate to v4; p95 frame time 16.2 ms to 17.4 ms against 1.0 ms tolerance"
   ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "conclusion": "Upgrade after disabling the WebGL feature flag dependency; keep rollback tag through the next patch",
+  "current_version": "0.15",
+  "target_version": "0.16",
+  "api_changes": [
+    "Import and method renames across 30 call sites",
+    "Query accessor changes in 8 systems",
+    "Event trigger conversion in 3 systems"
+  ],
+  "save_schema_before": 3,
+  "save_schema_after": 4,
+  "rollback_trigger": "Rollback if crash-free sessions fall below 99.5% or save load failure exceeds 0.5%",
+  "device_targets": [
+    "Windows desktop",
+    "WebGL",
+    "Android"
+  ],
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "Target release is the next stable version, desktop-first with Web as secondary target"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "Upgrade decision note",
+    "Impact table",
+    "Step-by-step migration plan",
+    "Rollback checklist"
   ]
 }

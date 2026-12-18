@@ -1,94 +1,116 @@
-# 变量抽样与选样方法
+# Reference 03 · Variable Sampling and Selection Methods
 
-## 一、变量抽样（细节测试的经典估计）
+Classical estimation for tests of details, plus the four selection methods and the reproducibility record they all require.
 
-适用：可以取得样本的**审定金额**，且总体中错报与账面金额大致成比例或可分层的情况下。
+## Evidence
 
-### 1.1 均值估计（Mean-per-Unit）
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's variable and selection rulebook | v1.0.0 | 银橙AI | 2026-12-18 | Estimators, method choice, stratification, reproducibility | Verified (package internal) | 2026-12-18 |
+| scripts/sampling.py variable and select modules | v1.0.0 | 银橙AI | 2026-12-18 | Computes estimators and seeded selection | Verified (selftest 28 pass) | 2026-12-18 |
+| ISA 530 Audit Sampling | current edition | IAASB | 2009 (effective) | Sampling methods and projection concepts | Name-level only | 2026-12-18 |
 
-适用：错报金额与项目金额无固定比例关系。
+## 1 Variable sampling (classical estimators)
 
-```
-样本量： n = ⌈ (N × z × σ ÷ (TM − EM))² ⌉
-总体估计值： Ê = N × x̄
-置信区间： N × ( x̄ ± z × σ ÷ √n )
-```
-其中 N 为总体项目数，σ 为样本标准差估计，z 为风险水平对应的正态分位数（5% → 1.645，10% → 1.282，1% → 2.326）。
+Use when audited amounts are available for sample items and misstatements are roughly proportional to book value or the population can be stratified.
 
-### 1.2 差额估计（Difference Estimation）
+### 1.1 Mean-per-unit
 
-适用：错报金额与项目金额**不成比例**，但每笔错报可单独计量。
-
-```
-平均差额： d̄ = Σ(审定 − 账面) ÷ n
-估计总错报： Ê = N × d̄
-标准误： SE = N × s_d ÷ √n
-```
-
-### 1.3 比率估计（Ratio Estimation）
-
-适用：错报金额与项目金额**成比例**（如金额越大、错报越大）。
+For misstatements unrelated to item size:
 
 ```
-比率： r = Σ审定 ÷ Σ账面
-估计总体审定值： Ê = BV × r
-估计总错报： BV × (1 − r)
+n = ceil( (N × z × σ ÷ (TM − EM))^2 )
+Estimate Ê = N × x̄
+Confidence interval = N × ( x̄ ± z × σ ÷ √n )
 ```
 
-### 1.4 选择依据
+N is the number of items in the population, σ the estimated population standard deviation, z the normal quantile for the risk level (5% → 1.645, 10% → 1.282, 1% → 2.326).
 
-| 情形 | 建议方法 |
+### 1.2 Difference estimation
+
+For misstatements not proportional to book value but measurable item by item:
+
+```
+mean difference d̄ = Σ(audited − book) ÷ n
+Estimated total misstatement Ê = N × d̄
+Standard error SE = N × s_d ÷ √n
+```
+
+### 1.3 Ratio estimation
+
+For misstatements roughly proportional to book value:
+
+```
+ratio r = Σ audited ÷ Σ book
+Estimated population audited value Ê = BV × r
+Estimated total misstatement = BV × (1 − r)
+```
+
+### 1.4 Choosing the estimator
+
+| Situation | Suggested method |
 |---|---|
-| 错报与金额无关，逐项记账金额差异大 | 均值估计 |
-| 少数大额项目易出错、多数无错 | 差额估计（配合分层） |
-| 错报与金额近似成比例 | 比率估计 |
-| 关注高估且总体金额分布极不均匀 | MUS（见 `01-mus-method.md`） |
+| Misstatement unrelated to amount; item amounts vary widely | Mean-per-unit |
+| Few large items likely wrong, most items clean | Difference estimation (with stratification) |
+| Misstatement roughly proportional to book value | Ratio estimation |
+| Focus on overstatement with a highly skewed amount distribution | MUS (see references/01-mus-method.md) |
 
-**口径纪律**：三种估计的置信区间必须以「估计值 / 下界 / 上界 / 可容忍错报」四列并列呈现；方法选择须在输出中说明理由，**不写"总体可以接受"的结论**。
+Report every interval as four columns: estimate, lower bound, upper bound, tolerable misstatement. Explain the reason for the method choice in the output. Do not write that the population is acceptable.
 
-## 二、四种选样方法
+## 2 Four selection methods
 
-| 方法 | 做法 | 适用 | 注意 |
+| Method | How | Use when | Watch out |
 |---|---|---|---|
-| 随机选样 | 用随机数从 1..N 中不重复抽取 | 总体规模适中、需要完全随机 | 必须留种子 |
-| 系统选样（等距） | 间隔 = N ÷ n；**起点随机**后每隔一个间隔取一项 | 总体已按流水排列 | 起点必须随机；总体存在周期性时必须换方法 |
-| 分层选样 | 按金额分若干层，各层独立选样 | 金额分布极不均匀（多数小额 + 少数巨额） | 高层可 100% 检查；须给分层边界与各层样本量 |
-| 累计金额选样（MUS） | 见 `01-mus-method.md` | 关注高估、金额分布极不均匀 | 权重偏向高金额项目 |
+| Random | Draw n distinct numbers from 1..N with a random generator | Medium population, pure randomness needed | Seed must be recorded |
+| Systematic | Interval = N ÷ n; take every interval-th item after a random start | Population already in a sequence | Start must be random; periodicity breaks the method |
+| Stratified | Split into layers by amount and select independently in each layer | Amounts highly uneven (many small, few huge) | Report layer boundaries, layer totals and layer sample sizes |
+| Cumulative amount (MUS) | See references/01-mus-method.md | Overstatement focus, skewed amounts | Weighting favours large items |
 
-**分层选样的推荐结构**（可配置）：
+Recommended stratification structure (configurable):
 
-| 层 | 金额区间 | 选样方式 |
+| Layer | Amount range | Selection |
 |---|---|---|
-| 第 1 层 | ≥ 可容忍错报 | 100% 检查 |
-| 第 2 层 | 抽样间隔 ~ 可容忍错报 | 系统选样 |
-| 第 3 层 | 其余小额 | 随机选样或按重要性判断 |
+| 1 | ≥ tolerable misstatement | 100% examined |
+| 2 | sampling interval to tolerable misstatement | Systematic |
+| 3 | remaining small items | Random or judgemental |
 
-高层全额检查的部分**不计入抽样推断**，其错报是实际错报，须单独列示。
+Items fully examined in the top layer are not part of sampling inference; their misstatements are actual and listed separately.
 
-## 三、可复现性要求
+## 3 Reproducibility requirements
 
-任何选样都必须留下：
+Every selection must leave behind:
 
-1. **随机种子**（整数）
-2. **复现命令**（完整可复制粘贴运行）
-3. **总体标识与指纹**（总体文件、行数、金额合计）
-4. **选样方法与参数**（间隔、层界、样本量）
+1. An integer random seed.
+2. A copy-paste reproduction command.
+3. Population identifier and fingerprint (file, row count, amount total).
+4. Method and parameters (interval, layer boundaries, sample size).
 
-复现命令示例：
-
-```bash
+```
 python scripts/sampling.py select --input population.json --n 60 --method systematic --seed 20261016
 ```
 
-**缺少任一项即视为不可复现交付**。
+Missing any one of the four makes the delivery non-reproducible and therefore non-compliant.
 
-## 四、常见误用
+## Worked Example
 
-| 误用 | 后果 |
-|---|---|
-| 系统选样用固定起点（如从第 1 项开始） | 样本可预测，随机性失效 |
-| 系统性间隔与总体周期性重合 | 样本严重偏斜（如每 10 笔一个批次，间隔恰好 10） |
-| 分层后仍用单一置信区间评价 | 分层收益被抵消，精度估计错误 |
-| 把 100% 检查的高层错报计入抽样投影 | 重复计算 |
-| 变量抽样不检查正态性假设 | 小样本下置信区间失效 |
-| 用样本标准差直接替代总体标准差 | 小样本会高估精度 |
+Mean-per-unit sample size: N = 2,000 items; z = 1.645 (risk 5%); estimated σ = 250; TM = 200,000; EM = 50,000.
+
+```
+n = ceil( (2,000 × 1.645 × 250 ÷ (200,000 − 50,000))^2 )
+  = ceil( (822,500 ÷ 150,000)^2 )
+  = ceil( 5.48333^2 ) = ceil( 30.067 ) = 31
+```
+
+Rule-based check: the z table is 1.645 only at the normal 5% one-sided quantile; if the risk level changes, substitute the corresponding z from the same table rather than scaling by guesswork.
+
+Selection arithmetic check: population N = 500, sample n = 60 gives systematic interval 500 ÷ 60 = 8.33; start drawn from (0, 8.33] using the recorded seed. The script prints the chosen index list; quoting the seed without the item list is not a selection record.
+
+## Common Misjudgments
+
+1. Fixed start point for systematic selection, for example always starting from item 1: the sample is predictable and the randomness gone. Draw and record a random start from a seed.
+2. Systematic interval aligning with population periodicity, for example every tenth item is a batch and the interval is 10: the sample skews badly. Detect cycles first; switch to random or stratified selection.
+3. Turning stratified selection into one confidence statement: the benefit of stratification is lost and precision misstated. Report layers separately before combining only if the design allows it.
+4. Including 100%-examined top layer misstatements in sampling projection: double counting. List them as actual misstatements.
+5. Not checking normality assumptions for variable sampling: intervals are unreliable at small n. Confirm or use non-parametric bounds.
+6. Quoting the sample standard deviation as the population standard deviation: small samples overstate precision. Estimate σ from the population or a pilot.
+7. Delivering a selection without the reproduction command: the client cannot re-perform it. Record seed, command, population fingerprint and parameters together.

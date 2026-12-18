@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>网页骨架示例：一句话说清这页做什么</title>
-<meta name="description" content="这是 page-build 模块的参考骨架，用于演示语义化结构与 token 化样式，不承载真实业务内容。">
+<title>Page skeleton example: what this page does in one sentence</title>
+<meta name="description" content="Reference skeleton for the page-build module: semantic structure and token-based styles with illustrative content only.">
 <link rel="stylesheet" href="tokens.css">
 <style>
-/* 若同目录没有 tokens.css，可先用下列示例值；正式使用时执行
-   python design_tokens.py --primary "#1F6FEB" --css tokens.css 生成后删除本段。 */
+/* If tokens.css is absent, use these example values; for production generate
+   tokens with python design_tokens.py --primary "#1F6FEB" --css tokens.css and remove this block. */
 :root {
   --color-primary-500: #1f6feb;
   --color-primary-600: #105acc;
@@ -54,14 +54,14 @@
   --container-content: 1120px;
 }
 
-/* 1 重置 */
+/* 1 Reset */
 *, *::before, *::after { box-sizing: border-box; }
 body, h1, h2, h3, p, ul, figure { margin: 0; }
 ul { padding: 0; list-style: none; }
 img, svg { display: block; max-width: 100%; }
 button, input, textarea { font: inherit; }
 
-/* 2 基础排版 */
+/* 2 Base typography */
 body {
   font-family: var(--font-sans);
   font-size: var(--text-base);
@@ -77,7 +77,7 @@ p { color: var(--color-text-secondary); }
 a { color: var(--color-link); text-decoration: none; }
 a:hover { text-decoration: underline; }
 
-/* 3 布局 */
+/* 3 Layout */
 .container {
   width: 100%;
   max-width: var(--container-content);
@@ -93,7 +93,7 @@ a:hover { text-decoration: underline; }
   .section { padding-block: var(--space-16); }
 }
 
-/* 4 组件 */
+/* 4 Components */
 .skip-link {
   position: absolute;
   left: var(--space-4);
@@ -183,7 +183,7 @@ a:hover { text-decoration: underline; }
 .site-footer address { font-style: normal; }
 .site-footer a { color: var(--color-text-secondary); }
 
-/* 5 媒体查询 */
+/* 5 Media queries */
 @media (min-width: 768px) {
   .nav { display: flex; }
   .card-grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
@@ -193,7 +193,7 @@ a:hover { text-decoration: underline; }
   .hero__grid { grid-template-columns: 7fr 5fr; align-items: center; padding-block: var(--space-16); }
 }
 
-/* 6 动效：只做一次入场，且尊重减少动效偏好 */
+/* 6 Motion: entrance once, respecting reduced-motion preference */
 @media (prefers-reduced-motion: no-preference) {
   .hero__copy > * { animation: rise 380ms ease-out both; }
   .hero__copy > *:nth-child(2) { animation-delay: 60ms; }
@@ -206,19 +206,19 @@ a:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main">跳到主内容</a>
+<a class="skip-link" href="#main">Skip to main content</a>
 
 <header class="site-header">
   <div class="container site-header__inner">
-    <a class="logo" href="/">示例品牌</a>
-    <nav aria-label="主导航">
+    <a class="logo" href="/">Example Brand</a>
+    <nav aria-label="Primary">
       <ul class="nav">
-        <li><a href="#capability">能力</a></li>
-        <li><a href="#proof">客户</a></li>
-        <li><a href="#demo">预约</a></li>
+        <li><a href="#capability">Capabilities</a></li>
+        <li><a href="#proof">Customers</a></li>
+        <li><a href="#demo">Book a demo</a></li>
       </ul>
     </nav>
-    <a class="btn btn--primary" href="#demo">预约演示</a>
+    <a class="btn btn--primary" href="#demo">Book a demo</a>
   </div>
 </header>
 
@@ -226,12 +226,12 @@ a:hover { text-decoration: underline; }
   <section class="hero" aria-labelledby="hero-title">
     <div class="container hero__grid">
       <div class="hero__copy">
-        <h1 id="hero-title">为中小企业提供一句话说清的价值主张</h1>
-        <p class="hero__sub">四十字以内的补充说明，回答访客最关心的第二问题：凭什么信你、和你同行有什么不同。</p>
-        <a class="btn btn--primary btn--lg" href="#demo">预约演示</a>
+        <h1 id="hero-title">A one-sentence value proposition for small and mid-sized businesses</h1>
+        <p class="hero__sub">A supporting line under 40 words answering the second question: why trust you, and how are you different from peers?</p>
+        <a class="btn btn--primary btn--lg" href="#demo">Book a demo</a>
       </div>
       <figure class="hero__media">
-        <svg viewBox="0 0 640 420" role="img" aria-label="产品界面示意图，显示数据看板" width="640" height="420">
+        <svg viewBox="0 0 640 420" role="img" aria-label="Product interface illustration showing an analytics dashboard" width="640" height="420">
           <rect width="640" height="420" fill="#eef2f8"/>
           <rect x="32" y="32" width="576" height="48" rx="8" fill="#ffffff"/>
           <rect x="32" y="104" width="270" height="180" rx="8" fill="#ffffff"/>
@@ -249,19 +249,19 @@ a:hover { text-decoration: underline; }
 
   <section class="section" id="capability" aria-labelledby="cap-title">
     <div class="container">
-      <h2 id="cap-title">三项核心能力</h2>
+      <h2 id="cap-title">Three Core Capabilities</h2>
       <ul class="card-grid">
         <li class="card">
-          <h3 class="card__title">能力一：用它解决什么问题</h3>
-          <p>一句话说明这一项具体解决什么，不要停留在「高效」「智能」这类形容词。</p>
+          <h3 class="card__title">Capability 1: what problem it solves</h3>
+          <p>State the specific problem in one sentence; avoid empty adjectives such as efficient or intelligent.</p>
         </li>
         <li class="card">
-          <h3 class="card__title">能力二：交付什么结果</h3>
-          <p>写清交付物与可量化结果，例如「三天内出可用版本」。</p>
+          <h3 class="card__title">Capability 2: what outcome it delivers</h3>
+          <p>Name the deliverable and a measurable result, for example a usable release within three days.</p>
         </li>
         <li class="card">
-          <h3 class="card__title">能力三：和同行差在哪</h3>
-          <p>用对比句讲清差异点，避免与上面两条重复。</p>
+          <h3 class="card__title">Capability 3: how it differs from alternatives</h3>
+          <p>Use one contrast sentence; avoid repeating the first two points.</p>
         </li>
       </ul>
     </div>
@@ -269,17 +269,17 @@ a:hover { text-decoration: underline; }
 
   <section class="section" id="proof" aria-labelledby="proof-title">
     <div class="container">
-      <h2 id="proof-title">客户证据</h2>
-      <p style="margin-top: var(--space-4);">此处放真实客户名、使用场景与一个可核对的结果数字。无授权时标注「示例内容」。</p>
+      <h2 id="proof-title">Customer Proof</h2>
+      <p style="margin-top: var(--space-4);">Put a real customer name, use case and one checkable result here. Mark as sample content until permission is granted.</p>
     </div>
   </section>
 
   <section class="section" id="demo">
     <div class="container">
       <div class="cta">
-        <h2>下一步：预约一次 30 分钟演示</h2>
-        <p>留一个联系方式即可，我们会在一个工作日内回复。</p>
-        <a class="btn btn--primary btn--lg" href="mailto:hello@example.com">预约演示</a>
+        <h2>Next step: book a 30-minute demo</h2>
+        <p>Leave one contact method; we reply within one business day.</p>
+        <a class="btn btn--primary btn--lg" href="mailto:hello@example.com">Book a demo</a>
       </div>
     </div>
   </section>
@@ -287,18 +287,18 @@ a:hover { text-decoration: underline; }
 
 <footer class="site-footer">
   <div class="container site-footer__grid">
-    <nav aria-label="页脚导航">
+    <nav aria-label="Footer">
       <ul class="nav" style="display: grid; gap: var(--space-2);">
-        <li><a href="#capability">能力</a></li>
-        <li><a href="#proof">客户</a></li>
-        <li><a href="#demo">预约演示</a></li>
+        <li><a href="#capability">Capabilities</a></li>
+        <li><a href="#proof">Customers</a></li>
+        <li><a href="#demo">Book a demo</a></li>
       </ul>
     </nav>
     <address>
-      邮箱：<a href="mailto:hello@example.com">hello@example.com</a><br>
-      电话：<a href="tel:+8600000000000">000-0000-0000</a>
+      Email: <a href="mailto:hello@example.com">hello@example.com</a><br>
+      Phone: <a href="tel:+8600000000000">000-0000-0000</a>
     </address>
-    <small>版权信息 · 备案号位 · 隐私政策位</small>
+    <small>Copyright · Registration placeholder · Privacy policy placeholder</small>
   </div>
 </footer>
 </body>

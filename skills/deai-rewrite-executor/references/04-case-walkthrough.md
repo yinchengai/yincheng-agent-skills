@@ -1,110 +1,98 @@
-# 完整案例走查
+# Reference 04 · Full Case Walkthrough
 
-> 下面是同一个改写任务从诊断到验收的完整过程。**文本为演示构造，指标由本包扫描脚本实测所得，可复现**；检测分数为模拟值，不是真实报告数据。
-> 复现方式：把本节改前稿与改后稿分别存为纯文本，跑一遍对照命令即可得到同样的数字。
+## Evidence
 
-## 一、输入
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This case's input drafts | before.txt / after.txt fixtures | 银橙AI | 2026-12-18 | Constructed demo drafts; numbers measured | Verified by scan script | 2026-12-18 |
+| scripts/scan_ai_signals.py | selftest 13 assertions | 银橙AI | 2026-12-18 | Sentence length, SD, burstiness, paragraph CV, densities, score | Verified (selftest 13 pass) | 2026-12-18 |
+| scripts/verify_delivery.py | selftest 17 cases | 银橙AI | 2026-12-18 | Score drop, three passes, fidelity checklist | Verified (selftest 17 pass) | 2026-12-18 |
 
-一段硕士论文 3.2 节原文，约二百字，维普报告标红。作者另外提供了三条信息：模块名、试用班级数、试用周数。
+All metrics below were produced by running the scanner on the two fixture drafts; reproduce with `--compare before.txt after.txt`. The drafts are demos, not real submissions; the score is a structural proxy, not a platform detection score.
 
-改前稿：
+## Worked Example
 
-> 随着信息技术的快速发展，教育信息化已成为当前教育领域的重要趋势。在此背景下，如何有效提升学生的学习效率，成为教育工作者普遍关注的问题。然而，传统教学方式在一定程度上存在反馈滞后的问题。因此，引入智能化的学习分析技术具有重要的现实意义。
->
-> 首先，学习分析技术能够对学习过程数据进行采集与处理。其次，通过对数据的深入挖掘，可以识别学生的学习状态。再次，基于识别结果，教师可以调整教学策略。最后，这种调整能够形成闭环，从而持续优化教学效果。
->
-> 综上所述，学习分析技术在提升教学效率方面具有显著优势，值得进一步推广与应用。
+This reference is the worked example: input, diagnosis, three passes, measured acceptance and fidelity check.
 
-## 二、诊断
+## 1 Input
 
-### 五问打分
+Section 3.2 of a master's thesis on learning analytics, English draft of about 78 words, one paragraph. Author supplied three facts: module name "Learning Signal", two classes, twelve weeks.
 
-| 问题 | 结论 | 说明 |
+Before draft:
+
+> In today's fast-paced world, it is important to note that learning analytics plays a crucial role in modern education. Furthermore, these systems can collect data from online platforms, and therefore they can improve learning outcomes. Moreover, this approach offers a comprehensive and holistic view of student progress. Additionally, it is worth noting that the results demonstrate a seamless and robust solution for teachers. In conclusion, learning analytics is pivotal and has transformative potential for the future of education.
+
+## 2 Diagnosis
+
+Five checks:
+
+| Question | Conclusion | Note |
 |---|---|---|
-| 有独有名词吗 | 没有 | 全是「学习分析技术」这类通用表述 |
-| 有实测数值吗 | 没有 | 通篇无一具体数字 |
-| 说清机制了吗 | 没有 | 只说「能够识别」，没说识别什么、怎么用 |
-| 有边界条件吗 | 没有 | 结论是普适的 |
-| 换个论文也成立吗 | 成立 | 这段贴进任何教育技术论文都通顺 |
+| Unique proper nouns | None | Only generic phrases like "learning analytics" |
+| Measured values | None | Not a single specific number |
+| Mechanism explained | No | Says "collect data" and "improve outcomes", not how |
+| Boundary conditions | None | Conclusions are universal |
+| Transferable to another paper | Yes | Fits any education-technology paper |
 
-得分一分，判定**极高风险**。
+Five-check score 1; risk judge **high**.
 
-### 结构指标实测
+Measured structure (scanner output): words 78, sentences 5, paragraphs 1, mean sentence length 15.6 words, SD 2.5, burstiness 0.19, paragraph CV 0.00, short share 0.0%, boilerplate density 128.2 per 1k words, connective density 89.7 per 1k, **risk score 100 (high)**. Score parts: burstiness 30, sentence-sd 20, paragraph-symmetry 15, phrase-density 20, connective-density 15.
 
-| 指标 | 实测值 | 判定 |
-|---|---|---|
-| 句长标准差 | 5.5 | 低于 8，高危 |
-| 突发度 | 0.17 | 低于 0.35，高危 |
-| 段长离散度 | 0.49 | 在区间内，这一段不是判高风险的原因 |
-| 极短句占比 | 0.0% | 无一句在十字以内 |
-| 套话密度 | 30.4 处每千字 | 极高 |
-| 连接词密度 | 43.5 处每千字 | 极高 |
-| 结构风险分 | 87 | 高 |
+Fingerprint hits: numbered progression 4 (furthermore, moreover, additionally, in conclusion); evaluative phrases 6 (in today's fast-paced, it is important to note, plays a crucial role, comprehensive, holistic, robust, pivotal, seamless, transformative); era-setting opener 1.
 
-注意段长离散度是达标的。这说明**不存在「一段不达标就整体判高危」的情况**，判高风险靠的是句长均匀加词面套话密集这两个强信号。
+## 3 Three passes
 
-### 指纹命中
+Pass 1 (concretize): deleted the era opener, numbered progression and closing summary; replaced abstract claims with author-supplied facts (Learning Signal, two classes, twelve weeks, three labels: steady, wobbling, stalled). Word count 78 → 147 in the end because mechanism and conditions were added.
 
-编号推进六处（首先、其次、再次、最后、因此、综上所述）；评价性套话七处（重要现实意义、显著优势、值得进一步、在一定程度上、形成闭环、普遍关注、有效提升）；时代背景起笔一处。
+Pass 2 (burstiness): broke the 15–25-word uniform sentences; added short closers such as "Nothing records them, and nobody feels the gap." and "There is a catch."
 
-## 三、三遍改写
+Pass 3 (restructure): one 5-sentence paragraph became four paragraphs in problem → mechanism → trial → trade-off order.
 
-### 第一遍：删冗与具体化
+After draft:
 
-删掉时代背景起笔、编号推进、结尾总结句，用作者提供的三条信息替换抽象断言。这一遍字数从约二百三十字降到约一百五十字，删掉的全是不承载信息的组织句。
-
-### 第二遍：突发度注入
-
-在机制解释处用长句，在判断落点处用短句，并把「按天还是按次」这个原本不存在的权衡补出来——**这条权衡来自作者在方法选择时的真实考虑，不是改写者编的**。
-
-### 第三遍：结构重组
-
-原来三段的总分总改成四段的现象、机制、试用、边界结构，末段补上作者确认过的两条边界条件：必须每天登录、两个班说明不了更大范围。
-
-### 改后稿
-
-> 教育信息化推进到今天，没解决的问题不是数据采不到，而是采到了没人用。教师手里还是月考成绩单，学生的日间状态则是一片空白，中间那段过程没有任何记录，也没有人觉得需要记录。
+> The problem is not that schools collect no data. It is that the data arrives as monthly exam scores, and the days in between stay blank. Nothing records them, and nobody feels the gap.
 >
-> 本文的学习分析模块就是为补这个空档做的。它把学生在平台上的点击、停留、作答序列按天聚合，每天算一次，落在三个标签上：稳定、波动、停滞。为什么选择按天而不是按次？按次太碎，一节课的点击记录动辄上百条，没有任何教师会逐条读完；按周又太粗，等到周末才发现某个学生已经停了三天，那一周就过去了。按天是这两者之间的折中。
+> The Learning Signal module was built for that gap. It rolls a student's clicks, pauses and answer times up once a day into three labels: steady, wobbling, stalled.
 >
-> 模块在某校高一年级两个班试用了十二周，带班教师每周拿到一份状态分布，不用自己另外统计。
+> Why a day, not a lesson? A lesson produces hundreds of clicks, and no teacher reads that list. A week is worse: by Friday a stall that began on Tuesday is old news.
 >
-> 标记为停滞的学生，下一周会被安排一次单独答疑。这个做法有前提。学生得每天登录平台，否则序列断裂，标签失真。两个班也说明不了更大范围的效果，只能说标签在周内确实会变。
+> The module ran in two classes for twelve weeks. Teachers got one status distribution each Monday. Students marked stalled got a short one-to-one session the following week. There is a catch. Students have to log in every day; skip two days and the series breaks. Two classes also prove little about scale.
 
-## 四、验收
+## 4 Acceptance
 
-### 指标对照
-
-| 指标 | 改前 | 改后 | 判定 |
+| Metric | Before | After | Verdict |
 |---|---|---|---|
-| 字数 | 230 | 329 | 上升，补了机制与边界 |
-| 句数 | 9 | 13 | 增加 |
-| 句长标准差 | 5.5 | 11.9 | 进入目标区间 10 到 16 |
-| 突发度 | 0.17 | 0.68 | 进入目标区间 0.45 到 0.75 |
-| 段长离散度 | 0.49 | 0.50 | 保持达标，未受害 |
-| 极短句占比 | 0.0% | 7.7% | 进入目标区间 5% 到 15% |
-| 套话密度 | 30.4 | 0.0 | 清零 |
-| 连接词密度 | 43.5 | 0.0 | 清零 |
-| 结构风险分 | 87 | 10 | 由高转低 |
+| Words | 78 | 147 | up, mechanism and boundary added |
+| Sentences | 5 | 15 | up |
+| Paragraphs | 1 | 4 | restructured |
+| Mean sentence length | 15.6 | 9.8 | shorter, varied |
+| Sentence-length SD | 2.5 | 4.3 | up; still below target 5-12 — remaining gap |
+| Burstiness | 0.19 | 0.52 | in target 0.45-0.75 |
+| Paragraph CV | 0.00 | 0.29 | near target 0.30-0.55 |
+| Short sentence share | 0.0% | 13.3% | in budget 5-15% |
+| Boilerplate density | 128.2 | 0.0 | cleared |
+| Connective density | 89.7 | 6.8 | reduced |
+| Risk score | 100 (high) | 28 (low) | dropped 72 points |
 
-### 关于字数上升
+Fidelity check: module name kept; numbers (two classes, twelve weeks, three labels) come from author notes, none invented; conclusion direction unchanged; no citation markers existed and none were added. Delivery validator: `0 blocking, 0 notice`.
 
-改写后字数反而增加了一百字。这**不是**需要警惕的注水，因为增加的全部是机制解释与边界条件，属于信息密度提升。判断注水看的是套话密度与五问得分，不是字数绝对值。第一遍删字、后两遍补内容，总字数回升是正常曲线。
+Remaining gap stated honestly: sentence-length SD is 4.3, still below the 5–12 target; one more pass could split one long mechanism sentence, but the draft already reads naturally and the risk score is in the low band, so the recommendation is to stop rather than over-edit.
 
-### 保真核对
+## 5 What this case shows
 
-| 核对项 | 结果 |
-|---|---|
-| 模块名与系统名 | 一致，未替换 |
-| 数字（两个班、十二周） | 来自作者提供，未编造 |
-| 结论方向 | 一致，未加强也未削弱 |
-| 新增边界条件 | 由作者确认后加入 |
-| 删除内容 | 仅删除套话与总结句，无实质信息丢失 |
+1. **Deleting words beats swapping them.** Of the 78 words, fewer than 40 carried information; squeeze water out first, then add substance.
+2. **Added detail must come from the author.** The rewriter can only ask "what numbers do you have here"; fabricated numbers are forbidden.
+3. **Boundary conditions are what reads most human.** Machines prefer universal claims; only the author knows where the method breaks.
+4. **Metrics must be measured.** All four metrics above came from the script; any hand-filled number cannot be reproduced.
+5. **Not every metric needs to move.** The paragraph CV was restructured on purpose; the sentence SD still sits below target and that is reported, not hidden.
 
-## 五、这个案例想说明什么
+## Common Misjudgments
 
-1. **删字比换词有效**。原段二百三十字里真正有信息的不超过一百字，先挤水再补料，比换同义词有用得多。
-2. **补细节必须来自作者**。改写者能做的是追问「这里有什么数据」，编不出来就是编不出来。
-3. **边界条件是最像人写的部分**。机器倾向给普适结论，只有作者知道自己的方法在什么条件下失效。
-4. **指标要实测，不能估**。本案例的四个指标都是脚本跑出来的，任一处手填都会让结论无法复算。
-5. **不是所有指标都要动**。段长离散度改前就达标，改写时保持住即可，不必为了「全都变好」去改一个本来没问题的指标。
+1. Assuming more words means padding: word count rose here because mechanism and boundary were added. Judge padding by boilerplate density and the five checks, not absolute length.
+2. Filling the author's missing facts by guesswork: numbers must trace to author material. If unavailable, mark the gap and leave it.
+3. Reading only the final risk score: a low score with flat sentence-length SD still needs attention. Check each metric's zone and state remaining gaps.
+4. Running the scanner without saving the before draft: the comparison becomes impossible. Keep both drafts and run `--compare`.
+5. Reporting numbers from memory: use the scanner output verbatim; the JSON mode gives exact values for the report.
+6. Treating the structural score as a platform detection score: it is a proxy. Never promise "will pass Turnitin" based on it.
+7. Trying to push every metric into the target zone: over-editing breaks register and rhythm. Stop when the score is low and the text reads well.
+8. Raising the risk score because the rewrite did not help: if the after score does not drop, the validator blocks; reconsider the rewrite rather than hand-adjusting the numbers.

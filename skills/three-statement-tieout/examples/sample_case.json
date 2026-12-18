@@ -1,28 +1,26 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
+  "project": "FY2026 trial-balance tie-out (worked example)",
+  "basis": "Trial balance export 2026-12-18; prior-year statements; input-contract fields",
   "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+    "R1 assets 1,286,400.00 = liabilities 520,000.00 + equity 766,400.00",
+    "R2 balance-sheet closing cash 236,800.00 = cash-flow closing cash 236,800.00",
+    "R3 no negative balances across the five checked fields",
+    "Check 3 retained earnings roll-forward: 148,000 + 128,400 - 0 = 276,400",
+    "All 15 tie-out items walked; failed items listed with check number"
   ],
   "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
+    "tie_out_check.py on scripts/sample_input.json: field errors 0, failed rules 0",
+    "Trial balance export and prior-year retained earnings 148,000.00"
   ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "conclusion": "Tie-out passes on R1 to R3 and the manual 15-item table; sample figures marked example basis only",
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "The six contract fields come from the same period and entity",
+    "Retained earnings opening balance 148,000.00 was verified against prior-year statements"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "Tie-out table with 15 checks",
+    "Variance notes for any failed item",
+    "Filled workpaper template",
+    "Script run output"
   ]
 }

@@ -1,28 +1,27 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
+  "project": "late-night lo-fi single prompt (worked example)",
+  "basis": "Five-slot Style rulebook v1.0.1; scene: emotional short film; model v5",
   "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+    "Slot 1 main lane: warm lo-fi hip-hop only, no parallel genre",
+    "Slot 2 mood: intimate and unhurried, one word per meaning",
+    "Slot 3 vocal: breathy female vocal, has_vocals=true",
+    "Slot 4 instruments: soft Rhodes piano, brushed drums, upright bass",
+    "Slot 5 tempo: numeric 82 BPM at the end",
+    "Word count 19 within 10 to 30; Exclude has no clash with Style"
   ],
   "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
+    "suno_prompt_lint.py output: zero hard failures, slot checks pass",
+    "Style token count 19; BPM 82 inside 50 to 220"
   ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "conclusion": "Prompt is complete and lint-clean; hand it over with the slot notes and the Exclude list",
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "The user has not specified a scene; emotional short film default applied and labelled",
+    "Vocal is intended present; stated explicitly rather than inferred"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "Style prompt ready to paste",
+    "Slot notes with replacement options",
+    "Section map and tags",
+    "Exclude list and lint result"
   ]
 }

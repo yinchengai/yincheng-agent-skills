@@ -1,164 +1,44 @@
-# 站点体检 · 评分卡与检查码释义
+# Site Audit Scorecard and Check Codes
 
-本手册是 `site-audit` 技能的判据库。分五部分：评分公式、检查码全表、分数区间解释、改造清单模板、改版前后对比写法。
+## Evidence
 
-## 一、评分公式
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| Scorecard rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Six dimensions, scoring formula, check codes, report template | Verified (package internal) | 2026-12-18 |
+| 02-performance-and-technical.md, 03-accessibility-and-seo.md, 04-conversion-and-trust.md in this skill | v1.1 | 银橙AI | 2026-12-18 | Performance, accessibility/SEO, conversion/trust checks | Verified (package internal) | 2026-12-18 |
+| Score fixture | package example | 银橙AI | 2026-12-18 | Six-dimension scoring example | Illustrative fixture | 2026-12-18 |
 
-```
-维度得分 = max(0, 100 - 该维度所有问题扣分之和)
-总分 = Σ(维度得分 × 维度权重) ÷ 100        结果四舍五入取整
-```
+## 1. Six dimensions and weights
 
-| 维度 | 权重 |
-|---|---|
-| SEO 基础 | 15% |
-| 可访问性 | 25% |
-| 响应式 | 15% |
-| 性能画像 | 20% |
-| 视觉一致性 | 15% |
-| 文档结构 | 10% |
-
-权重分配的理由：**可访问性最重**，因为它同时影响真实用户与搜索引擎，且改造成本随上线时间指数上升；**文档结构最轻**，因为问题集中、一次就能改完。权重可按站点类型调整，但要在报告里写明调整理由。
-
-## 二、检查码全表
-
-### SEO 基础（15%）
-
-| 检查码 | 级别 | 扣分 | 判据 | 修法要点 |
-|---|---|---|---|---|
-| SEO_TITLE_MISSING | P0 | 40 | 无 title 或为空 | 写 10–60 字符标题，关键词前置 |
-| SEO_TITLE_LENGTH | P1 | 15 | 标题长度不在 10–60 | 压缩或补充，保留品牌名 |
-| SEO_DESC_MISSING | P1 | 30 | 无 meta description | 写 50–160 字符摘要，含行动提示 |
-| SEO_DESC_LENGTH | P2 | 10 | 描述长度不在 50–160 | 前 80 字符承载最关键信息 |
-| SEO_CANONICAL_MISSING | P2 | 10 | 无 canonical 链接 | 每页指向自己的规范地址 |
-| SEO_OG_MISSING | P2 | 10 | 缺 og:title 或 og:description | 补分享卡三件套（标题、描述、图） |
-| SEO_LANG_MISSING | P0 | 20 | html 无 lang | 写 `lang="zh-CN"` |
-| SEO_JSONLD_MISSING | P2 | 5 | 无 JSON-LD 结构化数据 | 按页型加组织、产品、文章、面包屑 |
-
-### 可访问性（25%）
-
-| 检查码 | 级别 | 扣分 | 判据 | 修法要点 |
-|---|---|---|---|---|
-| A11Y_IMG_ALT | P0 | 8/张，上限 40 | img 无 alt 属性 | 内容图写「是什么」，装饰图写 `alt=""` |
-| A11Y_BUTTON_NAME | P0 | 10/个，上限 20 | button 无文本且无 aria-label | 补可见文字或 aria-label |
-| A11Y_LABEL_MISSING | P0 | 10/个，上限 30 | 表单控件无 label 关联 | label for + id，或 aria-label |
-| A11Y_LINK_NAME | P1 | 8/个，上限 16 | 链接无文本且无 aria-label | 补链接文字，图标链接加无障碍名 |
-| A11Y_SVG_NAME | P2 | 4/个，上限 12 | 内联 SVG 无名称 | 加 aria-label 或 `role="presentation"` |
-| A11Y_FOCUS_HIDDEN | P1 | 15 | 出现 `outline: none/0` | 改 `:focus-visible` 给可见描边 |
-| A11Y_SKIP_LINK | P2 | 10 | 无跳到主内容链接 | body 首个元素加跳转链接 |
-| A11Y_MOTION | P2 | 5 | 有动效但无减少动效适配 | 加 `prefers-reduced-motion` 查询 |
-
-### 响应式（15%）
-
-| 检查码 | 级别 | 扣分 | 判据 | 修法要点 |
-|---|---|---|---|---|
-| RSP_VIEWPORT_MISSING | P0 | 50 | 无 viewport 或写法错 | `width=device-width, initial-scale=1` |
-| RSP_NO_MEDIA_QUERY | P1 | 30 | 无任何媒体查询 | 至少 768 / 1024 两个断点 |
-| RSP_FIXED_WIDTH | P1 | 15 | 存在 > 480px 的固定 width | 改 `max-width` + 百分比 |
-| RSP_NO_FLUID_TYPE | P2 | 5 | 未用 clamp() | 标题改流体字号 |
-
-### 性能画像（20%）
-
-| 检查码 | 级别 | 扣分 | 判据 | 修法要点 |
-|---|---|---|---|---|
-| PRF_IMG_NO_SIZE | P1 | 6/张，上限 24 | img 无宽高且无 aspect-ratio | 补 width/height 或比例 |
-| PRF_IMG_NO_LAZY | P2 | 4/张，上限 16 | 多图未用 loading=lazy | 首屏外图片懒加载 |
-| PRF_SCRIPT_BLOCKING | P1 | 10 | 外部脚本无 defer/async | 加 defer 或移至 body 末尾 |
-| PRF_LARGE_INLINE_CSS | P2 | 10 | 内联样式 > 20000 字符 | 抽到外部 CSS 便于缓存 |
-
-### 视觉一致性（15%）
-
-| 检查码 | 级别 | 扣分 | 判据 | 修法要点 |
-|---|---|---|---|---|
-| VIS_HARDCODED_COLOR | P1 | 3/种，上限 40 | 变量定义之外的颜色 > 6 种 | 收敛到 token，颜色只从变量取 |
-| VIS_NO_TOKENS | P1 | 20 | 无任何 CSS 变量 | 建 token 层，覆盖颜色与字号 |
-| VIS_HARDCODED_TYPE | P2 | 10 | 硬编码字号 > 8 种 | 收敛到 8 档以内或改流体字号 |
-| VIS_RADIUS_VARIETY | P2 | 5 | 圆角取值 > 4 种 | 收敛为小/中/大/胶囊四档 |
-
-### 文档结构（10%）
-
-| 检查码 | 级别 | 扣分 | 判据 | 修法要点 |
-|---|---|---|---|---|
-| STR_H1_COUNT | P0 | 25 | h1 数量不等于 1 | 每页只留一个 h1 |
-| STR_MAIN_COUNT | P1 | 20 | main 数量不等于 1 | 全页一个 main |
-| STR_HEADING_SKIP | P1 | 15 | 标题层级跳级 | 补齐中间层级，不为字号跳级 |
-| STR_NO_SECTION | P2 | 10 | 整页无 section | 用 section + aria-labelledby 划块 |
-
-## 三、分数区间解释
-
-| 区间 | 含义 | 建议动作 |
+| Dimension | Weight | Example checks |
 |---|---|---|
-| 90–100 | 可上线 | 清掉 P2 后即可发布 |
-| 80–89 | 基本可用，有明显短板 | 修完 P1，一周内复测 |
-| 70–79 | 观感与可用性受损 | 按维度找最低项，先修结构再修皮肤 |
-| 60–69 | 结构性问题 | 大概率要重做信息架构或设计系统 |
-| 60 以下 | 建议重建 | 逐项修补不如重新出方案 |
+| SEO | 20% | Indexability, titles, canonicals, sitemap, structured data, internal links |
+| Accessibility | 20% | Landmarks, keyboard path, focus, labels, alt text, contrast, motion |
+| Responsiveness | 15% | Viewport, no horizontal scroll at 320 px, touch targets, reflow, 200% zoom |
+| Performance | 20% | LCP <= 2.5 s, CLS <= 0.1, INP <= 200 ms, caching, compression, image/font weight |
+| Visual consistency | 10% | Tokens, spacing, type scale, component states, cross-page alignment |
+| Structure / document quality | 15% | Valid HTML semantics, heading order, meta/language, broken links, legal/trust pages |
 
-**硬规则**：总分再高，只要 P0 未清零，就不能判定为「通过」。P0 影响收录与可用性，属于上线阻断项。
+Weights are defaults; adjust to engagement type only in the plan and state the change. Each dimension is scored 0-10 from individual checks, then total = sum(score x weight), scaled to 100.
 
-## 四、改造清单模板
+## 2. Check codes and severity
 
-清单按优先级排，同一元素上的多个问题合并为一条并附多个检查码：
+Use stable codes such as `SEO-01` (noindex on key page), `SEO-05` (duplicate title), `A11Y-02` (missing form label), `A11Y-04` (low contrast), `RESP-03` (horizontal overflow), `PERF-02` (LCP over threshold), `VIS-01` (off-token color), `STR-02` (skipped heading level). Severity: **P0 blocker** (blocks task, legal/accessibility gate, sitewide SEO loss); **P1 major** (measurable harm across templates, causes abandonment or ranking loss); **P2 minor** (local annoyance, polish). Each check record includes URL or template, measured value, evidence, affected scope and recommended fix.
 
-| 序 | 优先级 | 位置 | 现象（含检查码） | 根因 | 改法 | 验收标准 | 影响面 |
-|---|---|---|---|---|---|---|---|
-| 1 | P0 | 全站 | 表单控件无标签（A11Y_LABEL_MISSING × 6） | 用输入框灰字提示代替 label | 每字段补 label for | 读屏能读出字段名 | 联系页、注册页 |
-| 2 | P0 | 全站 | 图片无 alt（A11Y_IMG_ALT × 9） | 直接拖图进页面 | 内容图补描述，装饰图 `alt=""` | 全部 img 有 alt | 全站 |
-| 3 | P1 | 首页 | 颜色 14 种硬编码（VIS_HARDCODED_COLOR） | 逐页临时取色 | 收敛到 4 色 token | 变量外无 hex | 全站 |
-| 4 | P1 | 全站 | 脚本阻塞（PRF_SCRIPT_BLOCKING） | script 放 head | 加 defer | 首屏无阻塞脚本 | 全站 |
-| 5 | P2 | 全站 | 缺分享卡（SEO_OG_MISSING） | 未配 | 补 og 三件套 | 分享有缩略图 | 全站 |
+## 3. Scoring and report format
 
-**清单编写规则**：
+Dimension score starts at 10; each P0 subtracts 3, P1 subtracts 1.5, P2 subtracts 0.5, floor at 0, with a per-check cap (for example no single check drops a dimension more than 3 points). Report structure: scope, method, sample list, dimension score table with weights, total score, P0/P1/P2 fix list ordered by impact, before/after comparison plan, and explicit script boundary (automated checks vs manual review). Never give a green total when a P0 remains; show a gate status separately.
 
-1. 一条一处，位置写到「哪个页面的哪个区块」。
-2. 现象必须带检查码与数量，不写「有些图片没 alt」。
-3. 改法写动作，不写方向（写「补 label for」，不写「优化表单」）。
-4. 验收标准要能被下一个人用同一脚本验出来。
-5. 影响面写清要不要连带改 token 或组件。
+## Worked Example
 
-## 五、改版前后对比写法
+Sample of 10 pages across four templates. Scores: SEO 6.0 (two P1, two P2), Accessibility 5.0 (one P0 form label), Responsiveness 8.5 (one P2 tap target), Performance 6.5 (two P1 LCP/CLS), Visual 8.0 (two P2), Structure 7.5 (one P1). Total = 6.0x0.20 + 5.0x0.20 + 8.5x0.15 + 6.5x0.20 + 8.0x0.10 + 7.5x0.15 = 1.20+1.00+1.275+1.30+0.80+1.125 = 6.70 -> 67/100. Gate status: blocked by one P0 (form label on signup template). P0 fix first, then P1 items: two template SEO fixes (duplicate title, missing canonical), LCP hero optimization, CLS dimension fix. Re-audit after fixes targets 80+ with P0 = 0.
 
-复测必须用**同一条命令、同一份权重**，否则数字不可比：
+## Common Misjudgments
 
-| 维度 | 改前 | 改后 | 变化 | 说明 |
-|---|---|---|---|---|
-| SEO 基础 | 62 | 92 | +30 | 补齐标题、描述与分享卡 |
-| 可访问性 | 48 | 96 | +48 | 补 alt 与 label，恢复焦点框 |
-| 响应式 | 70 | 100 | +30 | 加断点，去掉固定宽度 |
-| 性能画像 | 66 | 88 | +22 | 图片预留尺寸、脚本加 defer |
-| 视觉一致性 | 55 | 95 | +40 | 收敛到 token |
-| 文档结构 | 75 | 100 | +25 | 修 h1 与 main |
-| **总分** | **62** | **95** | **+33** | P0 从 5 项清零 |
-
-**写法三条**：
-
-- 变化列必须带正负号，减分也要写，不藏退步。
-- 说明列写「做了什么」，不写「优化了一下」。
-- 若某项没变，写「无变化」并说明为什么这次不动它。
-
-## 六、脚本边界（必须在报告里声明）
-
-脚本做的是**静态文本检查**，以下项它查不出，也不能假装查了：
-
-| 项 | 为什么查不出 |
-|---|---|
-| 真实 LCP / CLS / INP | 需要浏览器渲染与网络环境 |
-| 真实设备上的排版 | 需要设备或仿真器 |
-| 图片质量与版权 | 无法识别图像内容与授权状态 |
-| 文案说服力 | 语义判断，需人读 |
-| 交互流程可用性 | 需要真实点击与状态变化 |
-| 视觉调性是否匹配品牌 | 审美判断 |
-| 颜色对比度的实际观感 | 脚本不解析最终渲染色（叠加、透明度、图片背景） |
-
-另外两条实现约定要写进报告：
-
-- **目录模式会把同目录下所有 `.css` 计入每一页**（站点共用样式表是常态），因此单页诊断优先用文件模式。
-- **单文件模式只看该文件内联样式**，不追 `link` 引用的外部表；需要完整判断时传目录。
-
-## 七、体检结论的三种出口
-
-| 出口 | 条件 | 下一步 |
-|---|---|---|
-| 可上线 | 总分 ≥ 90 且 P0 = 0 | 清 P2 后发布 |
-| 需返工 | 有 P0，或最低维度 < 70 | 回 `页面搭建` 改实现，或回 `视觉系统` 重建系统 |
-| 需重建 | 总分 < 60 或三个以上维度 < 70 | 回 `站点蓝图` 重做结构，不要逐项缝补 |
+1. Blending a P0 blocker into a green score. A signup form inaccessible to keyboard users cannot be offset by good performance; gate status is separate.
+2. Counting issues without weighting by template scope. One template fix on 400 pages is worth more than 20 one-off page issues; report affected URLs/templates.
+3. Scoring every check equally. A missing lang attribute and an imperfect meta description are not equal; use stated weights and severity.
+4. Comparing scores across sites without identical methods. Different sample sizes and check sets make totals incomparable; publish the method.
+5. Presenting automated scan output as the full audit. Automated tools cover only part of accessibility, visual consistency and content quality; manual checks are required.
+6. Giving fixes without evidence or URLs. Developers cannot verify or reproduce; each recommendation needs page, selector or URL, measured value and expected result.
+7. Re-auditing different pages after fixes. Use the same sample plus changed templates, so before/after numbers compare like with like.

@@ -1,71 +1,83 @@
-# 03 · 典型缺陷与两版改法
+# Reference 03 · Typical Defects and Two-Version Fixes
 
-## 要看什么
+## Evidence
 
-同一个缺陷可能出自三个不同的层。改之前先确认层：**每次都错是提示词层，前对后错是续接层，单版看不出是选版层**。改错层，改十次也没用。
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's defect playbook | v1.0.1 | 银橙AI | 2026-12-18 | Defect-to-layer mapping, two fixes per defect, one variable per round, boundary cases | Verified (package internal) | 2026-12-18 |
+| scripts/verify_delivery.py | selftest 9 cases | 银橙AI | 2026-12-18 | Delivery JSON contract | Verified (selftest 9 pass) | 2026-12-18 |
+| SUNO defect repair practice | current practice | SUNO community references | not re-read this session | Vocal clarity, chorus lift, song endings, model limits | Name-level only | 2026-12-18 |
 
-| 缺陷 | 提示词层根因 | 续接层根因 |
+## 1 What to look at
+
+The same defect can come from three different layers. Confirm the layer first: **wrong every time is prompt layer, right then wrong is extension layer, only visible across takes is version-picking layer.** Fix the wrong layer and you can edit ten times for nothing.
+
+| Defect | Prompt-layer cause | Extension-layer cause |
 |---|---|---|
-| 人声糊 | 人声特质词缺失，或伴奏词过密 | 后段没重贴人声词 |
-| 副歌塌 | 副歌歌词密度与主歌相同 | 少了预副歌抬升 |
-| 体裁漂移 | 两个主流派并列 | 续接时风格字段为空 |
-| 结尾仓促 | 没有尾奏段 | 续接时把尾奏接在第几秒不确定 |
+| Vocal muddy | Vocal trait words missing, or backing too dense | Vocal traits not re-pasted on extend |
+| Chorus flat | Chorus lyric density same as verse | Pre-chorus lift missing |
+| Genre drift | Two parallel main genres | Style field empty on extend |
+| Rushed ending | No outro section | Outro joined at an uncertain second |
 
-## 怎么做
+## 2 Give two fixes for each defect
 
-### 逐条给两版改法
-
-| 缺陷 | 保守改法 | 激进改法 | 不用改的情况 |
+| Defect | Conservative fix | Aggressive fix | When no fix is needed |
 |---|---|---|---|
-| 人声糊、被压住 | 人声槽位补具名特质（breathy female vocal），制作词改 intimate mix | 乐器从四件减到两件，人声前置，去掉宽混响 | 用户要的就是氛围感，人声本来不该清晰 |
-| 咬字不清、吐字含糊 | 主歌每句砍到七字以内，去掉句中长定语 | 改成短句加停顿的写法，让旋律落点落在实词上 | 快嘴说唱本来追求吞吐感 |
-| 音高不稳、听着跑 | 降低旋律密度，减少一句内的音域跨度 | 换人声形态或改器乐版，先交付可用版本 | 强烈风格化的唱腔本来就有滑音 |
-| 副歌起不来 | 副歌减句、加重复，前面插四句预副歌 | 改结构为钩子优先，把副歌放到最前 | 全曲本就静态，例如氛围铺底 |
-| 结尾很赶 | 补尾奏段，只重复最后一句或纯器乐收 | 缩短目标时长，按短视频时长直接裁到收束点 | 用于卡点的短素材本来要突然收 |
-| 前奏太长 | 去掉前奏，从主歌起 | 换成钩子优先结构，前四秒放最抓耳的一段 | 品牌片头需要建立氛围 |
-| 整首一个能量级 | 标出两处能量事件（预副歌、桥段） | 重写段落地图，插入一次下探再抬升 | 垫乐本来要求平稳 |
-| 音色不对 | 乐器槽位换具名音色，删掉装饰性行话 | 换主车道，先把流派定对再谈音色 | 模型库里没有该音色，属能力边界 |
-| 中文咬字与声调别 | 句子缩短，避开口语连读，实词放在重拍 | 改写成器乐版或英文版再试 | 歌词本身声调与旋律冲突，需作词侧调整 |
-| 段落缺一段 | 在歌词里补结构标签并写足句数 | 重新排段落地图，按目标时长重接 | 短视频时长本来放不下完整结构 |
+| Vocal muddy, buried | Add a named vocal trait (`breathy female vocal`) to the vocal slot; change texture word to `intimate mix` | Reduce instruments from four to two, move vocal forward, drop wide reverb | The user wanted atmosphere; vocal was not meant to be clear |
+| Unclear diction | Cut each verse line to seven words or fewer; remove long mid-sentence modifiers | Rewrite as short lines with pauses, stress words on strong beats | Fast rap delivery is the point |
+| Pitch unstable, sounds off-key | Lower melodic density; reduce the interval span inside one line | Change vocal form or deliver an instrumental version first | A strongly stylised delivery naturally glides |
+| Chorus does not lift | Fewer chorus lines, add repetition, insert a four-line pre-chorus | Hook-first restructure: move the chorus to the very front | The whole song is static, e.g. an ambient bed |
+| Ending rushed | Add an outro: repeat the last line or end instrumentally | Shorten target length; cut straight to the closure point for short video | Short-video cut intended to end abruptly |
+| Intro too long | Remove the intro; start at the verse | Hook-first structure: most memorable part in the first four seconds | Brand ident needs atmosphere |
+| One energy level throughout | Mark two energy events (pre-chorus, bridge) | Rewrite the section map, insert one dip then a lift | A bed track is supposed to stay steady |
+| Timbre wrong | Swap the instrument slot to a named timbre; delete decorative jargon | Change the main lane; fix the genre first, then talk timbre | Timbre missing from the model library: model boundary |
+| Chinese diction clashes with melody | Shorten lines; avoid colloquial elision; put stressed syllables on strong beats | Rewrite as instrumental or English and retry | The lyrics' tone conflicts with melody: adjust on the lyric side |
+| Missing section | Add the structure tag in the lyrics and fill enough lines | Re-map the section layout; re-extend to the target length | The short-video length cannot fit a full structure |
 
-### 一次只改一处
+## 3 Change one thing at a time
 
-改完必须留对照版。同时改两处，出一版更好的也无法归因，下一首同类问题还是不会写。
+Keep a control version after each change. Change two things at once and even a better take cannot be attributed.
 
-| 轮次 | 改什么 | 看什么 |
+| Round | Change | Watch |
 |---|---|---|
-| 第一轮 | 只补最缺的槽位 | 缺陷是否减轻 |
-| 第二轮 | 只改段落结构 | 缺陷是否消失 |
-| 第三轮 | 只改一个形容词 | 方向是否正确 |
-| 第四轮 | 只换一个具名乐器 | 音色是否对 |
+| 1 | Fill only the most missing slot | Is the defect lighter |
+| 2 | Change only the section structure | Has the defect disappeared |
+| 3 | Change only one adjective | Is the direction right |
+| 4 | Swap only one named instrument | Is the timbre right |
 
-三到四轮之后看趋势，不看单次结果。单次好一版可能只是运气。
+After three or four rounds look at the trend, not one result; one good take may be luck.
 
-### 什么时候承认是能力边界
+## 4 When to admit it is a model boundary
 
-| 情况 | 判断 | 处置 |
+| Situation | Judgement | Handling |
 |---|---|---|
-| 罕见乐器独奏、精确技法 | 模型库里没有该音色的稳定表达 | 直说是边界，改用替代音色或外部录音 |
-| 精确转调、指定和弦进行 | 文字描述无法精确控制到音级 | 给近似方案，或用分轨后二次处理 |
-| 中文快嘴与多音节连读 | 咬字与节奏天然冲突 | 砍句长，或改成念白段 |
-| 超过四分钟的完整叙事 | 段数增多必然漂移 | 分段制作后拼接，或压到三分钟内 |
-| 需要与已有旋律严格对齐 | 无官方接口控制到音符级 | 说明不可行，给替代路线 |
+| Rare instrument solo, precise technique | The model library has no stable expression of that timbre | Say boundary; substitute a nearby timbre or record externally |
+| Exact key modulation, specified chord progression | Text cannot control to note level | Offer an approximation or post-process stems |
+| Fast Chinese rap with multi-syllable runs | Diction and rhythm conflict | Shorter lines or convert to spoken-word |
+| Complete narrative over four minutes | Section count inevitably drifts | Produce in segments then stitch, or compress under three minutes |
+| Must align strictly to an existing melody | No instrument-level control | State it is not feasible; give an alternative route |
 
-承认边界不丢人，反复重试才是浪费。**同一个问题最多六轮**，到顶就停下来说明是写法问题还是能力边界，并给两条可选路线。
+Admitting a boundary is not a loss; retrying is the waste. **Six rounds max on one problem**: at the cap, stop, state whether it is a wording problem or a model boundary, and offer two routes with costs.
 
-## 硬约束
+## Worked Example
 
-1. 改之前先归层，层归错则所有修改无效。
-2. 一轮只改一个变量，并保留对照版。
-3. 每条缺陷至少给两版改法，方向不同。
-4. 属于能力边界的问题必须直说，不许用「再试几次」拖着。
-5. 同一问题最多六轮，到顶给两条可选路线与各自代价。
+Defect report: "The chorus at 1:05 is flat and the vocal turns muddy after the extend at 1:30."
 
-## 自检清单
+| Step | Finding | Layer |
+|---|---|---|
+| Check Style text | `dreamy synth-pop, mellow, soft synth pads, gentle drums, 96 BPM` — no vocal traits | Prompt layer |
+| Check lyrics | Verse 1 / Chorus / Verse 2 — no pre-chorus | Prompt layer |
+| Check extend | Style was not re-pasted on extend | Extension layer |
 
-- 缺陷已归到提示词层、续接层或选版层
-- 本轮只改了一个变量
-- 保留了对照片
-- 给了两版方向不同的改法
-- 已判断是否属于能力边界
-- 轮次未超过六轮
+Fix rounds: round 1 adds `breathy female vocal` (conservative) or restructures hook-first (aggressive) for the vocal; round 2 adds `[Pre-Chorus]` with two lines for the lift; on the extend, re-paste the full Style text verbatim (mandatory, not optional — empty style is a hard error). After three rounds the chorus lift is audible and the voice no longer changes at 1:30; the delivery note states the three changes and the control take kept for comparison.
+
+## Common Misjudgments
+
+1. Giving one fix only: with no alternative, a failed attempt tells nothing. Provide conservative and aggressive options with costs.
+2. Changing the vocal word and the section structure in the same round: any improvement is unattributable. One variable per round, keep a control.
+3. Retrying the same prompt a seventh time: after six rounds it is either wording or boundary. Stop and offer two routes.
+4. Treating a model-boundary defect as a wording problem: no prompt produces an absent timbre. Name the boundary and substitute.
+5. Fixing a defect without keeping the previous take: there is no comparison to prove it improved. Keep the control version on every round.
+6. Judging from one round's single result: one good take may be variance. Judge the trend after three or four rounds.
+7. Deleting the parameter or melody line to make the chorus flow: that is a fidelity loss, not a fix. Shorten lines and keep the melody's key words.
+8. Ignoring the user's intended style when choosing the aggressive fix: the aggressive fix must stay in the requested lane. State what was traded off.

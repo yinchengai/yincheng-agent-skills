@@ -1,28 +1,25 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
-  "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+  "project": "order-service (worked example)",
+  "migrations": [
+    "apply: add orders.idempotency_key nullable with a unique index; rollback: drop the index and the column",
+    "apply: create order_events_archive for rows older than 180 days; rollback: drop the archive table after exporting rows"
   ],
-  "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
+  "scenarios": [
+    "main: POST /orders with valid items creates one order and returns 201 with the order id",
+    "empty: missing items returns 422 with field errors before any write",
+    "duplicate: the same Idempotency-Key sent twice returns the first response and creates one row",
+    "timeout: inventory service timeout at 800 ms returns 503; one retry stays inside the 2-attempt budget"
   ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "observability": "Structured JSON logs carry trace_id from gateway to database call; p95 latency, error rate by code and connection-pool saturation are collected; one alert fires when 5xx rate exceeds 5% for 5 minutes, with registered silence capped at 30 minutes.",
+  "conclusion": "Under the stated assumptions, ship the order creation change once the migration rehearsal passes on staging",
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "Staging data volume is a production-scale sample",
+    "The inventory service timeout budget can be split across two hops"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "Migration pair and rehearsal record",
+    "API contract and error-code table",
+    "Four-scenario self-test record",
+    "Observability wiring list and troubleshooting path"
   ]
 }

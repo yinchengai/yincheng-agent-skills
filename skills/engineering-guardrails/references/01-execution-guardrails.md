@@ -1,125 +1,134 @@
-# 05 · 执行护栏与收尾
+# Reference 01 · Execution Guardrails and Wrap-Up
 
-## 要看什么
+The previous guardrails produce the work; this one stops it from being quietly broken before delivery: testing one file and calling it fine, not knowing what else the edit broke, losing track in the middle of a multi-place change, overwriting the user's only copy with no way back, or shipping code nobody can follow.
 
-前四份资料管的是「把东西做出来」，这一份管的是「别在交付前悄悄做坏」：只试了一个文件就说没问题、改完不知道有没有把别的弄坏、一次改了一堆地方中途乱掉、把他的东西覆盖了退不回来、交付里塞了一堆看不懂又用不上的代码。
+## Evidence
 
-先看这次属于哪种，再决定做哪几道护栏：
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's execution rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Change classification, baseline, checkpoints, rollback, bloat, memory, two definitions of done | Verified (package internal) | 2026-12-18 |
+| scripts/verify_delivery.py regression suite | 9 cases | 银橙AI | 2026-12-18 | Input contract, blocking vs notice, placeholder conclusion | Verified (selftest 9 pass) | 2026-12-18 |
+| scripts/scan_code_hygiene.py regression suite | 8 assertions | 银橙AI | 2026-12-18 | Marker, secret, absolute path, oversized file, clean case | Verified (selftest 8 pass) | 2026-12-18 |
 
-| 这次是什么 | 典型情形 | 要做哪几道 |
+Any threshold or category added later must come from a verified source; do not write remembered numbers into a delivery.
+
+## 1 What this covers
+
+Classify the job first, then decide which guardrails apply:
+
+| What this job is | Typical case | Which guardrails |
 |---|---|---|
-| 就改一处 | 改一个数字、一句话、一个文件名 | 记下来就行 |
-| 一次动好几处 | 一次处理多个文件、一次生成多个程序 | 前面那道 + 逐个核对 + 改前留底 + 分批做 + 不许无限试 + 不写废话代码 |
-| 会覆盖他已有的东西 | 覆盖他原来那份文件、改他正在用的东西 | 前面全部 + 先说清怎么退回他原来的样子 |
+| One point | Change one number, one sentence, one filename | Record it |
+| Several places at once | Process several files in one run, or generate several programs | Previous row plus item-by-item check, baseline, batching, bounded retries, no bloat code |
+| Would overwrite what the user already has | Replace their existing file, modify something they are actively using | All of the above plus: state first how to restore the original |
 
-## 怎么做
+## 2 Step 1: same-kind items are checked one by one
 
-### 第 1 步：同类的东西要一个一个看，不许只看第一个
+This is the easiest mistake to make and the hardest to notice. The test is one sentence: **however many items of this kind exist, look at each one.**
 
-这是最容易犯也最不容易发现的错。判据一句话：**这种东西有几个，就一个一个看几个。**
-
-| 东西 | 一个一个看什么 |
+| Kind | What to check one by one |
 |---|---|
-| 多个输入文件 | 每个文件都拿真实数据试着跑一遍 |
-| 多个分支 | 每个分支都走到，不要只走最顺的那条 |
-| 同一个说法出现在好几处 | 每一处都要改，改完再全文找一遍还有没有漏的 |
-| 一列数据 | 每一行都可能有问题，不要抽查前几行 |
+| Multiple input files | Run each file once with real data |
+| Multiple branches | Walk every branch, not only the happiest one |
+| The same wording in several places | Fix every occurrence, then search the whole text again for leftovers |
+| A column of data | Every row may be wrong; do not spot-check only the first rows |
 
-有个真实例子：检查工具原来只检查第一项，结果另外两项里的问题藏了很久没被发现；改成一项一项查之后，第一次跑就报出来了。**在一个地方试通了，不等于所有地方都通。**
+A real example: a checking tool originally inspected only the first item, and problems buried in the other two stayed hidden for a long time; once changed to check item by item, the first run reported them. **One place working does not mean every place works.**
 
-### 第 2 步：动手前先留一份底
+## 3 Step 2: keep a baseline before touching anything
 
-1. 动手之前先用样例数据跑一遍，把跑出来的结果留着。
-2. 改完再跑一遍，用**同样**的样例数据比。
-3. 结论只能说成「比以前多了什么、少了什么」，不许说成「看起来没坏」。
+1. Run once on sample data before the change and keep the output.
+2. Run again after the change and compare on the **same** sample data.
+3. State the result as "more of this, less of that" — never as "looks fine".
 
-没有留底就动手，等于放弃了判断。要覆盖他原来那份文件时，先复制一份放着，改完确认没问题再决定要不要留。
+Starting without a baseline gives up the judgment. When overwriting the user's existing file, copy it first; after the change is confirmed, decide whether to keep the copy.
 
-### 第 3 步：一次做很多东西时，做几个就停一下报一次
+## 4 Step 3: in multi-place work, pause and report every few items
 
-不是闷头做完再说。每做完 5 个，停下来写清四件事：
+Do not work silently to the end. After every 5 items, stop and write down four things:
 
-| 写什么 | 内容 |
+| What to write | Content |
 |---|---|
-| 已经做完 | 哪些做完了，拿什么证明 |
-| 已经试过 | 试过哪些情况、结果是什么 |
-| 还没做 | 还剩哪些 |
-| 卡在哪 | 哪里过不去，需要他做什么 |
+| Done | What is finished and what proves it |
+| Tried | Which cases were run and what the results were |
+| Remaining | What is left |
+| Blocked | Where it fails and what the user needs to do |
 
-三条补充：某一个特别大（比同类的三倍还大），单独拿出来做，不要拖着整批走；某一处失败，先把这一处恢复原样，其余继续做完，最后一起说，不要因为一处失败就全停下；停下来报的是**结果**，不是过程。
+Three supplements: if one item is much larger than its peers (more than three times), handle it separately instead of dragging the whole batch; if one item fails, restore it to its original state first, finish the rest, and report together at the end — one failure does not stop everything; report **results**, not process.
 
-### 第 4 步：试的次数要有上限
+## 5 Step 4: cap the number of attempts
 
-| 项 | 默认 |
+| Item | Default |
 |---|---|
-| 一次活总共试几轮 | 3 轮内给他能用的结果 |
-| 同一个问题最多试几轮 | 6 轮，到顶就停 |
-| 到顶之后 | 说清现在到哪、试过什么、给两种可选做法与各自代价，让他挑 |
+| Rounds per job | Hand over a usable result within 3 rounds |
+| Rounds per single problem | At most 6 rounds, then stop |
+| At the cap | State where things stand, what was tried, and two options with their costs; let the user choose |
 
-不许出现「再试一次应该就好了」。到顶不是失败，是该把决定权交回他手上。
+"One more try should do it" is not allowed. Reaching the cap is not failure; it is the point to hand the decision back.
 
-### 第 5 步：先说清怎么退回原来的样子
+## 6 Step 5: say how to restore the original first
 
-动手前先答三句：这一步能不能撤回？撤回要做什么？撤回要多久？**三句答不全就先别做，或者先复制一份备份。**
+Before acting, answer three questions: can this step be undone? What does undoing take? How long does it take? **If any answer is missing, do not act yet, or copy a backup first.**
 
-| 情况 | 动手前要做的 |
+| Situation | Before acting |
 |---|---|
-| 要覆盖他原来那份文件 | 先复制一份备份，改完确认没问题再说 |
-| 要删东西 | 先把要删的列成清单给他看，他点头再动 |
-| 要改他正在用的东西 | 先记下原来的样子，写明怎么改回去 |
-| 要装东西 | 先说清装什么、装完怎么确认成功、不装有没有别的办法 |
+| Overwrite the user's existing file | Copy a backup, act, confirm, then decide whether to keep the backup |
+| Delete something | List what will be deleted for the user to see; act only after approval |
+| Modify something in active use | Record the original state and write down how to change it back |
+| Install something | State what will be installed, how success will be confirmed, and any alternative that needs no install |
 
-交付的时候要写一句「想退回原来的样子就怎么做」。写不出来，说明这一步本来就不该做。
+Delivery includes one line: "to return to the previous state, do this". If that line cannot be written, the step should not have been taken.
 
-### 第 6 步：别把代码写成看不懂的一大堆
+## 7 Step 6: do not leave unreadable piles of code
 
-| 毛病 | 长什么样 | 怎么办 |
+| Bloat pattern | What it looks like | What to do |
 |---|---|---|
-| 想太多 | 他只要一个小工具，给了一整套系统 | 十行能写完的，不要拆成五个文件 |
-| 空壳代码 | 写了「以后可能用得上」的函数、参数、设置项 | 没被用到的全删掉 |
-| 废话注释 | 注释把代码又说了一遍，或者写「这里做了优化」 | 注释只说这行在干嘛、为什么要这么干 |
-| 什么都吞 | 一个大判断把所有的错都吞掉，出错也不说 | 具体的错要给具体的提示 |
-| 假检查 | 写个永远成立的检查来充数 | 检查要有失败的可能，否则不算检查 |
+| Overthinking | User wanted a small tool; they got a whole system | If ten lines suffice, do not split it into five files |
+| Shell code | Functions, parameters and settings kept "just in case" | Delete everything unused |
+| Echo comments | Comments restate the code or say "optimized here" | Comments say what the line does or why |
+| Swallowing errors | One broad check catches everything and reports nothing | Each specific error gets a specific message |
+| Fake checks | A check that always passes, to fill the count | A check must be able to fail or it is not a check |
 
-判断一段东西要不要留，问一句：**删掉它，他会失去什么具体的东西？** 答不上来就删。
+When deciding whether to keep a piece: **if deleted, what concrete thing would the user lose?** No answer means delete.
 
-### 第 7 步：记住的东西要放在固定的地方
+## 8 Step 7: remembered items go in a fixed place
 
-- **放在哪**：他机器上有什么、习惯把文件放哪、之前定过的口径，都记在同一个地方，不要散在各次对话里。
-- **什么时候写**：一次活做完就写，不要攒着。
-- **什么时候看**：每次新对话第一次动手之前先看一遍；他说「继续」「接着上次」时一定看；只是问一个词什么意思这种小事可以不看。
-- 只记三类：定下来的口径、这次踩到的坑和原因、下次能直接用的判断。临时的路径和偶发报错不记。
+- **Where**: what is on the user's machine, where they keep files, conventions already agreed — all in one fixed place, not scattered across conversations.
+- **When to write**: after each job completes, not later in batches.
+- **When to read**: before the first action of a new conversation; always when the user says "continue" or "pick up where we left off"; skip for trivia such as what a word means.
+- Record only three kinds: agreed conventions, mistakes hit with their causes, and judgments reusable next time. Temporary paths and one-off errors are not recorded.
 
-### 第 8 步：两个「做好了」要对齐
+## 9 Step 8: align the two definitions of "done"
 
-| 口径 | 说的是什么 |
+| Definition | What it means |
 |---|---|
-| 技术口径 | 样例数据跑通了、少给数据不崩、边界情况没崩 |
-| 他的口径 | 他看了结果，说「这就是我要的」 |
+| Technical | Sample data ran, missing data did not crash it, edge cases did not crash it |
+| The user's | The user looked at the result and said "this is what I wanted" |
 
-两个不一致时，以他的口径为准，同时把技术口径的达成情况如实告诉他——比如「功能做到了，但有两处没试过」。不要用自己的口径替他说「没问题」。
+When they disagree, the user's definition wins, and the technical status is reported honestly — for example "the function is in place, but two cases were not tested". Never substitute your own definition for the user's "no problem".
 
-## 硬约束
+## Worked Example
 
-1. 同类东西必须一个一个看；只试了其中一个不得说「没问题」。
-2. 改已有东西前必须先留底；没有留底不算做完。
-3. 一次动好几处时，每 5 处或每换一个阶段必须停下来报一次。
-4. 同一个问题最多试 6 轮；到顶必须停下来给两种选择。
-5. 会覆盖他原有东西的操作前，必须答全「能否撤回、怎么撤回、撤回多久」。
-6. 交付里必须写清怎么退回原来的样子。
-7. 不得保留没用到的函数、参数、设置项与废话注释。
-8. 检查必须有可能失败，否则不写入交付说明。
-9. 记住的东西必须放在固定位置，并在开工前与他说「继续」时查看。
+Job: rename a key across 12 configuration files and regenerate 3 reports.
 
-## 自检清单
+| Point | Action | Recorded |
+|---|---|---|
+| Classify | Several files at once, no overwrite of live files | Batch; baseline + checkpoints + rollback note required |
+| Baseline | Run generator on sample configs before editing | 10 files valid, 2 errors — output kept as `baseline.log` |
+| Batch | 5 files changed, pause | Done: 5/12; tried: 5 files against the schema; remaining: 7; blocked: none |
+| Batch | Next 5 files changed, pause | Done: 10/12; same; remaining: 2; blocked: none |
+| Batch | Last 2 files changed | Done: 12/12 |
+| Verify | Same sample configs, same generator | 12 valid, 0 errors — "more: 2 valid files; less: 2 errors" |
+| Clean | Temp comparison scripts removed, rerun acceptance | Acceptance passes on clean state |
+| Rollback note | Files copied to `backup/` before edit | To return: copy the 12 files back from `backup/`; about 1 minute |
 
-- 同类东西已一个一个看过，能说出一共有几个
-- 动手前留了底，改完用同样的样例数据比过，并说出多了什么少了什么
-- 一次动好几处时，每 5 处或每换阶段报过一次，四件事都写了
-- 试的次数没超过上限，或到顶后已停下给出两种选择
-- 会覆盖他原有东西的操作，已答全「能否撤回、怎么撤回、撤回多久」
-- 交付里写了怎么退回原来的样子
-- 没有留下没用到的函数、参数、设置项与废话注释
-- 每条检查都存在失败的可能
-- 这次记住的东西已放进固定位置，并写明了下次什么时候看
-- 技术的「做好了」和他的「做好了」分别交代过，不一致时以他的为准
+## Common Misjudgments
+
+1. Testing only the first file and reporting the batch as working: the first file is usually the easiest, and the odd ones hide later. Check each item, and count how many exist.
+2. Skipping the baseline on "small" edits: without a before-run there is nothing to compare against, and "looks fine" is not a result. Run once before and once after on the same data.
+3. Reporting at the very end only: by then a failure has already fanned out. Pause every 5 items or at each stage change and write the four fields.
+4. Retrying "one more time" past the cap: the same failed idea rarely succeeds on round seven. Stop at six, give the current state and two options with costs.
+5. Overwriting the user's file directly: the original state is gone before anyone notices. Copy a backup and write the rollback line before acting.
+6. Keeping dead parameters and echo comments "for later": they make every later reader guess which parts matter. Ask what concretely breaks if deleted; none means delete.
+7. Treating the technical "done" as the user's "done": a passing self-test is not acceptance. State both separately and let the user's view decide the open items.
+8. Leaving temporary comparison files in the deliverable: results obtained with leftovers nearby do not count. Clean, then rerun acceptance on the original state.

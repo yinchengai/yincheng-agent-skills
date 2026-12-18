@@ -1,28 +1,28 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
+  "project": "sample municipal road upgrade (worked example)",
+  "basis": "Tender document clause 2.1 and the current pricing basis",
   "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+    "Eligibility conditions checked item by item",
+    "Commercial terms deviation check",
+    "Validity period and signature check",
+    "Evidence source re-check",
+    "Risk item grading"
   ],
   "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
+    "Tender document clause 2.1",
+    "Announcement publication page",
+    "Qualification certificate",
+    "Pricing code clause"
   ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "conclusion": "Under the stated assumptions, issue the executable conclusion per this round's check scope",
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "The announcement version is the currently valid one",
+    "The qualification certificate is within its validity period"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "Conclusion and basis",
+    "Check item list",
+    "Risks and open items",
+    "Next-round actions"
   ]
 }

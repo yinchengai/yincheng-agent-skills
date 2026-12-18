@@ -1,96 +1,43 @@
-# 建站定位与信息架构 · 实操手册
+# Site Blueprint Playbook
 
-本手册是 `site-blueprint` 技能的判据库。分四部分：定位问卷、五类站型的页面型谱差异、导航与 URL 规范、结构与内容清单模板。
+## Evidence
 
-## 一、定位问卷（八问）
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| Blueprint rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Positioning questions, five site types, URL rules, inventory, mistakes | Verified (package internal) | 2026-12-18 |
+| 02-information-architecture.md, 03-positioning-and-messaging.md, 04-content-model-and-migration.md in this skill | v1.1 | 银橙AI | 2026-12-18 | IA, messaging, content model and migration | Verified (package internal) | 2026-12-18 |
+| Blueprint fixture | package example | 银橙AI | 2026-12-18 | 38-page B2B service site blueprint | Illustrative fixture | 2026-12-18 |
 
-用户没有说清楚时，自己按右列「默认假设」补全并标注，先把方案做出来。
+## 1. Eight positioning questions
 
-| 问题 | 为什么要问 | 用户答不上时的默认假设 |
-|---|---|---|
-| 这个网站替谁解决什么问题 | 决定价值主张与首屏标题 | 按用户已给的行业，取「面向中小企业采购决策者」 |
-| 访客来自哪里 | 决定首屏入口设计（搜索 / 扫码 / 直接访问） | 按「搜索引擎 + 微信分享各半」处理 |
-| 访客此刻最想知道什么 | 决定首屏第一句话 | 取「你们是做什么的 + 凭什么信你」 |
-| 主转化动作是什么 | 决定 CTA 文案与页面顺序 | 取「留下联系方式」 |
-| 决策周期多长 | 长周期需要案例与资质，短周期需要价格与保障 | 取「1–4 周」中等周期 |
-| 有没有价格要公开 | 决定是否设定价页 | 取「不公开具体价格，给区间或报价入口」 |
-| 有没有必须合规的内容 | 决定页脚与表单设计 | 取「需隐私政策与备案信息位」 |
-| 谁来更新内容 | 决定要不要内容后台 | 取「低频更新，纯静态即可」 |
+Before drawing pages, answer: (1) What do you sell and for whom? (2) What job or outcome does the buyer want? (3) What alternative do they use today? (4) Why choose you over that alternative? (5) What proof supports the difference? (6) What is the single conversion action? (7) What must visitors believe before acting? (8) What pages already exist or must be migrated? Unanswered questions become assumptions; do not design navigation around guesses.
 
-## 二、五类站型的页面型谱差异
+## 2. Five site types and page patterns
 
-同一个「首页 + 若干内页」的骨架，在不同站型下的页面构成差别很大。先认清站型，再套型谱。
+| Site type | Primary goal | Typical pages | Key pattern |
+|---|---|---|---|
+| Company/service site | Qualified inquiries | Home, services, industry/case proof, about, contact | Proof before pricing/CTA |
+| SaaS/product site | Trial or demo | Home, product/features, pricing, docs, customers, login | Pricing transparent, feature-to-outcome |
+| E-commerce / catalog | Purchase or quote | Home, category, product, cart/checkout, policy pages | Filters, product data, trust |
+| Content/media | Read and subscribe | Home, article, topic hub, author, subscribe | Topic clusters and internal links |
+| Docs / help center | Task completion | Home, guides, reference, search, status | Search-first, versioned content |
 
-| 站型 | 页面清单基线 | 首屏核心 | 特有页面 | 常见误配 |
-|---|---|---|---|---|
-| 企业官网 | 首页 / 服务 / 案例 / 关于 / 联系 | 一句话做什么 + 主 CTA | 资质荣誉、招贤纳士 | 把「企业文化」做成独立页 |
-| SaaS 产品站 | 首页 / 功能 / 定价 / 文档或帮助 / 客户案例 / 注册 | 产品截图 + 价值主张 + 免费试用 CTA | 定价页、更新日志、状态页 | 定价页只有「联系销售」，没有价格锚点 |
-| 个人作品集 | 首页 / 作品列表 / 作品详情 / 关于 / 联系 | 代表作品 + 身份一句话 | 项目详情页（问题-做法-结果） | 作品只放图，不写角色与结果 |
-| 电商或商品站 | 首页 / 分类列表 / 商品详情 / 购物车 / 结算 / 售后 | 主推商品 + 促销信息 | 商品详情、订单查询 | 分类层级过深，三层以上才到商品 |
-| 活动落地页 | 单页（长页滚动） | 活动主张 + 时间地点 + 报名按钮 | 无（单页解决） | 把落地页做成完整官网，稀释转化 |
-| 内容或博客站 | 首页 / 栏目列表 / 文章详情 / 关于 / 订阅 | 最新或最热内容 + 订阅入口 | 标签页、归档页、作者页 | 列表页只有标题，没有摘要与时间 |
+Mix patterns only when a site genuinely serves two audiences; separate paths help but avoid duplicating whole sections.
 
-**站型判定顺序**：先看「主转化动作」，再看「内容更新频率」，最后看「页面数量」。三者冲突时，以主转化动作为准。
+## 3. Sitemap, URLs and content inventory
 
-## 三、导航与 URL 规范
+Every important page reachable within 3 clicks; navigation labels in visitor language; URL paths lowercase, hyphenated, stable, without dates or random IDs. Content inventory lists every page with URL, title, purpose, audience, template, owner, action (keep/merge/redirect/retire) and status. Include legal pages (privacy, terms), error pages and utility pages. One primary conversion action per site or campaign; secondary actions are lower emphasis.
 
-### 导航
+## Worked Example
 
-| 规则 | 判据 | 违反后的症状 |
-|---|---|---|
-| 一级导航项 ≤ 7 | 含首页链接共 ≤ 8 个点击目标 | 用户在第一屏找不到目标，跳出率上升 |
-| 层级 ≤ 3 | 首页为第 1 层 | 深层页面几乎没有自然流量与内链权重 |
-| 每页距首页 ≤ 2 次点击 | 任意页面两步可达 | 页面变孤岛，搜索引擎抓取不到 |
-| 导航用名词短语 | 「服务」「案例」而不是「看看我们能做什么」 | 扫读效率下降 |
-| 当前页有选中态 | 视觉上可区分位置 | 用户失去方位感 |
-| 移动端用汉堡菜单但保留主 CTA | 主 CTA 常在右上角或吸底 | 移动端首屏唯一行动入口被藏进菜单 |
+B2B service site: positioning questions answered; site type company/service. Sitemap: Home; Services (4 service pages); Industries (3); Work (case study index + 6 cases); Resources (guides hub + blog); About; Contact. 38 URLs total, all money pages at depth 2. Content inventory identifies 14 legacy pages: 9 keep, 4 merge into 2 service pages, 1 retire with redirect. Conversion action: book a 20-minute audit call, shown as primary CTA in header, hero and after case proof. Tree test with 6 users routes 5/6 to the right service page after one label change from "Services" to "What we do".
 
-### URL
+## Common Misjudgments
 
-| 规则 | 示例 | 说明 |
-|---|---|---|
-| 全小写、连字符分词 | `/case-study` | 不用下划线、不用中文拼音混排 |
-| 语义化、可读 | `/services/web-design` | 不用 `/page?id=12` |
-| 不带扩展名 | `/about` 而非 `/about.html` | 便于后续换技术栈 |
-| 层级反映结构 | `/blog/2026/web-design-trend` | 与站点地图一致 |
-| 固定尾斜杠策略 | 全站统一带或不带 | 混用会造成重复内容 |
-
-## 四、内容清单模板
-
-内容缺口是建站延期的主要原因，必须单独成表：
-
-| 内容项 | 所在页面 | 类型 | 状态 | 量级要求 | 备注 |
-|---|---|---|---|---|---|
-| 价值主张一句话 | 首页首屏 | 文案 | 需撰写 | ≤ 20 字 | 需与主转化动作对齐 |
-| 主视觉 | 首页首屏 | 图片 | 需拍摄 | 横版 16:9，≥ 1920px 宽 | 无素材时用抽象几何占位 |
-| 服务条目 | 服务页 | 文案 | 已有 | 3–6 条，每条 ≤ 60 字 | 每条含交付物与周期 |
-| 客户案例 | 案例页 | 图文 | 需授权 | 3 个起，每个含问题/做法/结果 | 无客户授权时改「示例内容」 |
-| 团队照片 | 关于页 | 图片 | 需拍摄 | 统一背景与构图 | 少于 3 人时并入「关于」正文 |
-| 联系方式 | 联系页 | 文案 | 已有 | 邮箱、电话、地址、工作时间 | 有表单需写数据用途 |
-
-状态只有三种：**已有 / 需撰写 / 需拍摄**。不要用「待定」——它不产生任何行动。
-
-## 五、常见结构错误对照表
-
-| 现象 | 根因 | 修法 |
-|---|---|---|
-| 首屏看完不知道是做什么的 | 标题写成了口号或企业名 | 标题改成「为谁 + 提供什么 + 得到什么」的事实句 |
-| 首页区块越加越多，超过 10 块 | 把首页当信息仓库 | 每块只回答一个疑问，重复疑问的块合并 |
-| 导航里出现「产品」二级菜单 12 项 | 没做信息分组 | 按使用场景或角色分组，组内 ≤ 5 项 |
-| 有「新闻中心」但一年更新两条 | 模仿行业头部结构 | 删页，或并入「关于」做一条动态时间线 |
-| 案例页只有客户 Logo 墙 | 缺真实素材又不想留白 | 至少做 2 个完整案例，其余 Logo 墙作补充 |
-| 联系页只有一张地图 | 没给行动路径 | 补表单 + 邮箱 + 响应时效承诺 |
-| 落地页有 5 个按钮都在喊「立即咨询」 | 没区分主次动作 | 保留 1 个主按钮，其余改文字链 |
-| 移动端首屏看不到任何按钮 | 桌面布局直接压缩 | 重排优先级，主 CTA 上移到首屏或吸底 |
-
-## 六、本模块的验收判据
-
-交付前逐条核对，任一条不过就回退：
-
-- 定位句能一句话念完，且包含「为谁」「提供什么」「能做什么」
-- 全站只有一个主转化动作，且每页都有对应的 CTA 落点
-- 页面清单每页四列齐全，没有空白格
-- 一级导航 ≤ 7 项，层级 ≤ 3 层，任意页 ≤ 2 次点击可达
-- 首页区块序列每块都写明「回答哪个疑问」
-- 内容缺口清单里每一项都有状态与量级要求
-- 假设已集中列出，并写明「按此假设继续」的后果
+1. Designing the sitemap before answering positioning questions. The site becomes a list of pages with no reason to exist; every page should serve a buyer question or task.
+2. Copying a competitor's navigation. Their audience, pricing and funnel differ; use your own task tests.
+3. Hiding all conversion paths in a single contact page. Repeat the primary action at natural decision points; keep one primary action.
+4. Using a content/media structure for a service site. Blog categories and article pages do not replace service pages and proof; mix only where the business needs it.
+5. Skipping the content inventory. Legacy pages, duplicates and redirects surface after launch and break links; inventory before design.
+6. Creating categories with only one page. Empty or thin categories confuse navigation; merge until a category has enough depth.
+7. Treating mobile as a smaller desktop. Plan mobile order and CTA placement in the blueprint; reflow is a structure decision, not a CSS afterthought.

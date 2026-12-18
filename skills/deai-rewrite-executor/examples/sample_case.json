@@ -1,28 +1,27 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
-  "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+  "project": "education analytics section 3.2 rewrite (worked example)",
+  "before_score": 100,
+  "after_score": 28,
+  "passes": [
+    "pass 1 concretize: deleted time-background opener, numbering and closing summary; added module name, two classes, twelve weeks",
+    "pass 2 burstiness: split long uniform sentences, added short closing sentences at judgments",
+    "pass 3 restructure: reordered to problem -> mechanism -> trade-off in four paragraphs"
   ],
-  "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
+  "fidelity": [
+    "facts: module name and setup from the author's notes, none invented",
+    "numbers: two classes, twelve weeks and three labels came from the author",
+    "conclusion: same direction, not strengthened or weakened",
+    "citations: no citation markers were present; none added"
   ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "conclusion": "Rewrite accepted: risk score 100 to 28, all fidelity checks pass, noise budget within limits",
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "The author confirmed the module name and the trial length before pass 1",
+    "Sentence length is measured in words on both drafts"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "Before and after drafts",
+    "Per-pass change notes",
+    "Signal scan comparison output",
+    "Fidelity checklist"
   ]
 }

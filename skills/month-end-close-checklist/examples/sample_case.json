@@ -1,28 +1,55 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
+  "project": "December 2026 close",
+  "basis": "Trial balance export 2026-12-31, USD, unaudited; checklist v1.0.1",
   "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+    "Cut-off and last-day wires checked",
+    "Subledgers reconciled to GL",
+    "Accruals supported by documents",
+    "Trial balance ties after adjustments"
   ],
   "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
+    "Debit 1,286,400.00 = credit 1,286,400.00; difference 0.00",
+    "Bank reconciliation difference 14,200 traced to unrecorded wire and posted"
   ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "conclusion": "Close complete after posting one accrual; one blocked payroll item cleared on T+2",
+  "trial_balance": {
+    "debit_total": 1286400.0,
+    "credit_total": 1286400.0,
+    "difference": 0.0
+  },
+  "checklist": [
+    {
+      "id": "C01",
+      "area": "cash",
+      "status": "done",
+      "owner": "staff accountant"
+    },
+    {
+      "id": "C02",
+      "area": "payroll",
+      "status": "done",
+      "owner": "payroll lead"
+    },
+    {
+      "id": "C03",
+      "area": "accruals",
+      "status": "done-with-note",
+      "owner": "senior accountant"
+    },
+    {
+      "id": "C04",
+      "area": "inventory",
+      "status": "not-applicable",
+      "owner": "controller"
+    }
+  ],
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "All amounts in USD",
+    "No inventory balance in this entity"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "Close checklist",
+    "Trial balance tie-out",
+    "Variance note"
   ]
 }

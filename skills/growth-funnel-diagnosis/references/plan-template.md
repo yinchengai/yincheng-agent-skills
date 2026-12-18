@@ -1,65 +1,53 @@
-# 计划书模板与行动清单字段
+# Growth Plan Template and Action Table
 
-> 成稿骨架与字段口径。改编自 coreyhaines31/marketingskills（MIT License, Copyright (c) 2025 Corey Haines）。
+## Evidence
 
-## 要看什么
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| Plan template rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Plan skeleton, action fields, scoring, simplified example | Verified (package internal) | 2026-12-18 |
+| aarrr-framework.md, metric-definitions-and-data-quality.md, prioritization-and-cadence.md in this skill | v1.1 | 银橙AI | 2026-12-18 | Constraint rules, data quality, prioritization | Verified (package internal) | 2026-12-18 |
+| Plan fixture | package example | 银橙AI | 2026-12-18 | Four-week plan for a B2B service | Illustrative fixture | 2026-12-18 |
 
-一份可执行的计划书必须回答六件事：现状是什么、目标是什么、先做什么、谁来做、怎么判断有效、哪些是假设。
+## 1. Plan skeleton
 
-## 怎么做
+1. **Situation**: product, stage, period, current funnel table with source and date.
+2. **Constraint diagnosis**: one primary constraint, one secondary, evidence and what would falsify it.
+3. **Goal**: one primary outcome metric and target for the period; guardrails.
+4. **Actions**: prioritized table with owner, deadline, leading indicator, stop condition.
+5. **Cadence and budget**: weekly review date, capacity split, budget lines.
+6. **Assumptions and open data**: explicit assumptions with falsifiers; missing data with closure owner.
 
-### 计划书骨架
+Keep the main plan to 2-4 pages. A plan that cannot be read in ten minutes will not be used weekly.
 
-| 章节 | 写什么 | 完成判据 |
-|---|---|---|
-| 一、现状诊断 | 五阶段现状卡与约束环节结论 | 每格有数字与来源，结论有决策规则依据 |
-| 二、目标 | 一个主目标加两个护栏指标 | 目标可量化，周期明确 |
-| 三、策略 | 品牌与内容的统一定调，服务的阶段 | 说明为何这样定调 |
-| 四、行动清单 | 排序后的动作表 | 每条有负责人、截止、指标、判停 |
-| 五、指标与节奏 | 周度检查点与复盘节点 | 每个检查点有判断标准 |
-| 六、假设与待确认 | 假设清单与证伪条件 | 每条假设可被下次数据推翻 |
+## 2. Action table fields
 
-### 行动清单字段表
+| Field | Rule |
+|---|---|
+| Action | Verb-led, one deliverable, under two weeks for the first checkpoint |
+| Target stage | Acquisition / Activation / Retention / Referral / Revenue |
+| Impact | 1-5 with written anchor; expected effect on the constrained stage |
+| Confidence | 1-5; 5 = own test or direct data, 1 = analogy only |
+| Effort (inverse) | 1-5; 5 = under one week, 1 = multi-sprint |
+| Score | impact x confidence / (6 - effort), calculated and shown |
+| Owner | One named person, not a team |
+| Deadline | Date and checkpoint date |
+| Leading indicator | Leading signal available within 7 days, with current and target value |
+| Stop condition | Numeric threshold or event that ends the action early |
 
-| 字段 | 口径 | 示例 |
-|---|---|---|
-| 行动 | 动词开头，一句话说清做什么 | 上线 7 日新手任务线 |
-| 影响面 | 1 到 5 分，撬动目标指标的程度 | 4 |
-| 成本 | 1 到 5 分，人力与现金的反向分 | 3 |
-| 置信度 | 1 到 5 分，有无同类证据 | 3 |
-| 综合分 | 影响面乘 0.5 加成本乘 0.3 加置信度乘 0.2 | 3.5 |
-| 负责人 | 角色名，不写具体人名也可 | 产品 |
-| 截止 | 日期 | 第 2 周末 |
-| 验证指标 | 一个主指标加一个护栏指标 | 任务完成率、退款率 |
-| 判停条件 | 达到什么继续、低于什么停 | 完成率不低于 45% 则继续 |
+## 3. Review and revision
 
-### 简化示例
+At each weekly review mark actions `on track`, `blocked`, `stop` or `done`; blocked items get an unblock owner and date. At the monthly review, revisit the constraint if the primary metric moved by the target or if new data closed a gap. Do not rewrite the plan every week; log changes with date and reason.
 
-现状：访问 12000，注册 3600，7 日留存 18%，内购率 0.9%。约束环节判为留存（激活率 30% 正常，留存低于同类区间）。行动清单前三行：
+## Worked Example
 
-| 行动 | 影响面 | 成本 | 置信度 | 综合分 | 负责人 | 截止 | 验证指标 | 判停条件 |
-|---|---|---|---|---|---|---|---|---|
-| 上线 7 日新手任务线 | 4 | 3 | 3 | 3.5 | 产品 | 第 2 周末 | 7 日留存、任务完成率 | 留存提升不低于 3 个百分点则继续 |
-| 第 3 日召回触达 | 3 | 5 | 3 | 3.0 | 运营 | 第 1 周末 | 召回打开率、回流 3 日留存 | 打开率低于 8% 则换文案 |
-| 首局时长压缩到 3 分钟内 | 3 | 4 | 2 | 2.9 | 研发 | 第 3 周末 | 首局完成率、次日留存 | 首局完成率不低于 70% 则继续 |
+Product: B2B document portal, 24,000 monthly visitors, 6.0% signup, 50% activation, 10% activation-to-paid. Goal for 4 weeks: activation-to-paid from 10% to 12% (72 to 86 payers at current activated volume). Primary actions: (1) add pricing FAQ and ROI calculator to pricing page, owner A, due week 2, leading indicator pricing-page CTA click rate from 9% to 11%, score 5.3; (2) trigger an in-app upgrade prompt when a team uploads its 50th document, owner B, due week 3, leading indicator prompt click rate, score 3.75; (3) fix referral event, owner C, due week 1, no growth score, data gap action. Capacity split: 70% action 1, 20% action 2, 10% instrumentation. Weekly review Tuesday; stop action 1 if CTA click rate falls below 9% after 7 days.
 
-指标节奏：每周一看上周主指标，第 2 周与第 4 周各做一次复盘，判停条件触发即停，不延长观察等结果变好。
+## Common Misjudgments
 
-## 硬约束
-
-1. 章节顺序固定，缺章视为未成稿。
-2. 综合分必须可复算，权重写在表头注释里。
-3. 每条行动只能有一个主指标，护栏指标不超过一个。
-4. 判停条件必须写成阈值，禁止「视情况调整」。
-5. 假设清单与行动清单分开列，不混在同一张表。
-6. 计划周期超过四周时，第二周期只写方向不写细节。
-
-## 自检清单
-
-- 六章齐全，每章有完成判据
-- 行动清单九列齐全，无空单元格
-- 综合分可复算且排序一致
-- 每条行动一个主指标加一个护栏指标
-- 判停条件全部是阈值
-- 假设清单每条有证伪条件
-- 检查点与复盘节点有具体日期
+1. Writing a goal with no baseline or period. "Improve activation" cannot be evaluated; a target such as 10% to 12% in four weeks gives a pass/fail line.
+2. Listing actions with no owner or deadline. Shared ownership usually means nobody updates the task; one name per row.
+3. Having only lagging revenue metrics. If the first signal arrives in six weeks, the team wastes a month; pair it with a weekly leading indicator.
+4. Setting stop conditions as "if it is not working". A numeric threshold lets the weekly review decide quickly without debate.
+5. Overloading the plan with ten simultaneous actions. Limit active actions to what the team can ship and measure within the period.
+6. Hiding assumptions in an appendix. Data gaps and assumptions belong on page one where they can change the diagnosis.
+7. Never updating the plan after the review. A plan without status history is a document, not an operating tool.

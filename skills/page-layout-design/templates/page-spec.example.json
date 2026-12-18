@@ -1,86 +1,119 @@
 {
   "site": {
-    "name": "示例科技",
-    "goal": "让中小企业采购负责人在 30 秒内理解产品并预约演示",
-    "primaryCta": { "label": "预约演示", "href": "#demo" },
+    "name": "Example Tech",
+    "goal": "Help small-business procurement leads understand the product in 30 seconds and book a demo",
+    "primaryCta": {
+      "label": "Book a demo",
+      "href": "#demo"
+    },
     "tokens": "tokens.json"
   },
   "pages": [
     {
-      "page": "首页",
+      "page": "Home",
       "archetype": "home",
-      "goal": "引导访客预约演示",
-      "primaryCta": { "label": "预约演示", "href": "#demo" },
+      "goal": "Guide visitors to book a demo",
+      "primaryCta": {
+        "label": "Book a demo",
+        "href": "#demo"
+      },
       "blocks": [
         {
-          "name": "首屏价值主张",
-          "answers": "你们是做什么的、凭什么信",
+          "name": "Hero value proposition",
+          "answers": "What do you do and why should I trust you?",
           "grid": "7-5",
-          "focus": "主标题",
-          "elements": ["h1", "p", "button", "figure"],
-          "mobile": "图文改上下，CTA 紧跟副标题",
+          "focus": "Headline",
+          "elements": [
+            "h1",
+            "p",
+            "button",
+            "figure"
+          ],
+          "mobile": "Stack text above media; CTA directly after subhead",
           "fullBleed": false
         },
         {
-          "name": "三项核心能力",
-          "answers": "具体能解决什么问题",
+          "name": "Three core capabilities",
+          "answers": "What problems does it solve specifically?",
           "grid": "4-4-4",
-          "focus": "图标加短语",
-          "elements": ["icon", "h3", "p"],
-          "mobile": "三列变单列卡片",
+          "focus": "Icon plus short phrase",
+          "elements": [
+            "icon",
+            "h3",
+            "p"
+          ],
+          "mobile": "Three columns become one-column cards",
           "fullBleed": false
         },
         {
-          "name": "产品示意",
-          "answers": "实际用起来长什么样",
+          "name": "Product preview",
+          "answers": "What does it look like in actual use?",
           "grid": "12",
-          "focus": "产品截图",
-          "elements": ["figure", "figcaption"],
-          "mobile": "保持全宽，点击查看大图",
+          "focus": "Product screenshot",
+          "elements": [
+            "figure",
+            "figcaption"
+          ],
+          "mobile": "Keep full width; tap to enlarge",
           "fullBleed": true
         },
         {
-          "name": "客户证据",
-          "answers": "有谁用过、效果如何",
+          "name": "Customer proof",
+          "answers": "Who uses it and what changed?",
           "grid": "6-6",
-          "focus": "客户名与一个数字",
-          "elements": ["quote", "logo", "stat"],
-          "mobile": "横向滑动卡片",
+          "focus": "Customer name and one number",
+          "elements": [
+            "quote",
+            "logo",
+            "stat"
+          ],
+          "mobile": "Horizontal swipe cards",
           "fullBleed": false
         },
         {
-          "name": "合作流程",
-          "answers": "合作起来麻烦吗",
+          "name": "How it works",
+          "answers": "Is working with you complicated?",
           "grid": "4-4-4",
-          "focus": "步骤编号",
-          "elements": ["ol", "li"],
-          "mobile": "竖向时间线",
+          "focus": "Step numbers",
+          "elements": [
+            "ol",
+            "li"
+          ],
+          "mobile": "Vertical timeline",
           "fullBleed": false
         },
         {
-          "name": "转化收口",
-          "answers": "下一步做什么",
+          "name": "Conversion close",
+          "answers": "What do I do next?",
           "grid": "12",
-          "focus": "主 CTA",
-          "elements": ["h2", "p", "button"],
-          "mobile": "按钮全宽，附一句低门槛说明",
+          "focus": "Primary CTA",
+          "elements": [
+            "h2",
+            "p",
+            "button"
+          ],
+          "mobile": "Full-width button with one low-friction line",
           "fullBleed": true
         },
         {
-          "name": "页脚",
-          "answers": "怎么联系、还有哪些页面",
+          "name": "Footer",
+          "answers": "How do I contact you and what else is here?",
           "grid": "3-3-3-3",
-          "focus": "联系方式",
-          "elements": ["nav", "address", "small"],
-          "mobile": "折叠为手风琴，默认展开联系方式",
+          "focus": "Contact details",
+          "elements": [
+            "nav",
+            "address",
+            "small"
+          ],
+          "mobile": "Collapse to accordion; contact details open by default",
           "fullBleed": true
         }
       ]
     }
   ],
   "notes": [
-    "所有文案为示例内容，上线前需替换为真实文案",
-    "客户证据块需取得客户授权后使用真实名称与数据",
-    "主 CTA 全页出现两次：首屏与转化收口"
+    "All copy is illustrative and must be replaced before launch",
+    "Customer proof block requires customer permission before using real names or data",
+    "Primary CTA appears twice: hero and conversion close"
   ]
 }

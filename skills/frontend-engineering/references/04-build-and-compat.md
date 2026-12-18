@@ -1,38 +1,73 @@
-# 04 · 构建配置与兼容适配
+# Reference 04 · Build Configuration and Compatibility
 
-## 要看什么
+## Evidence
 
-兼容工作从一张**适配矩阵**开始：目标浏览器及版本、目标机型与分辨率、输入方式（触屏/鼠标/键盘）。矩阵由需求方确认；没确认矩阵就承诺兼容是空话。构建配置检查与发版核对都围绕这张矩阵展开。
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's compatibility rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Matrix, build audit, adaptation, release checklist, defect records | Verified (package internal) | 2026-12-18 |
+| scripts/verify_delivery.py regression suite | 11 cases | 银橙AI | 2026-12-18 | Matrix must be non-empty | Verified (selftest 11 pass) | 2026-12-18 |
+| MDN browser compatibility data | current | Mozilla and contributors | not re-read this session | Feature support and fallback patterns | Name-level only | 2026-12-18 |
 
-## 怎么做
+The matrix rows and audit results in the worked example are illustrative fixtures; confirm the real target list with the requester before quoting compatibility.
 
-### 第 1 步：构建配置体检
+## 1 What to look at
 
-核对清单：环境变量区分（开发/测试/生产不混用）、产物来源图（哪几个大依赖占了包体）、构建产物能否本地预览验证、部署产物的缓存策略（带哈希的文件长缓存，入口文件不缓存）。
+Compatibility work starts with a **compatibility matrix**: target browsers and versions, target devices and resolutions, input methods (touch, mouse, keyboard). The requester confirms the matrix; promising compatibility without a confirmed matrix is empty talk. Build-config checks and release verification both run against this matrix.
 
-### 第 2 步：按矩阵做适配
+## 2 Step 1: build-config audit
 
-样式按矩阵最低版本写降级（新特性加回退写法）；交互按输入方式适配（触屏无悬停，要点按态替代）；分辨率按最小支持宽度核对关键页面。每项适配记录「改了什么、在哪个目标上验证的」。
+Checklist: environment variables separated (dev, test and production never mixed); artifact source map (which large dependencies make up the bundle); build output can be previewed and verified locally; cache policy for deployed artifacts (hashed files long-cached, entry files not cached).
 
-### 第 3 步：发版前逐项核对
+## 3 Step 2: adapt per the matrix
 
-发版核对清单：矩阵逐项过一遍关键流程、资源链接无失效、错误监控已接入且能收到测试上报、版本号与变更记录一致。任何一项不过，发版暂缓。
+Write styles with fallbacks down to the lowest supported version in the matrix; adapt interaction per input method (touch has no hover — use pressed state instead); check key pages at the minimum supported width. Each adaptation records what changed and on which target it was verified.
 
-### 第 4 步：适配问题复现与记录
+## 4 Step 3: pre-release item-by-item check
 
-兼容缺陷必须带环境三要素：设备与系统版本、浏览器及版本、复现步骤。修完在矩阵对应格子里标注已验证，矩阵随发版更新——它是团队对外承诺的唯一依据。
+Release checklist: walk key flows once per matrix row; no dead resource links; error monitoring connected and able to receive a test report; version number matches the changelog. Any item failing holds the release.
 
-## 硬约束
+## 5 Step 4: reproduce and record compatibility defects
 
-1. 没有确认的适配矩阵不做兼容承诺。
-2. 新特性必须有回退写法，降级路径明确。
-3. 发版核对清单任何一项不过不发版。
-4. 兼容缺陷记录环境三要素，修完更新矩阵。
+Every compatibility defect carries the three environment facts: device and OS version, browser and version, reproduction steps. After the fix, mark the matrix cell as verified; update the matrix with the release — it is the team's single external promise.
 
-## 自检清单
+## 6 Hard constraints
 
-- 适配矩阵已确认并留档
-- 构建配置体检清单过完，无环境变量混用
-- 关键页面按最小支持宽度核对过
-- 发版核对逐项打勾
-- 兼容缺陷的环境三要素齐备，矩阵已更新
+1. No compatibility promise without a confirmed matrix.
+2. Newer features must have a fallback; the degraded path is stated.
+3. Any failing item in the release checklist holds the release.
+4. Compatibility defects record the three environment facts; update the matrix after the fix.
+
+## 7 Self-check list
+
+- The compatibility matrix is confirmed and on file
+- Build-config audit passed with no mixed environments
+- Key pages checked at the minimum supported width
+- The release checklist is ticked item by item
+- Compatibility defects carry the three environment facts and the matrix was updated
+
+## Worked Example
+
+Matrix confirmed by the requester on 2026-12-18:
+
+| Row | Target | Key adaptation | Verified |
+|---|---|---|---|
+| 1 | Chrome 120+ on Windows 11, mouse and keyboard | Baseline; no fallback needed | Checkout flow passed |
+| 2 | Safari 16+ on iOS 17, touch | `:active` payment styles replace hover tooltips | Checkout flow passed |
+| 3 | 360 px wide viewport, touch | Two-column summary collapses to one column below 420 px | Order summary legible, no horizontal scroll |
+
+Build-config audit result: dev, test and production env files separated — pass; bundle report identifies the order table library as the largest chunk (212 KB); production build preview works locally; hashed assets cached long, `index.html` no-cache — pass. One earlier issue was fixed before this run: the test build had been reading the production API base URL, which the audit flagged as mixed environments.
+
+Release checklist on 2026-12-18: matrix rows walked for the checkout flow — pass (3/3); resource links checked — pass; error monitoring able to receive a test report — pass; version number `2.4.0` matches changelog — pass. Release allowed.
+
+Defect record: on row 2 (Safari 16 on iOS 17, touch), the coupon remove button did not respond to tap. Steps: open checkout with one coupon, tap Remove. Cause: hover-only event handler. Fix: add tap handler and restore the same pressed state; re-verified on row 2, matrix cell marked verified.
+
+## Common Misjudgments
+
+1. Promising "works in all browsers" with no matrix: nobody can test "all", and regressions have no defined boundary. Have the requester confirm the rows and test those rows only.
+2. Leaving the hover-only handler on touch devices: taps do nothing and the defect is filed late. Verify the flow on a touch row of the matrix, not just on desktop.
+3. Mixing environments in the build: a test build pointed at production data is the kind of defect that ships silently. Run the environment audit before release and fix the env files first.
+4. Caching the entry HTML: users keep loading old asset URLs after a release. Cache hashed files long and keep the entry file uncached.
+5. Skipping the matrix walk because a unit test passed: unit tests do not cover layout, safe areas or input method. Walk the key flow once per matrix row before release.
+6. Recording a compatibility defect as "does not work on some phones": without device, OS and browser it cannot be reproduced. Store the three environment facts plus reproduction steps.
+7. Adding a newer CSS or JS feature with no fallback: the page breaks down to a blank area on older rows. Provide the fallback and record the degraded path in the adaptation row.
+8. Letting one failing release item slide: one broken link or stale version number is exactly what the checklist exists for. Any failure holds the release and is re-checked after the fix.

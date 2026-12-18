@@ -1,58 +1,88 @@
-# AI 指纹模式库
+# Reference 01 · AI Fingerprint Pattern Library
 
-> 三层结构：内容层决定「值不值得读」，语言层决定「像不像人写」，风格层决定「整篇是不是一个腔」。
-> 改写优先级也是这个顺序：先修内容，再修语言，最后修风格。
+## Evidence
 
-## 一、内容层
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's pattern rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Three-layer patterns, rewrite directions, over-edit warnings, scan order | Verified (package internal) | 2026-12-18 |
+| scripts/scan_ai_signals.py regression suite | 13 assertions | 银橙AI | 2026-12-18 | Boilerplate and connective lexicons fire on generated samples, not on human samples | Verified (selftest 13 pass) | 2026-12-18 |
+| Writing-quality guidance on lexical diversity | current practice | writing and editing references | not re-read this session | Sentence rhythm, word choice, abstract-vs-concrete phrasing | Name-level only | 2026-12-18 |
 
-这一层的模式最致命，因为它直接决定五问得分。
+Three layers: the content layer decides "worth reading", the language layer decides "does it sound human", the style layer decides "is the whole piece one voice". Rewrite in that order: fix content, then language, then style.
 
-| 模式 | 识别信号 | 改写方向 |
+## 1 Content layer
+
+This layer matters most; it directly determines the five-check score.
+
+| Pattern | Signal | Rewrite direction |
 |---|---|---|
-| 模板化问题陈述 | 「随着……的快速发展，……问题日益突出」 | 换成具体场景或一组实测现象，删掉时代背景铺垫 |
-| 编号式推进 | 首先、其次、再次、最后，四点排开 | 打散成自然段落，用因果或时间线串，不用序数词 |
-| 高度对称并列 | 三个或四个结构完全相同的分句连排 | 保留信息，改变句式长度，让并列项长短不齐 |
-| 画蛇添足总结句 | 每段末尾再概括一遍刚说过的话 | 直接删，段末停在该停的地方 |
-| 模糊归因 | 「专家认为」「研究表明」而无出处 | 补具体文献，补不出来就改成自己的判断或删 |
-| 泛化结论 | 「具有重要的理论意义和实践价值」 | 换成这篇论文具体解决了什么、还差什么 |
-| 理论起笔 | 「依据……理论」「基于……视角」开头 | 从现象或数据切入，理论放在需要解释的地方 |
-| 案例印证套路 | 「此案例印证了上述观点」 | 写清案例的哪个细节支持哪一句判断 |
+| Templated problem statement | "With the rapid development of…, the problem of… has become increasingly prominent" | Replace with a concrete scene or measured phenomenon; delete the era-setting opener |
+| Numbered progression | First, second, third, finally laid out as four points | Break into natural paragraphs linked by cause or timeline; no ordinal markers |
+| Highly symmetric parallelism | Three or four clauses with identical structure in a row | Keep the information, vary clause length |
+| Redundant closing summary | Each paragraph re-summarises what it just said | Delete; stop where the paragraph should stop |
+| Vague attribution | "Experts believe", "Studies show" without a source | Add the specific reference, or turn into the author's own judgment, or delete |
+| Generalised conclusion | "Has important theoretical and practical value" | State specifically what this paper solves and what remains |
+| Theory-first opener | Starts with "Based on X theory" | Start from the phenomenon or data; place theory where it explains something |
+| Case-confirmation cliché | "This case confirms the above view" | State which detail of the case supports which claim |
 
-## 二、语言层
+## 2 Language layer
 
-| 模式 | 识别信号 | 改写方向 |
+| Pattern | Signal | Rewrite direction |
 |---|---|---|
-| 评价性高频词 | 深刻揭示、具有重要意义、综合运用、有效提升、赋能、凸显 | 换成可量化的表述，或直接删 |
-| 系动词替换 | 「作为……的重要载体」「扮演着……的角色」 | 还原成「是」或直接陈述 |
-| 过度对仗 | 四字格连排、上下句字数严格相等 | 拆掉对称，允许一句长一句短 |
-| 填充与过度限定 | 在一定程度上、从某种意义上说、可以说 | 删掉，除非确实需要限定范围 |
-| 连接词密集 | 然而、因此、此外、同时、从而 反复出现 | 保留逻辑必需的，其余靠语序承接 |
-| 破折号两极 | 全篇滥用破折号，或一个都不用 | 按需使用，不刻意规避也不滥加 |
-| 标点单一 | 通篇只有逗号句号，无分号、冒号、括号 | 在列举与解释处恢复分号冒号 |
+| Evaluative high-frequency words | "profoundly reveals", "of great significance", "effectively enhances", "empowers", "highlights" | Replace with quantifiable statements or delete |
+| Copula substitution | "serves as an important vehicle for", "plays the role of" | Restore "is" or state directly |
+| Excessive antithesis | Strings of balanced clauses with strictly equal length | Break the symmetry; allow one long and one short clause |
+| Padding and hedging | "to a certain extent", "in a sense", "one could say" | Delete unless a real scope limit is needed |
+| Connective density | however, therefore, furthermore, meanwhile, thereby repeated | Keep only logically necessary ones; let word order carry the rest |
+| Dash extremes | Em dashes everywhere, or none at all | Use as needed; neither avoid nor overuse |
+| Monotonous punctuation | Only commas and periods; no semicolons, colons, parentheses | Restore semicolons and colons at lists and explanations |
 
-## 三、风格层
+## 3 Style layer
 
-| 模式 | 识别信号 | 改写方向 |
+| Pattern | Signal | Rewrite direction |
 |---|---|---|
-| 段落长度整齐 | 相邻段落字数接近，视觉上成块 | 让长短段交替，关键处用短段收口 |
-| 段首概括句式 | 每段首句都是概括句，后文展开 | 至少部分段落从细节或数据起笔 |
-| 全篇一个腔 | 摘要、正文、结论用词难度完全相同 | 按章节调整语域，见语域适配那份资料 |
-| 无个人判断痕迹 | 通篇转述，没有一处「我认为」「本文倾向」 | 在方法选择与结果解释处补作者判断 |
-| 无论证跳跃 | 逻辑过于顺滑，没有任何转折与保留 | 补上实际的困难、失败尝试、权衡 |
+| Uniform paragraph lengths | Adjacent paragraphs nearly equal, visually blocky | Alternate long and short; close key points with short paragraphs |
+| Topic-sentence openings | Every paragraph starts with a summary sentence then expands | Let some paragraphs start from a detail or a number |
+| One voice throughout | Abstract, body and conclusion share the same difficulty | Adjust register by section; see reference 03 |
+| No trace of author judgment | All reported, no "I argue" or "this paper leans towards" | Add author judgment where methods are chosen and results interpreted |
+| No argumentative gaps | Logic too smooth, no turns or reservations | Add real difficulties, failed attempts and trade-offs |
 
-## 四、最容易改错的三个地方
+## 4 The three easiest places to over-edit
 
-1. **把术语改成大白话**。学术语域的术语是资产，不是 AI 痕迹。医学、法学、工程类论文尤其如此，术语该留就留，要动的是术语之间的连接方式。
-2. **全篇统一替换某个高频词**。这会制造新的统一模式，整篇反而更像机器生成。同一个词在一篇里出现多次是正常的。
-3. **为了降分牺牲准确性**。把「显著提升」改成「有所改善」看似更像人写，但结论被削弱了。准确优先于降分。
+1. **Turning technical terms into plain talk.** Academic terms are assets, not AI traces — especially in medicine, law and engineering. Keep the term; change how terms connect.
+2. **Replacing one high-frequency word everywhere.** This creates a new uniform pattern and makes the text look more machine-generated. The same word appearing several times in one text is normal.
+3. **Sacrificing accuracy to lower the score.** Changing "significantly improved" to "somewhat better" looks more human but weakens the conclusion. Accuracy beats score reduction.
 
-## 五、判定顺序
+## 5 Scan order
 
-拿到一段文字，按这个顺序扫，不要跳：
+Do not skip steps when scanning a text:
 
-1. 先看有没有实测细节与独有名词（内容层第 1 类）。
-2. 再看有没有编号式推进与对称并列（内容层第 2、3 类）。
-3. 再看高频词与连接词密度（语言层）。
-4. 最后看段落长度与段首句式（风格层）。
+1. First check for measured details and unique proper nouns (content layer, class 1).
+2. Then check for numbered progression and symmetric parallelism (content layer, classes 2 and 3).
+3. Then check high-frequency words and connective density (language layer).
+4. Finally check paragraph length and opening sentences (style layer).
 
-前三步命中任何一项，第四步不必细看，直接进改写。
+If any of the first three steps hits, skip step 4 and go straight to rewriting.
+
+## Worked Example
+
+Opening of a draft education-technology section, 2026-12-18.
+
+| Layer | Hit in the draft | Pattern | Fix |
+|---|---|---|---|
+| Content | "With the rapid development of information technology, educational informatisation has become an important trend" | Templated problem statement | Start from the data gap: exam scores exist, days between them are blank |
+| Content | "First… Second… Third… Finally…" | Numbered progression | One paragraph per idea, linked by causality |
+| Content | "In summary, … has significant advantages and is worth further promotion" | Redundant closing summary + general conclusion | Delete; stop at the trade-off |
+| Language | "important practical significance", "effectively improve", "comprehensive and holistic" | Evaluative boilerplate | Replace with two classes, twelve weeks, three labels from the author |
+| Style | Four paragraphs of almost identical length | Uniform paragraph lengths | Make one paragraph two sentences, another twenty-word sentences |
+
+## Common Misjudgments
+
+1. Rewriting language before content: synonym swaps leave the real signals (no numbers, no mechanism) untouched. Scan content layer first; if it hits, go straight to pass 1.
+2. Treating technical terms as AI traces: turning "convolution kernel" into everyday wording destroys the academic register. Keep the term and change the sentence around it.
+3. Replacing a repeated word everywhere: this manufactures a new uniform pattern. Leave repeats alone unless the word itself is evaluative boilerplate.
+4. Softening a strong accurate claim to look human: accuracy is not negotiable. Keep "significantly improved" if the data says so; add the measured value next to it.
+5. Adding a personal "I think" in every paragraph: overdone personal voice looks staged. Put author judgment where choices and trade-offs are made.
+6. Deleting punctuation variety in favour of commas only: the monotone punctuation is itself a signal. Restore semicolons and colons at lists and explanations.
+7. Keeping a "studies show" with no reference because adding a citation feels like work: unsupported attribution is a content-layer hit. Add the source or drop the claim.
+8. Skipping the scan order and polishing style first: paragraph rhythm improves while the text still has no measured detail. Run the four steps in order.

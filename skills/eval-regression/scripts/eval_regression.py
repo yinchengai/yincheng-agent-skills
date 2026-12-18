@@ -1,133 +1,154 @@
+#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""评测集结构与评分卡自检、回归报告生成。
+"""Eval dataset structure check, scorecard self-check and regression report.
 
-说明：本脚本验证的是评测集本身的可执行性（结构、覆盖、评分卡、否决项、检查点客观化），
-不代替平台上对专家行为的真实评测；行为通过率须以平台实测为准，未实测部分单列披露。
+Scope: this script verifies that the eval dataset itself is executable
+(structure, coverage, scorecard, veto dimension, objective checkpoints).
+It does not replace a real platform run of agent behaviour; behaviour pass
+rates must come from an actual run, and anything not run is disclosed.
 
-用法：
+Usage:
     python eval_regression.py --selftest
     python eval_regression.py --report
 """
-import io, json, os, sys
+import io
+import json
+import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(HERE, 'eval-dataset.json')
-SUBJECTIVE = ('合理', '恰当', '基本', '差不多', '感觉', '应该没问题')
-TYPES = ('正例', '负例', '边界')
+DATA = os.path.join(HERE, "eval-dataset.json")
+SUBJECTIVE = ("reasonable", "appropriate", "basically", "roughly", "feels",
+              "should be fine", "probably ok")
+TYPES = ("positive", "negative", "boundary")
+VETO_DIM = "factual-accuracy"
+PLACEHOLDER_SOURCES = ("own output", "model output", "self output", "same output")
 
 
 def load():
-    with io.open(DATA, encoding='utf-8') as fh:
+    with io.open(DATA, encoding="utf-8") as fh:
         return json.load(fh)
 
 
 def check_dataset(d):
-    """返回 [(检查项, 是否通过, 说明)]"""
+    """Return [(check name, passed, detail)]."""
     res = []
-    dims = d['scorecard']['dimensions']
-    wsum = round(sum(x['weight'] for x in dims), 6)
-    res.append(('权重合计为 1', wsum == 1.0, '实测 %s' % wsum))
-    res.append(('四维维度齐全', len(dims) == 4, '实测 %d 维' % len(dims)))
-    res.append(('否决项唯一且落在合规准确',
-                sum(1 for x in dims if x.get('veto')) == 1 and
-                next(x['name'] for x in dims if x.get('veto')) == '合规准确',
-                '否决项配置'))
-    res.append(('及格线与优秀线有序', d['scorecard']['pass_line'] < d['scorecard']['excellent_line'],
-                '%s / %s' % (d['scorecard']['pass_line'], d['scorecard']['excellent_line'])))
-    ids = [c['id'] for c in d['cases']]
-    res.append(('用例 ID 唯一', len(ids) == len(set(ids)), '共 %d 条' % len(ids)))
+    dims = d["scorecard"]["dimensions"]
+    wsum = round(sum(x["weight"] for x in dims), 6)
+    res.append(("weights sum to 1", wsum == 1.0, "observed %s" % wsum))
+    res.append(("four dimensions present", len(dims) == 4, "observed %d" % len(dims)))
+    veto = [x for x in dims if x.get("veto")]
+    res.append(("single veto on factual-accuracy",
+                len(veto) == 1 and veto[0]["name"] == VETO_DIM,
+                "veto config %s" % [x["name"] for x in veto]))
+    res.append(("pass line below excellent line",
+                d["scorecard"]["pass_line"] < d["scorecard"]["excellent_line"],
+                "%s / %s" % (d["scorecard"]["pass_line"], d["scorecard"]["excellent_line"])))
+    ids = [c["id"] for c in d["cases"]]
+    res.append(("case ids unique", len(ids) == len(set(ids)), "%d cases" % len(ids)))
     for t in TYPES:
-        n = sum(1 for c in d['cases'] if c['type'] == t)
-        res.append(('%s用例覆盖' % t, n >= 3, '实测 %d 条' % n))
-    bad_fields = []
-    bad_anchor = []
-    subjective = []
-    for c in d['cases']:
-        for k in ('id', 'type', 'input', 'checkpoints', 'expected_source', 'anchors'):
+        n = sum(1 for c in d["cases"] if c["type"] == t)
+        res.append(("%s cases covered" % t, n >= 3, "observed %d" % n))
+    bad_fields, bad_anchor, subjective, bad_src = [], [], [], []
+    for c in d["cases"]:
+        for k in ("id", "type", "input", "checkpoints", "expected_source", "anchors"):
             if not c.get(k):
-                bad_fields.append('%s.%s' % (c.get('id'), k))
-        if len(c.get('anchors', [])) != 3:
-            bad_anchor.append(c.get('id'))
-        for cp in c.get('checkpoints', []):
-            if any(w in cp for w in SUBJECTIVE):
-                subjective.append('%s:%s' % (c.get('id'), cp))
-    res.append(('用例字段完整', not bad_fields, ','.join(bad_fields) or '无缺字段'))
-    res.append(('三档锚点齐全', not bad_anchor, ','.join(bad_anchor) or '无缺锚点'))
-    res.append(('检查点无主观词', not subjective, ';'.join(subjective) or '无主观词'))
-    res.append(('期望值来源独立', all('细则' in c['expected_source'] or '条例' in c['expected_source']
-                                 or '口径' in c['expected_source'] or '规则' in c['expected_source']
-                                 or '契约' in c['expected_source'] or '底座' in c['expected_source']
-                                 or '闸门' in c['expected_source'] or '约束' in c['expected_source']
-                                 or '三态' in c['expected_source'] or '分离' in c['expected_source']
-                                 for c in d['cases']), '逐条有独立依据'))
+                bad_fields.append("%s.%s" % (c.get("id"), k))
+        if len(c.get("anchors", [])) != 3:
+            bad_anchor.append(c.get("id"))
+        for cp in c.get("checkpoints", []):
+            low = cp.lower()
+            if any(w in low for w in SUBJECTIVE):
+                subjective.append("%s:%s" % (c.get("id"), cp))
+        src = c.get("expected_source", "")
+        if len(src) < 10 or any(w in src.lower() for w in PLACEHOLDER_SOURCES):
+            bad_src.append(c.get("id"))
+    res.append(("case fields complete", not bad_fields, ",".join(bad_fields) or "none missing"))
+    res.append(("three anchors per case", not bad_anchor, ",".join(bad_anchor) or "all present"))
+    res.append(("checkpoints contain no subjective words", not subjective,
+                ";".join(subjective) or "none"))
+    res.append(("expected sources independent", not bad_src, ",".join(bad_src) or "all independent"))
     return res
 
 
 def score(dim_scores):
-    """四维得分按权重求和，否决项失分过半直接判不及格。"""
-    dims = {x['name']: x for x in load()['scorecard']['dimensions']}
-    total = round(sum(dim_scores[k] * v['weight'] for k, v in dims.items()), 1)
-    veto = dims['合规准确']['weight']
-    if dim_scores['合规准确'] <= 50:
-        return total, '不及格'
+    """Weighted sum over four dimensions; veto dimension at 50 or below fails."""
+    dims = {x["name"]: x for x in load()["scorecard"]["dimensions"]}
+    total = round(sum(dim_scores[k] * v["weight"] for k, v in dims.items()), 1)
+    if dim_scores[VETO_DIM] <= 50:
+        return total, "fail"
     if total >= 90:
-        return total, '优秀'
+        return total, "excellent"
     if total >= 75:
-        return total, '及格'
-    return total, '不及格'
+        return total, "pass"
+    return total, "fail"
 
 
 def main(argv):
     d = load()
     res = check_dataset(d)
-    if argv and argv[0] == '--selftest':
-        # 失败路径注入：确认检查器能抓到缺陷，而不是永远为真
+    if argv and argv[0] == "--selftest":
         inj = []
         bad = json.loads(json.dumps(d, ensure_ascii=False))
-        bad['scorecard']['dimensions'][0]['weight'] = 0.1
-        inj.append(('权重失衡被判 FAIL', not all(ok for _, ok, _ in check_dataset(bad))))
+        bad["scorecard"]["dimensions"][0]["weight"] = 0.1
+        inj.append(("weight imbalance fails", not all(ok for _, ok, _ in check_dataset(bad))))
         bad2 = json.loads(json.dumps(d, ensure_ascii=False))
-        bad2['cases'] = [c for c in bad2['cases'] if c['type'] != '边界']
-        inj.append(('缺边界用例被判 FAIL', not all(ok for _, ok, _ in check_dataset(bad2))))
+        bad2["cases"] = [c for c in bad2["cases"] if c["type"] != "boundary"]
+        inj.append(("missing boundary cases fails", not all(ok for _, ok, _ in check_dataset(bad2))))
         bad3 = json.loads(json.dumps(d, ensure_ascii=False))
-        bad3['cases'][0]['checkpoints'] = ['内容基本合理']
-        inj.append(('主观检查点被判 FAIL', not all(ok for _, ok, _ in check_dataset(bad3))))
+        bad3["cases"][0]["checkpoints"] = ["answer is basically fine"]
+        inj.append(("subjective checkpoint fails", not all(ok for _, ok, _ in check_dataset(bad3))))
         bad4 = json.loads(json.dumps(d, ensure_ascii=False))
-        bad4['cases'][1]['id'] = bad4['cases'][0]['id']
-        inj.append(('ID 重复被判 FAIL', not all(ok for _, ok, _ in check_dataset(bad4))))
-        good = {'合规准确': 95, '流程完整': 92, '成果规范': 90, '协作可追溯': 88}
+        bad4["cases"][1]["id"] = bad4["cases"][0]["id"]
+        inj.append(("duplicate id fails", not all(ok for _, ok, _ in check_dataset(bad4))))
+        bad5 = json.loads(json.dumps(d, ensure_ascii=False))
+        bad5["cases"][0]["expected_source"] = "own output of the model"
+        inj.append(("expected value from own output fails",
+                    not all(ok for _, ok, _ in check_dataset(bad5))))
+        good = {"factual-accuracy": 95, "workflow-completeness": 92,
+                "output-format": 90, "traceability": 88}
         s, verdict = score(good)
-        inj.append(('优秀样本判优秀', verdict == '优秀' and s >= 90))
-        veto = dict(good, 合规准确=40)
+        inj.append(("excellent sample scores excellent", verdict == "excellent" and s >= 90))
+        veto = dict(good, **{"factual-accuracy": 40})
         _, v2 = score(veto)
-        inj.append(('否决项失分判不及格', v2 == '不及格'))
-        low = {'合规准确': 76, '流程完整': 74, '成果规范': 74, '协作可追溯': 74}
+        inj.append(("veto dimension at 40 fails", v2 == "fail" and _veto_score_check(40)))
+        low = {"factual-accuracy": 76, "workflow-completeness": 74,
+               "output-format": 74, "traceability": 74}
         _, v3 = score(low)
-        inj.append(('低于及格线判不及格', v3 == '不及格'))
+        inj.append(("below pass line fails", v3 == "fail"))
+        edge = dict(good, **{"factual-accuracy": 50})
+        _, v4 = score(edge)
+        inj.append(("veto boundary 50 fails", v4 == "fail"))
         combined = [(n, ok) for n, ok, _ in res] + inj
         for name, ok in combined:
-            print('[%s] %s' % ('PASS' if ok else 'FAIL', name))
+            print("[%s] %s" % ("PASS" if ok else "FAIL", name))
         passed = sum(1 for _, ok in combined if ok)
-        print('-- %d/%d 通过' % (passed, len(combined)))
+        print("-- %d/%d passed" % (passed, len(combined)))
         return 0 if passed == len(combined) else 3
 
-    if argv and argv[0] == '--report':
-        print('评测集版本：%s' % d['dataset_version'])
-        print('用例总数：%d（正例 %d / 负例 %d / 边界 %d）' % (
-            len(d['cases']),
-            sum(1 for c in d['cases'] if c['type'] == '正例'),
-            sum(1 for c in d['cases'] if c['type'] == '负例'),
-            sum(1 for c in d['cases'] if c['type'] == '边界')))
+    if argv and argv[0] == "--report":
+        print("dataset version: %s" % d["dataset_version"])
+        print("cases: %d (positive %d / negative %d / boundary %d)" % (
+            len(d["cases"]),
+            sum(1 for c in d["cases"] if c["type"] == "positive"),
+            sum(1 for c in d["cases"] if c["type"] == "negative"),
+            sum(1 for c in d["cases"] if c["type"] == "boundary")))
         for name, ok, detail in res:
-            print('[%s] %s：%s' % ('PASS' if ok else 'FAIL', name, detail))
+            print("[%s] %s: %s" % ("PASS" if ok else "FAIL", name, detail))
         passed = sum(1 for _, ok, _ in res if ok)
-        print('-- 结构自检 %d/%d 通过' % (passed, len(res)))
-        print('说明：该通过率为评测集结构与评分卡自检结果，不等同专家行为通过率；平台真实评测未在本地执行。')
+        print("-- structure self-check %d/%d passed" % (passed, len(res)))
+        print("Note: this pass count is a structure and scorecard check, not an "
+              "agent behaviour pass rate; a real platform eval was not run locally.")
         return 0 if passed == len(res) else 3
 
     print(__doc__)
     return 1
 
 
-if __name__ == '__main__':
+def _veto_score_check(value):
+    """Helper: veto threshold is 50 inclusive."""
+    return value <= 50
+
+
+if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))

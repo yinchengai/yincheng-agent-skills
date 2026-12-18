@@ -1,28 +1,27 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
+  "project": "take A repair: flat chorus and extend drift (worked example)",
+  "basis": "Layer triage per triage reference; Style text and timestamps supplied by the user",
   "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+    "Layer classified: 1:05 chorus is prompt layer, no pre-chorus and no vocal trait",
+    "Layer classified: 1:30 voice change is extension layer, Style was not re-pasted",
+    "Round 1 changes one variable only: add breathy female vocal",
+    "Two versions given: conservative slot fix and aggressive hook-first restructure",
+    "Stitch rule recorded: cut on the bar line, 30 to 80 ms crossfade"
   ],
   "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
+    "Style text verbatim: dreamy synth-pop, mellow, soft synth pads, gentle drums, 96 BPM",
+    "Lyrics tags: Verse 1 / Chorus / Verse 2, no pre-chorus",
+    "Defect timestamps: 1:05 and 1:30"
   ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "conclusion": "Re-paste the full Style on every extend first, then add a pre-chorus; re-check after two rounds",
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "The 1:30 change begins exactly at the extend boundary the user reported",
+    "Target length 60 s, so a pre-chorus fits without cutting the bridge"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "Triage and evidence table",
+    "Extension plan with re-pasted Style",
+    "Two fix versions with costs",
+    "Version-picking scores and kept control take"
   ]
 }

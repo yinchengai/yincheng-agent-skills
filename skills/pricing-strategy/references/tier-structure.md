@@ -1,72 +1,35 @@
-# 档位结构与价格呈现
+# Tier Structure, Anchoring and Price Points
 
-> 三档是默认答案，但档位之间必须有客户能感知的跃迁。改编自 coreyhaines31/marketingskills（MIT License, Copyright (c) 2025 Corey Haines）。
+## Evidence
 
-## 要看什么
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| Tier structure rulebook | v1.0.2 | 银橙AI | 2026-12-18 | Tier count, feature fences, anchoring, annual design | Verified (package internal) | 2026-12-18 |
+| pricing-models.md, price-testing-and-willingness-to-pay.md, billing-metrics-and-packaging-rules.md in this skill | v1.1 | 银橙AI | 2026-12-18 | Models, price testing, billing rules | Verified (package internal) | 2026-12-18 |
+| Tier fixture | package example | 银橙AI | 2026-12-18 | Three-tier SaaS ladder | Illustrative fixture | 2026-12-18 |
 
-先看档数，再看每档的目标客户，最后看价格怎么摆。档位是给不同客户准备的，不是给同一客户的三套价格。
+## 1. Number of tiers and roles
 
-## 怎么做
+For self-serve, use three public tiers: **entry/free** (low friction, proves value), **recommended middle** (best value for the core buyer, visually marked), and **top** (anchors value, serves teams needing scale or governance). Add an enterprise tier only when sales and support capacity exist. Each tier needs a named buyer and a one-sentence reason to move up; if two tiers have the same buyer, merge them. Avoid more than four public tiers; choice overload lowers conversion.
 
-### 档位数量
+## 2. Feature fences and anchoring
 
-| 档数 | 适用 | 风险 |
-|---|---|---|
-| 两档 | 客户类型单一、决策简单 | 无锚定，难向上引导 |
-| 三档 | 大多数产品的默认选择 | 中间档容易设计平庸 |
-| 四档 | 客户分层明显、有企业需求 | 选择困难，页面对比表过长 |
+Fence by dimensions that change with customer maturity: usage limits, history/retention window, collaborations or seats, governance (SSO, audit, roles), support level, security/compliance. Do not put basic usability or security in the top tier only. The recommended tier should be the one most core buyers choose, with the most commonly needed limits comfortably above their use. Anchor with the top tier shown at normal price; do not put a fake "was" price or countdown timer. Price points end in 9 or round numbers depending on brand and market; keep the ladder logical (for example $9 / $29 / $99 or $10 / $30 / $100), not arbitrary steps.
 
-### 功能分配
+## 3. Annual plans and presentation
 
-| 档位角色 | 功能策略 | 目标 |
-|---|---|---|
-| 入门档 | 保留核心价值，限制额度与高级功能 | 降低门槛并筛出真实需求 |
-| 推荐档 | 覆盖目标客户九成场景，价格可接受 | 成为默认选择 |
-| 高档 | 加团队、权限、服务与定制 | 做锚并承接高价值客户 |
+Annual billing usually offers 15-20% off 12 monthly payments, paid upfront, improving cash flow and reducing churn. Show monthly-equivalent price and annual total clearly; state whether unused time is refundable. Default the toggle to monthly unless the business wants to push annual (then test it as an experiment with checkout abandonment guardrail). Display per-seat price with billing unit ("per user / month, billed annually"). Localize currency only where payment and legal infrastructure support it.
 
-原则：功能沿「单人用到团队用、少量到大量、自助到有人服务」三条线递进。
+## Worked Example
 
-### 锚定与推荐
+Three tiers: Starter $9/month (1 workspace, 5 projects, 30-day history), Pro $29/month (unlimited projects, 1-year history, integrations, email support; marked "Most popular"), Team $99/month (5 seats included, SSO, audit log, priority support, 2-year history). Annual: Pro $290/year (16.7% off $348), Team $990/year (16.7% off $1,188). At 100 self-serve buyers with 60% Pro, 25% Starter, 15% Team, monthly ARPU = 0.25 x 9 + 0.60 x 29 + 0.15 x 99 = $33.70. If annual mix reaches 40% of paid buyers, cash collected upfront rises while monthly recognized revenue is unchanged; churn assumption for annual should be separately tracked.
 
-1. 高价档放在最右或最显眼处做锚。
-2. 推荐档标注「最常选」并给视觉突出。
-3. 价格按月展示，年付在旁边标出节省额。
-4. 档位名称用客户身份（个人、团队、企业），不用金银铜。
+## Common Misjudgments
 
-### 价格点
-
-| 做法 | 适用 | 注意 |
-|---|---|---|
-| 整数 | 高客单、B 端、信任型产品 | 显得专业 |
-| 尾数九 | 低客单、冲动决策 | 显得便宜，B 端慎用 |
-| 按席位 | 团队协作产品 | 明确席位定义 |
-| 按用量档 | 成本随量变化 | 给用量估算器 |
-
-### 年付与升级
-
-| 项 | 判据 |
-|---|---|
-| 年付折扣 | 常见两成左右，等价于送两个多月 |
-| 试用期 | 七到十四天，与产品价值显现周期匹配 |
-| 升级路径 | 任意档可随时升级，按剩余周期折算 |
-| 降级路径 | 允许降级但保留数据，避免用降级惩罚留客 |
-
-## 硬约束
-
-1. 推荐档只能有一个。
-2. 档间差异必须是功能或额度，不得只改名称。
-3. 高档必须给出明确的服务或权限跃迁，不得只是「更多」。
-4. 价格展示必须含计费周期与是否自动续费。
-5. 年付折扣必须写明等价节省额。
-6. 升级与降级路径都要写，不得只写升级。
-
-## 自检清单
-
-- 档数与客户分层匹配
-- 每档有明确目标客户
-- 功能沿三条线递进
-- 推荐档唯一且有视觉突出
-- 高价档起到锚定作用
-- 价格点选择有理由
-- 年付折扣与节省额明确
-- 升降级路径与数据保留规则已写
+1. Offering five public tiers to cover every segment. Choice overload and fuzzy differentiation reduce conversion; use 3 public tiers and a contact-sales path for edge cases.
+2. Fencing on features that are cheap to deliver and valuable to everyone. That creates resentment; fence on usage, governance, support or scale.
+3. Marking every tier "Most popular". The anchor loses meaning; highlight one tier only and support the choice with proof or a recommender.
+4. Making the annual discount 40-50% to boost cash. It anchors monthly as overpriced and damages renewal pricing; stay near 15-20% unless there is a clear cost-to-serve difference.
+5. Hiding annual total or auto-renewal terms. Unexpected charges create refunds and chargebacks; show total, renewal date and cancellation path clearly.
+6. Using fake original prices or countdowns. Illegal in many markets and corrosive to trust; use real list prices only.
+7. Letting enterprise "contact us" become a black hole. Publish a response-time expectation and a clear qualification path; silent forms lose deals.

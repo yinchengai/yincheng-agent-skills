@@ -1,165 +1,45 @@
-# 页面型谱 · 九类页面的区块序列
+# Page Archetypes and Block Sequences
 
-本手册是 `page-design` 技能的判据库。九类页型各有稳定的区块序列，偏离序列要有理由，且理由要能写成一句话。
+## Evidence
 
-通用读法：`栅格` 列的 `7-5` 表示 12 列栅格下左侧 7 列、右侧 5 列；`4-4-4` 表示三等分；`12` 表示整行。
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| Page archetype rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Nine page types, block order, mobile reflow | Verified (package internal) | 2026-12-18 |
+| 02-wireframe-and-grid-rules.md, 03-message-and-cta-hierarchy.md, 04-mobile-reflow-rules.md in this skill | v1.1 | 银橙AI | 2026-12-18 | Grid, message hierarchy, mobile reflow | Verified (package internal) | 2026-12-18 |
+| Archetype fixture | package example | 银橙AI | 2026-12-18 | Pricing page and mobile order | Illustrative fixture | 2026-12-18 |
 
-## 一、首页（home）
+## 1. Nine page archetypes
 
-**目标**：30 秒内说清做什么，并引导一个动作。
+| Page type | Required blocks in order | Primary goal | Mobile reflow |
+|---|---|---|---|
+| Home | Hero (outcome + CTA) -> proof -> problem/use cases -> how it works -> features/outcomes -> testimonial -> pricing preview -> final CTA | Route visitors to the right next step | Hero text first, CTA before media; sections stack; proof stays near hero |
+| Landing | Hero matched to campaign -> proof -> problem/agitation -> solution steps -> benefits -> objections/FAQ -> offer -> final CTA | One conversion action | One column; CTA repeated after proof; sticky CTA optional |
+| List | Intro/heading -> filters -> item cards -> pagination/load more -> related links | Help users scan and select | Filters in drawer; cards one column; preserve scroll position |
+| Detail | Breadcrumb -> title + key facts -> media -> description/specs -> proof/reviews -> related -> CTA | Answer whether this item fits the need | Key facts above fold, CTA reachable, specs as accordion if long |
+| Pricing | Headline + billing toggle -> plan cards -> feature comparison -> FAQ -> guarantee/CTA | Help buyer choose a plan | Plan cards stacked with recommended first or clear labels; comparison in scrollable region |
+| About | Mission/positioning -> story -> team -> credentials/proof -> CTA | Build trust | Story before team photos; credentials high |
+| Contact | Expectation + form -> direct contact/channels -> location/service area -> response-time promise | Reduce uncertainty and collect valid route | Form first; tap-friendly channels; no dead map overlay |
+| Article | Title/meta -> summary/answer -> body sections -> examples -> author/reviewer -> related -> CTA | Satisfy informational intent and next step | Readable line length, TOC optional, related links not noise |
+| Error | Clear error statement -> likely causes -> recovery actions -> search/popular links | Recover user in one click | Buttons full width; search near top |
 
-| 序 | 区块 | 回答的疑问 | 栅格 | 焦点 | 移动端 |
-|---|---|---|---|---|---|
-| 1 | 首屏价值主张 | 你们是做什么的、凭什么 | 7-5 | 主标题 | 图文改上下，CTA 紧跟副标题 |
-| 2 | 三项核心能力 | 具体能解决什么 | 4-4-4 | 三个图标 + 短语 | 三列变单列，卡片式 |
-| 3 | 产品/服务示意 | 实际长什么样 | 12 | 产品截图 | 保持全宽，缩略后可点开 |
-| 4 | 客户或案例证据 | 有谁用过、效果如何 | 6-6 或 3 卡 | 客户名 + 一个数字 | 横向滑动卡片 |
-| 5 | 流程或工作方式 | 合作起来麻烦吗 | 3 步 / 4 步 | 步骤编号 | 竖向时间线 |
-| 6 | 信任背书 | 凭什么信你 | 4-4-4 | 资质 / 数据 | 两列网格 |
-| 7 | 转化收口 | 下一步做什么 | 12 居中 | CTA | CTA 全宽 + 一句低门槛话 |
-| 8 | 页脚 | 怎么联系、还有什么 | 4 栏 | 联系方式 | 折叠手风琴 |
+## 2. Layout rules per block
 
-**反例**：首屏放四个并排卖点；第 3 块放一段 300 字公司简介；第 5 块是「企业文化」；页面一共 12 块。
+Every block needs a job and one dominant element. A hero has one headline, one subhead and one primary CTA; a pricing table must state billing unit and total cost; a detail page must place price/availability and CTA where they are visible without hunting. Avoid stacking two full-width card grids back to back with no visual break; use section spacing, alignment or a text band to separate. Mobile order must be decided at wireframe stage, not by CSS order on a desktop layout.
 
-**验收**：首屏可见主 CTA；区块数 6–8；每块只回答上表里的那一问。
+## 3. Cross-page consistency
 
-## 二、落地页（landing）
+Across a site, reuse the same header, footer, typography scale, card radius, button hierarchy and section spacing. The primary CTA wording should be consistent for the same action. Navigation highlights the current section. Error and empty states use the same layout language as content pages. Any deviation from the system (a full-bleed campaign band, a custom pricing table) needs a comment with rationale.
 
-**目标**：单一转化，不承担导航职责。
+## Worked Example
 
-| 序 | 区块 | 回答的疑问 | 栅格 | 焦点 | 移动端 |
-|---|---|---|---|---|---|
-| 1 | 转化首屏 | 这是什么、对我有什么用 | 6-6 | 主张 + 表单/按钮 | 表单前置到首屏 |
-| 2 | 痛点或场景 | 说的就是我吗 | 12 或 2 列 | 一句痛点原话 | 单列短段 |
-| 3 | 方案与价值 | 怎么解决的 | 6-6 | 对比图或流程图 | 上下排列 |
-| 4 | 证据 | 有谁验证过 | 3 卡 | 客户 logo 或数据 | 横滑 |
-| 5 | 常见异议 | 我还在犹豫什么 | 12 手风琴 | 问答标题 | 默认收起 |
-| 6 | 二次转化 | 再来一次 | 12 居中 | CTA + 表单 | 吸底按钮 |
+Pricing page for a SaaS with three plans. Desktop sequence: headline and monthly/annual toggle, three plan cards with Pro marked "Most popular", comparison table (8 rows), FAQ (6 questions), guarantee band and CTA. Grid: 12 columns, each card 4 columns, 24 px gutter, 1200 px container. Hero padding 96 px desktop, 64 px mobile. Mobile at 375 px: toggle above cards; cards stack full width; comparison table becomes three grouped per-plan cards or a horizontal comparison with visible scroll hint; CTA appears after plan cards and again after FAQ; footer below. User test with 5 prospects: 5/5 find the plan with SSO; 4/5 understand annual discount; one confusion about per-seat billing adds a "per user/month, billed annually" line under each price.
 
-**反例**：顶部保留完整导航（把流量放走）；CTA 只在页脚出现；放三个不同优惠。
+## Common Misjudgments
 
-**验收**：全页主 CTA 出现 2–3 次且文案一致；导航收敛为 Logo + 一个按钮；表单字段 ≤ 4 个。
-
-## 三、列表页（list）
-
-**目标**：让人快速找到目标项，并能判断该点哪个。
-
-| 序 | 区块 | 回答的疑问 | 栅格 | 焦点 | 移动端 |
-|---|---|---|---|---|---|
-| 1 | 页头 | 这里是哪一类内容 | 12 | 标题 + 一句说明 | 标题左对齐 |
-| 2 | 分类与筛选 | 怎么缩小范围 | 12 | 筛选条 | 折叠为「筛选」按钮 + 抽屉 |
-| 3 | 列表主体 | 有哪些、哪个适合我 | 3 列 / 2 列 | 缩略图 + 标题 | 单列卡片 |
-| 4 | 分页或加载更多 | 还有吗 | 12 居中 | 页码 | 「加载更多」按钮 |
-| 5 | 空状态 | 没结果怎么办 | 12 居中 | 说明 + 重置按钮 | 同桌面 |
-
-**反例**：列表项只有标题没有摘要；筛选条件 15 个平铺；没有空状态设计。
-
-**验收**：每个列表项含「标题 + 一句摘要 + 时间或价格 + 缩略图」四要素中的至少三项；筛选条件 ≤ 6 个且可清除；空状态有出路。
-
-## 四、详情页（detail）
-
-**目标**：说清一个对象（商品、服务、案例、项目）并促成下一步。
-
-| 序 | 区块 | 回答的疑问 | 栅格 | 焦点 | 移动端 |
-|---|---|---|---|---|---|
-| 1 | 主体信息区 | 这是什么、多少钱 | 7-5 | 主图 + 标题 + 价格 | 图上文下，价格与 CTA 紧跟 |
-| 2 | 关键参数 | 规格是否匹配需求 | 12 表 / 2 列 | 参数表 | 表格改「标签-值」卡片 |
-| 3 | 详情描述 | 细节怎么样 | 8-4 或 12 | 图文混排 | 单列长文 |
-| 4 | 证据与评价 | 别人用得好吗 | 6-6 | 评价原文 | 横滑 |
-| 5 | 关联推荐 | 还有别的选择吗 | 3 卡 | 缩略图 | 横滑 |
-| 6 | 行动区 | 现在怎么买/约 | 12 吸底 | 主按钮 | 吸底固定条 |
-
-**反例**：价格藏在第 5 屏；参数用一张模糊截图；详情页没有购买或咨询入口。
-
-**验收**：价格与主 CTA 在首屏或第二屏可见；参数表可被扫读；移动端有吸底行动条。
-
-## 五、定价页（price-page）
-
-**目标**：让人自己完成档位判断。
-
-| 序 | 区块 | 回答的疑问 | 栅格 | 焦点 | 移动端 |
-|---|---|---|---|---|---|
-| 1 | 页头 | 有哪些档 | 12 | 标题 + 计费周期切换 | 切换器保留 |
-| 2 | 三档卡 | 每档给什么 | 4-4-4 | 推荐档高亮 | 单列，推荐档置顶 |
-| 3 | 功能对比表 | 差别在哪 | 12 | 差异行加粗 | 表格改按档分卡 |
-| 4 | 常见问题 | 有坑吗 | 12 手风琴 | 问题标题 | 收起 |
-| 5 | 兜底 CTA | 都不合适怎么办 | 12 居中 | 联系入口 | 全宽按钮 |
-
-**反例**：只有「联系我们获取报价」；四档以上且无推荐；对比表 30 行不分层。
-
-**验收**：至少有一个明确价格或价格区间；推荐档有视觉高亮与一句「适合谁」；对比表差异行不超过 12 行。
-
-## 六、关于页（about）
-
-**目标**：回答「你们是谁、靠不靠谱」。
-
-| 序 | 区块 | 回答的疑问 | 栅格 | 焦点 | 移动端 |
-|---|---|---|---|---|---|
-| 1 | 身份首屏 | 你们是谁 | 7-5 | 一句话定位 + 团队照 | 图上文下 |
-| 2 | 事实与数字 | 做了多久、做了多少 | 4-4-4 | 三个数字 | 三列变单行滚动 |
-| 3 | 团队或创始人 | 谁在做 | 3-4 人卡 | 人像 + 一句职责 | 两列网格 |
-| 4 | 历程或资质 | 走过什么路 | 12 时间线 | 关键节点 | 竖向时间线 |
-| 5 | 加入或联系 | 想合作怎么办 | 12 居中 | 两个入口 | 全宽 |
-
-**反例**：通篇「我们秉持匠心、追求卓越」；团队页放 20 张无说明的头像；「领导致辞」占一屏。
-
-**验收**：至少 3 个可核对的事实（成立年份、服务客户数、项目数）；每个人有姓名与职责；形容词句不超过总字数 20%。
-
-## 七、联系页（contact）
-
-**目标**：把联系门槛降到最低。
-
-| 序 | 区块 | 回答的疑问 | 栅格 | 焦点 | 移动端 |
-|---|---|---|---|---|---|
-| 1 | 页头 | 怎么找到你们 | 12 | 标题 + 一句响应承诺 | 同桌面 |
-| 2 | 表单 | 我要说什么 | 7-5 | 表单 | 表单在前，信息在后 |
-| 3 | 联系方式 | 还有别的渠道吗 | 5 | 邮箱 / 电话 / 地址 | 可点击拨号与邮件 |
-| 4 | 地图或到访说明 | 怎么走 | 12 | 地图 | 高度压缩，可点开 |
-
-**反例**：只有一张地图；表单 12 个字段；邮箱写成图片；没有响应时效说明。
-
-**验收**：表单字段 ≤ 5 个（姓名、联系方式、需求、可选留言）；写明「多久回复」；邮箱与电话可点击。
-
-## 八、内容页（article）
-
-**目标**：让人读完，且读得下去。
-
-| 序 | 区块 | 回答的疑问 | 栅格 | 焦点 | 移动端 |
-|---|---|---|---|---|---|
-| 1 | 标题区 | 这篇讲什么 | 8 居中 | 标题 + 作者 + 时间 | 同桌面 |
-| 2 | 正文 | 具体内容 | 7 居中 | 段落与图 | 单列，字号不小于 15px |
-| 3 | 目录或要点 | 有多长、讲几块 | 3 侧栏（桌面） | 目录 | 折叠为「目录」按钮 |
-| 4 | 作者或相关 | 还有别的吗 | 12 | 相关文章 3 条 | 单列 |
-| 5 | 订阅或转化 | 想继续看怎么办 | 12 | 订阅框 | 全宽 |
-
-**反例**：正文行宽占满 1920 屏；段间插 3 个广告位；小标题层级混乱。
-
-**验收**：正文容器 ≤ 720px；行宽 30–40 个中文字；小标题层级不超过 3 级；图有说明文字。
-
-## 九、异常页（error）
-
-**目标**：解释发生了什么，给一条出路。
-
-| 序 | 区块 | 回答的疑问 | 栅格 | 焦点 | 移动端 |
-|---|---|---|---|---|---|
-| 1 | 说明区 | 出了什么事 | 12 居中 | 一句话 + 状态码 | 同桌面 |
-| 2 | 出路 | 我该去哪 | 12 居中 | 2 个按钮（返回首页 / 搜索） | 按钮全宽 |
-
-**反例**：只有「404 Not Found」；自动跳转回首页把用户搞晕；没有搜索或导航。
-
-**验收**：有一个人话解释；提供至少两条出路；不自动跳转。
-
-## 十、跨页一致性检查
-
-同一站点里，以下项必须跨页一致，否则视觉上会显得「像两个网站」：
-
-| 项 | 判据 |
-|---|---|
-| 首屏结构 | 标题区位置、边距、字号档位一致 |
-| 区块间距 | 全站只用两种垂直间距值 |
-| 卡片样式 | 圆角、内边距、阴影三件套统一 |
-| 按钮样式 | 主/次/文字三档全站统一，不出现第四种 |
-| 图标风格 | 线性或面性只用一种，线宽一致 |
-| 图片比例 | 同一用途的图片比例固定（如案例图统一 4:3） |
-| 页脚 | 结构与内容完全一致 |
-| 面包屑 | 有则全站有，不出现只在部分页面 |
+1. Using the same block sequence for every page type. A pricing page and an article need different structures; the archetype guides the blocks.
+2. Putting a carousel or video at the top of a landing page. It delays the value proposition and hides the CTA; the hero must communicate without interaction.
+3. Letting the pricing table overflow on mobile without a plan. Horizontal page scroll breaks the layout; use stacked cards or a contained scroll region.
+4. Treating the footer as a link dump. Group links by user task and keep legal/contact reachable; an overloaded footer competes with the main CTA.
+5. Hiding pricing behind "contact us" on a self-serve page. Buyers who cannot estimate cost leave; show the tier range or starting price.
+6. Changing CTA labels from page to page for the same action. Inconsistent labels make visitors wonder whether they lead to different outcomes.
+7. Ignoring error and empty states until launch. They are pages too; users hit 404, no-results and permission errors and need a way back.

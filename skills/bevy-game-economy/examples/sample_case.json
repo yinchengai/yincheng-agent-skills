@@ -1,28 +1,44 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
+  "project": "lantern-keeper economy model",
+  "basis": "Design v0.4; economy-model and launch references v1.0.1; figures are illustrative",
   "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+    "At most three currency layers defined",
+    "Every currency has a faucet, sink and stock target",
+    "Pacing checked against daily income",
+    "Release structure and launch arithmetic recorded"
   ],
   "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
+    "Coins: 1,020 per day faucet, 2,850 cumulative early sinks, day-7 median stock 2,100",
+    "Launch model: $14.99, 12% assumed 14-day wishlist conversion, 10,000 wishlists"
   ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "conclusion": "Proceed with paid-plus-demo at $14.99; re-check shard sink after telemetry from the first playtest",
+  "currencies": [
+    {
+      "name": "coins",
+      "faucet_per_day": 1020,
+      "sink_total": 2850,
+      "target_stock": 2100
+    },
+    {
+      "name": "shards",
+      "faucet_per_day": 0.8,
+      "sink_total": 40,
+      "target_stock": 6
+    }
+  ],
+  "launch_model": {
+    "price_usd": 14.99,
+    "wishlist_conversion_pct": 12,
+    "duration_weeks": 2
+  },
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "Coin income assumes six 2-minute matches per day",
+    "Wishlist conversion is a planning assumption, not observed data"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "Three economy tables",
+    "Pacing calculation",
+    "Release structure note",
+    "Launch arithmetic sheet"
   ]
 }

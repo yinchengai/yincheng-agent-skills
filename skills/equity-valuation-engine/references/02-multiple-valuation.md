@@ -1,46 +1,35 @@
-# 可比倍数与估值定价
+# Comparable Multiples and Valuation Pricing
 
-## 一、可比公司筛选
+## Evidence
 
-选可比对象本身是分析动作，不是随手抓几家：
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| Multiple valuation rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Peer selection, multiple range, cross-check, output | Verified (package internal) | 2026-12-18 |
+| 01-input-and-forecast.md, 03-sensitivity-and-range.md, 04-dcf-and-cap-table-bridge.md in this skill | v1.1 | 银橙AI | 2026-12-18 | Inputs, range, DCF bridge | Verified (package internal) | 2026-12-18 |
+| Peer fixture | package example | 银橙AI | 2026-12-18 | Five-company peer set, EV/EBITDA median | Illustrative fixture | 2026-12-18 |
 
-1. **同行业**：主营业务重叠（设备对设备、耗材对耗材、连锁对连锁）。
-2. **同商业模式**：直销与经销、自有品牌与代工不要混。
-3. **规模可比**：市值差距过大时，倍数参考价值下降，需在报告中说明。
-4. **剔除亏损**：PE 为负或无意义的公司不参与中位数计算，单列说明。
-5. **剔除极端值**：超过 100 倍多为利润下滑推高，作异常值处理并注明。
+## 1. Peer set selection
 
-## 二、PE 中位数与分位
+Choose 4-8 comparables on business model, customer type, size, growth, geography and margin profile. Document why each peer is in and why near-matches were excluded. A peer with a different business model (for example a marketplace vs a software licence vendor) needs a discount or exclusion; "same sector" alone is not enough. Use the same date for all market prices and the same fiscal period for metrics; lagged peers distort medians.
 
-- 把有效可比公司的 PE 排序，取中位数作为基准。
-- 同时给出 25 分位与 75 分位，用于判断区间宽窄。
-- 亏损、异常值不进入计算，但在表格中保留并标注，读者可自行判断。
+## 2. Choosing the multiple
 
-## 三、定适用倍数区间
+Match the multiple to the metric: EV/EBITDA for capital-structure-neutral operating businesses; EV/Revenue for high-growth or loss-making companies; P/E for mature financials or when the capital structure is simple; EV/EBIT when D&A differs sharply across peers. Compute median and quartiles; the median is the base anchor, the 25th-75th interquartile range is the starting value range. Growth-adjusted multiples (for example EV/EBITDA divided by growth) help compare peers with different growth. Do not use a mean alone when one outlier skews it.
 
-在可比中位基础上做两步调整，每一步都要写理由：
+## 3. Apply and cross-check
 
-| 调整方向 | 触发条件 | 幅度参考 |
-|---|---|---|
-| 向上溢价 | 标的目标增速显著高于可比、技术壁垒强 | 中位 × 1.2—1.5 |
-| 向下折价 | 未上市、规模小、流动性差、利润待审计 | 中位 × 0.5—0.8 |
-| 维持中位 | 成长性与可比接近、无显著折价因素 | 中位 × 1.0 |
+Apply the selected multiple to normalized forward metric: use next-twelve-month or forward-year EBITDA, consistently across peers and target. State whether the target deserves a premium or discount for growth, margin, size or risk, and quantify it with reason. Cross-check with a second multiple (for example P/S vs EV/EBITDA) and with the DCF range; if the results diverge by more than 20%, explain why before choosing the point.
 
-示例逻辑：可比中位约 18 倍，行业龙头约 26.7 倍，标的为高成长设备公司，取 23—27 倍（介于中位与龙头之间），须说明为何高于中位、又为何不取龙头倍数。
+## Worked Example
 
-## 四、PS 交叉验证
+Five peers for a B2B software company: EV/EBITDA multiples 11.0x, 12.5x, 14.0x, 16.0x, 19.0x; median 14.0x, Q1 12.5x, Q3 16.0x. Target FY2027 EBITDA 30.0; implied EV range 375.0-480.0, midpoint EV 420.0. EV/Revenue check: peers median 3.2x, target revenue 140.0 gives EV 448.0, inside range. Target growth 15% is below peer median 18% and margin is 2 pp lower, so the multiple is positioned at 13.5x-15.0x rather than the upper quartile. If P/E-based cross-check after debt adjustment implies a value outside 375-480, review assumptions before publishing.
 
-利润口径不稳定或净利率偏低时，用市销率做交叉验证：
+## Common Misjudgments
 
-- 估值 = 预测年收入 × 适用 PS。
-- 可比 PS 中位与设备类高 PS 公司（如 PS 7—8 倍）作参照。
-- PE 与 PS 两个区间若重叠，结论更稳；若背离，说明原因并以更适用的一方为准。
-
-## 五、输出格式
-
-交付给报告环节时，至少给到：
-
-1. 可比公司表（名称、市场、主营、市值、PE）。
-2. PE 中位数与分位值。
-3. 适用倍数区间及理由。
-4. PE 与 PS 两个口径的估值区间对比。
+1. Picking peers by sector label only. A bank, a SaaS company and an ad agency are all "technology" in some taxonomies; business model differences dominate multiples.
+2. Comparing EBITDA from different periods. LTM for peers and FY2027 for the target cannot be compared; align periods or label the mismatch.
+3. Using the mean of a small peer set. One distressed or high-growth outlier pulls the mean; median and quartiles are more robust.
+4. Applying an EV/EBITDA multiple without adjusting for leases, one-off items or definition. EBITDA definitions differ across companies; normalize before comparing.
+5. Skipping the cross-check. A single multiple can look precise while contradicting cash-flow economics; test with a second multiple and DCF.
+6. Adding a "control premium" by habit. Control premiums and marketability discounts must be supported by transaction evidence and deal context, not applied by default.
+7. Hiding the peer table. Show each peer's multiple, period, and why included; an unexplained number cannot be defended in review.

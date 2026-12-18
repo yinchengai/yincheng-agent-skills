@@ -1,78 +1,45 @@
-# 分页面实验清单
+# Experiment Ideas by Page Type
 
-> 按页面类型挑测试点，每个测试点配一句可证伪假设。改编自 coreyhaines31/marketingskills（MIT License, Copyright (c) 2025 Corey Haines）。
+## Evidence
 
-## 要看什么
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| Experiment library | v1.0.1 | 银橙AI | 2026-12-18 | Page-type test hypotheses and priority rules | Verified (package internal) | 2026-12-18 |
+| sample-size-and-stopping.md and result-interpretation-and-rollout.md in this skill | v1.0.2 | 银橙AI | 2026-12-18 | Power, duration, stopping, interpretation | Verified (package internal) | 2026-12-18 |
+| Experiment card fixture | package example | 银橙AI | 2026-12-18 | Pricing-page test selection | Illustrative fixture | 2026-12-18 |
 
-先定页面类型，再定这一页的主指标。同一测试点在首页与落地页上的假设不同，不要跨页套用。
+## 1. Start from the observed friction
 
-## 怎么做
+An experiment begins with a measured drop or a repeated user complaint, not with "let us test green buttons". For each page type, inspect the relevant friction first:
 
-### 首页
+| Page type | Friction to inspect | Candidate change |
+|---|---|---|
+| Homepage | Bounce before scroll, unclear value proposition, competing primary actions | Rewrite hero around one audience and one outcome; reduce primary CTAs to one |
+| Pricing | Plan comparison confusion, unanswered billing questions, missing price range | Add a usage-based plan recommender; make annual/monthly total cost explicit |
+| Landing page | Ad-to-page message mismatch, long form above the fold, weak proof | Match headline to ad group; move form below proof; reduce fields |
+| Demo or booking | No-show rate, time-zone confusion, too many qualification questions | Show local time by default; delay qualification fields until after slot selection |
+| Feature or resource page | Low scroll depth, absent next step, unclear who the feature is for | Add one job-based use case; place one contextual CTA after proof |
 
-| 测试点 | 假设方向 |
-|---|---|
-| 标题具体化 | 具体结果比抽象承诺提升首屏停留 |
-| 副标题补位 | 补一句「怎么做到」提升往下滚动率 |
-| 首屏 CTA | 首屏放主 CTA 比只放导航链接提升点击 |
-| 主视觉形式 | 产品截图或动图比插画提升理解速度 |
-| 社会证明位置 | 客户名与数字上移到首屏提升信任 |
-| 区块顺序 | 把收益区块提到功能区块前提升滚动深度 |
+## 2. Hypothesis sentence and single variable
 
-### 定价页
+Write the hypothesis in one sentence: `Because <observed friction>, changing <one variable> for <audience> will raise <primary metric> by <MDE> without harming <guardrail>.` The variable must be a single change category (message, layout, form length, proof, offer); changing copy, layout and price at once makes the result unattributable. Prioritize ideas by expected impact times confidence divided by effort; keep the scoring table in the experiment log.
 
-| 测试点 | 假设方向 |
-|---|---|
-| 档位数量 | 三档比四档降低选择困难 |
-| 推荐档标记 | 标注「最常选」提升该档选择率 |
-| 年付月付呈现 | 年付显示月均价与节省额提升年付比例 |
-| 功能对比表 | 折叠式对比比大表格提升阅读完成率 |
-| 常见问题位置 | 定价按钮上方放三条高频问题降低犹豫 |
-| 价格点尾数 | 整数价与尾数九的价格在信任型产品上差异 |
-| 企业档入口 | 展示企业档比只写联系我们提升留资质量 |
+## 3. Hard constraints
 
-### 落地页
+- No test on a page with fewer than the required sample in the planned duration unless the result is explicitly labeled directional only.
+- No launch during a sale, outage or major campaign that changes traffic mix.
+- No changing the primary metric after launch.
+- Every test has a stop rule and a decision log, including stopped tests.
 
-| 测试点 | 假设方向 |
-|---|---|
-| 信息匹配 | 标题与投放素材用同一句话提升转化 |
-| 页面长度 | 长页比短页在复杂产品上提升转化 |
-| 表单字段数 | 字段从五个减到三个提升提交率 |
-| 单一 CTA | 去掉次级链接提升主 CTA 点击 |
-| 风险反转 | 加退款或试用保障提升提交率 |
-| 证言形式 | 带姓名职务的证言比匿名好评提升信任 |
+## Worked Example
 
-### 演示或预约页
+Pricing page friction: analytics shows 38% of visitors reach the plan table, only 9% start checkout; a 5-question survey and 6 support tickets show confusion over which plan includes client portals. Hypotheses: (A) add a 3-question usage recommender above the table; (B) rename plans from `Starter/Growth/Scale` to `Solo/Small firm/Team`; (C) show local currency automatically. Scores: A impact 4 x confidence 4 / effort 3 = 5.3; B 3 x 3 / effort 2 = 4.5; C 4 x 3 / effort 2 = 6.0, but local currency requires a billing change and legal review, so it is scheduled next quarter. Test A first with primary metric checkout starts, guardrail refund rate, baseline 9%, MDE 1.2 pp, 14-day window.
 
-| 测试点 | 假设方向 |
-|---|---|
-| 表单字段顺序 | 先问简单问题降低首屏放弃 |
-| 日历内嵌 | 页内选时段比提交后等邮件提升预约率 |
-| 提交按钮文案 | 「约 15 分钟通话」比「提交」提升点击 |
-| 提交后确认页 | 确认页给准备清单降低爽约率 |
+## Common Misjudgments
 
-### 功能页与资源页
-
-| 测试点 | 假设方向 |
-|---|---|
-| 功能到结果链条 | 每个功能后补一句结果提升理解 |
-| 案例嵌入 | 相关行业案例嵌入正文提升咨询率 |
-| 文内 CTA | 每三段插一个情境化 CTA 提升订阅率 |
-
-## 硬约束
-
-1. 每个测试点必须配一句「如果改动 X，则 Y 变化 Z，因为 W」的假设。
-2. 同一页面同一时间只跑一个测试点，避免归因污染。
-3. 跨页面测试（导航、全局 CTA）必须单独标注影响面。
-4. 测试点优先级按主指标距离收入的距离排序，越近越优先。
-5. 历史已测过的点先查记录，重复测试必须说明为什么重测。
-
-## 自检清单
-
-- 页面类型与主指标已定
-- 测试点来自对应页面分组，没有跨页套用
-- 每个测试点有可证伪假设
-- 同页同时间只有一个测试在跑
-- 跨页面测试已标注影响面
-- 优先级按距收入距离排序
-- 已查历史实验记录，重测有理由
+1. Starting with design preferences instead of friction data. Tests born from taste rarely produce a decision the team will trust.
+2. Testing a full page redesign as one variant. When it wins or loses, nobody knows which change caused it; isolate one variable or run a sequential program with smaller steps.
+3. Prioritizing only by effort. A cheap change with no evidence of impact consumes a test cycle that could have tested a stronger hypothesis.
+4. Running a page test during a flash sale. Traffic mix and buying intent change; the result does not generalize to normal weeks.
+5. Skipping the qualitative check. A funnel drop can come from a broken form or a pricing confusion; analytics says where, not why.
+6. Letting a test run until it "feels clear". Pre-commit the sample, window and stop rule before launch; otherwise the test is just watching numbers.

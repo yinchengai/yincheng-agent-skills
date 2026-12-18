@@ -1,38 +1,87 @@
-# 01 · 数据建模与迁移
+# Reference 01 · Data Modeling and Migrations
 
-## 要看什么
+## Evidence
 
-建模的起点不是表，是**业务动作**：系统里发生了哪些事、每件事记什么、事后要按什么查。从页面字段直接建表是常见错误来源——页面改版，表跟着碎。
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's data-modeling rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Business action to entity, indexes, reversible migrations, impact list | Verified (package internal) | 2026-12-18 |
+| scripts/verify_delivery.py regression suite | 12 cases | 银橙AI | 2026-12-18 | Every migration entry must carry apply and rollback | Verified (selftest 12 pass) | 2026-12-18 |
+| Relational schema and migration practice | current docs | database vendors | not re-read this session | Index ordering, online DDL, lock behaviour | Name-level only | 2026-12-18 |
 
-## 怎么做
+## 1 What to look at
 
-### 第 1 步：从业务动作到实体
+Modeling does not start with tables; it starts with **business actions**: what happens in the system, what each action records, and how it will be queried afterwards. Building tables straight from page fields is a common source of errors — when the page changes, the tables break with it.
 
-列出业务动作（下单、退款、审核），每个动作识别参与实体与关系；一个实体一句话说清「它代表什么、什么时候创建、会不会更新」。说不清的实体就是还没想清楚的实体。
+## 2 Step 1: from business action to entity
 
-### 第 2 步：索引按真实查询设计
+List the business actions (place order, refund, approve), and for each identify participating entities and relations. Each entity must be explainable in one sentence: "what it represents, when it is created, whether it updates". An entity that cannot answer is not yet thought through.
 
-索引为查询服务：先列高频查询（按什么查、排序、范围），再为它们建索引，联合索引按最左前缀排字段。不为「可能有用」预建索引——每个索引都是写入时的税。
+## 3 Step 2: indexes follow real queries
 
-### 第 3 步：迁移必须可回滚
+Indexes serve queries: first list high-frequency queries (what they filter by, sort by, range over), then build indexes for them. A composite index orders columns by leftmost prefix. Do not pre-build indexes "because they may be useful" — every index is a tax on writes.
 
-每个迁移脚本配对写「应用」与「回滚」；先在预发环境用生产规模的抽样数据演练，记录耗时与结果；大表变更评估锁表影响，必要时分批执行。迁移没演练不上生产。
+## 4 Step 3: every migration is reversible
 
-### 第 4 步：模型变更附影响面清单
+Every migration script pairs an "apply" with a "rollback". Rehearse both on staging with a production-scale sample, recording duration and result. For large-table changes, assess lock impact and batch the work when needed. A migration without rehearsal does not go to production.
 
-改表结构前列影响面：哪些查询会变慢、哪些代码引用这些字段、哪些下游同步受影响。影响面清单交架构师复核，交质量工程师补回归点。
+## 5 Step 4: model changes carry an impact list
 
-## 硬约束
+Before altering the schema, list the impact: which queries slow down, which code references the fields, which downstream sync is affected. The impact list goes to architecture review, and quality review adds regression points.
 
-1. 实体说不清「代表什么、何时创建、会不会更新」就不建表。
-2. 索引按真实高频查询建，不预建。
-3. 迁移必须可回滚且预发演练通过；大表变更分批。
-4. 模型变更必须附影响面清单。
+## 6 Hard constraints
 
-## 自检清单
+1. No table for an entity that cannot state what it represents, when it is created and whether it updates.
+2. Indexes follow real high-frequency queries; never pre-build.
+3. Migrations are reversible and rehearsed on staging; large-table changes are batched.
+4. Every model change comes with an impact list.
 
-- 每个实体能一句话说清定位
-- 索引清单对应真实查询
-- 迁移脚本带回滚与预发演练记录
-- 大表变更已评估锁表影响
-- 影响面清单已交复核
+## 7 Self-check list
+
+- Every entity can be stated in one sentence
+- The index list maps to real queries
+- Migration scripts carry rollback and rehearsal records
+- Large-table changes have a lock-impact assessment
+- The impact list has gone to review
+
+## Worked Example
+
+Order service, 2026-12-18. Business actions: place order, cancel order, refund.
+
+| Entity | What it represents | Created when | Updates? |
+|---|---|---|---|
+| orders | One customer purchase in one checkout | Checkout submit | Yes — status changes on pay, cancel, refund |
+| order_items | One line of an order | With the order | No — immutable snapshot of price and quantity |
+| order_events | One state transition of an order | Each status change | No — append-only audit trail |
+
+Queries and resulting indexes:
+
+| Query | Filter / sort | Index |
+|---|---|---|
+| Customer's recent orders | `customer_id = ?`, order by `created_at desc` | `(customer_id, created_at)` |
+| Idempotency lookup | `idempotency_key = ?` | Unique `(idempotency_key)` |
+| Ops daily sales | `status = 'paid'` and `paid_at` range | `(status, paid_at)` |
+
+Migration pair for `idempotency_key`:
+
+```
+apply:
+  ALTER TABLE orders ADD COLUMN idempotency_key VARCHAR(64) NULL;
+  CREATE UNIQUE INDEX ux_orders_idempotency_key ON orders (idempotency_key);
+rollback:
+  DROP INDEX ux_orders_idempotency_key ON orders;
+  ALTER TABLE orders DROP COLUMN idempotency_key;
+```
+
+Rehearsal on staging with 2,000,000 order rows: apply took 38 s and the table stayed readable; rollback took 12 s and the column was gone. Lock impact assessed: adding a nullable column and building the index did not block writes on the staging configuration; batched in 2 passes for production.
+
+Impact list handed to review: idempotency lookup adds one unique index on a table written about 20 times per minute; no existing query slows down by estimate; the order export job selects explicit columns and is unaffected; the reporting sync selects explicit columns and needs no change.
+
+## Common Misjudgments
+
+1. Building tables by copying page fields: a page redesign forces a schema redesign. List business actions and entities first, then derive fields from what each action records.
+2. Pre-building indexes "just in case": every extra index slows writes and is rarely used. Tie each index to a named high-frequency query; delete indexes with no query owner.
+3. Creating a composite index in the wrong column order: equality columns first, then the range or sort column. Check against the actual query pattern and the leftmost-prefix rule.
+4. Writing only an apply script and calling rollback "easy to add later": at 2 a.m. during an incident it is not. Write and rehearse the rollback pair with the apply script.
+5. Adding a column to a huge table without checking locks: the migration blocks traffic at deploy. Assess lock impact on a production-scale copy and batch when required.
+6. Letting an entity answer "what is it" vaguely (a "record" table holding several kinds): queries and constraints become guesswork. Split into entities that each have one sentence and one lifecycle.
+7. Skipping the impact list because "only a column was added": downstream sync jobs and explicit-column selects are the usual casualties. List them and pass the list to review.

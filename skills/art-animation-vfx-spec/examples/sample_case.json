@@ -1,28 +1,63 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
+  "project": "hero combat animation and VFX spec",
+  "basis": "30 fps action mobile; animation/vfx rulebook v1.0.1",
   "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+    "Action phases listed with frame ranges",
+    "Frame events placed on exact frames",
+    "Sprite pivot and padding checked",
+    "VFX tiers within particle ceilings"
   ],
   "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
+    "Attack A frames 0-20, events hit_open at 7 and hit_close at 10",
+    "Hit spark S: 24 particles, 1 draw call, 0.25 s; Ultimate A: 92 particles, 2 draw calls, 1.1 s"
   ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "conclusion": "Approve animation table and VFX tiers; reduce ultimate coverage before device test",
+  "animations": [
+    {
+      "name": "attack_a",
+      "fps": 30,
+      "frames": 21,
+      "loop": false,
+      "events": [
+        "anim_start",
+        "hit_open",
+        "hit_close",
+        "anim_end"
+      ]
+    },
+    {
+      "name": "run",
+      "fps": 30,
+      "frames": 20,
+      "loop": true,
+      "events": [
+        "footstep_l",
+        "footstep_r"
+      ]
+    }
+  ],
+  "vfx": [
+    {
+      "name": "hit_spark",
+      "tier": "S",
+      "particles": 24,
+      "draw_calls": 1,
+      "lifetime_s": 0.25
+    },
+    {
+      "name": "ultimate_burst",
+      "tier": "A",
+      "particles": 92,
+      "draw_calls": 2,
+      "lifetime_s": 1.1
+    }
+  ],
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "30 fps mobile action target assumed"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "Animation table",
+    "Event list",
+    "VFX spec table"
   ]
 }

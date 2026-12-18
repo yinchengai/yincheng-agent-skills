@@ -1,35 +1,24 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""网页页面版式设计 交付校验器（零依赖，仅用标准库）。
+"""Page layout design delivery validator (standard library only).
 
-用法：
+Usage:
   python scripts/verify_delivery.py --selftest
   python scripts/verify_delivery.py examples/sample_case.json
 
-输入 JSON 字段：
-  project       项目名称
-  basis         首屏必须独立成立：把首屏单独截图给陌
-  checks        数组，一块一疑问：区块回答不了任何疑问就删
-  evidence      数组，一屏一焦点：同一屏出现两个同等重量的
-  conclusion    不省略移动端：只给桌面版式视为未完成
-  assumptions   数组，本轮用到的显式假设
-  deliverables  数组，本轮交付物
-
-退出码：0 校验完成（可能含提示项）；1 参数或输入不合法；2 存在阻断级问题。
-空值一律按「未填写」处理，不臆测负面结论。
+Exit codes: 0 valid, 1 bad arguments or input, 2 blocking findings.
+Missing values are treated as not filled and never turned into invented facts.
 """
 import json
 import sys
 
-BLOCK = "阻断"
-WARN = "提示"
-LABELS = {
-    "title": "网页页面版式设计",
-    "basis": "首屏必须独立成立：把首屏单独截图给陌",
-    "checks": "一块一疑问：区块回答不了任何疑问就删",
-    "evidence": "一屏一焦点：同一屏出现两个同等重量的",
-    "conclusion": "不省略移动端：只给桌面版式视为未完成"
-}
+BLOCK = "blocking"
+WARN = "notice"
+TITLE = "Page layout design"
+PLACEHOLDER_CONCLUSIONS = (
+    "it depends", "depends", "uncertain", "not sure", "let the user decide",
+    "case by case", "to be decided",
+)
 
 
 def validate(data):
@@ -47,67 +36,128 @@ def validate(data):
         if v is None:
             return []
         if not isinstance(v, list):
-            raise ValueError("字段 %s 必须是数组" % k)
+            raise ValueError("field %s must be an array" % k)
         return v
 
     if not isinstance(data, dict):
-        raise ValueError("输入必须是 JSON 对象")
+        raise ValueError("input must be a JSON object")
     if not txt("project"):
-        add(WARN, "项目名称未填写", "未提供 project，结果按通用口径给出")
+        add(WARN, "project not filled", "project is missing; use a generic label")
     if not txt("basis"):
-        add(BLOCK, LABELS["basis"] + "缺失", "未提供 basis，依据链无法复核")
+        add(BLOCK, "basis missing", "basis is required; the result cannot be rechecked")
     checks = [x for x in arr("checks") if str(x).strip()]
     if len(checks) < 4:
-        add(BLOCK, "核对项不足", "checks 有 %d 项，至少需 4 项" % len(checks))
-    ev = [x for x in arr("evidence") if str(x).strip()]
-    if not ev:
-        add(BLOCK, LABELS["evidence"] + "缺失", "evidence 为空，结论无出处可核")
+        add(BLOCK, "checks too few", "checks has %d item(s); at least 4 required" % len(checks))
+    evidence = [x for x in arr("evidence") if str(x).strip()]
+    if not evidence:
+        add(BLOCK, "evidence missing", "evidence is empty; findings have no traceable support")
     con = txt("conclusion")
     if not con:
-        add(BLOCK, LABELS["conclusion"] + "缺失", "未提供 conclusion")
-    elif con in ("视情况而定", "不确定", "待定", "由用户决定", "视项目情况"):
-        add(BLOCK, "结论被推回", "结论不得用「%s」把判断推回给使用者" % con)
+        add(BLOCK, "conclusion missing", "conclusion is required")
+    elif con.lower().strip(" .") in PLACEHOLDER_CONCLUSIONS:
+        add(BLOCK, "conclusion pushed back", "conclusion must not defer judgment with %r" % con)
     if not arr("assumptions"):
-        add(WARN, "未标注假设", "assumptions 为空，推断与事实未区分")
+        add(WARN, "assumptions not listed", "assumptions is empty; inference and fact are not separated")
     if not arr("deliverables"):
-        add(WARN, "交付物未列", "deliverables 为空，无法核对首轮产出")
+        add(WARN, "deliverables not listed", "deliverables is empty; the round output is not stated")
+
+    allowed = ("home", "landing", "list", "detail", "pricing", "about", "contact", "article", "error")
+    page_type = str(data.get("page_type", "")).strip()
+    if page_type not in allowed:
+        add(BLOCK, "page_type invalid", "must be one of the nine page archetypes")
+    sections = arr("sections")
+    mobile = arr("mobile_order")
+    if len(sections) < 4:
+        add(BLOCK, "sections too few", "at least 4 sections required")
+    if len(mobile) != len(sections):
+        add(BLOCK, "mobile_order length mismatch", "mobile_order must match sections length")
+    columns = data.get("grid_columns")
+    if not isinstance(columns, int) or not (4 <= columns <= 16):
+        add(BLOCK, "grid_columns invalid", "must be an integer between 4 and 16")
+    if data.get("primary_cta_count") != 1:
+        add(BLOCK, "primary_cta_count invalid", "exactly one primary CTA required")
+    if not str(data.get("above_fold", "")).strip():
+        add(BLOCK, "above_fold missing", "state what is visible before scrolling")
     return findings
 
 
 def good_case():
     return {
-        "project": "某市政道路改造工程",
-        "basis": "招标文件第二章与现行计价依据",
-        "checks": ["资格条件逐条比对", "商务条款偏离核对", "时效与签章核对", "依据出处回查", "风险项分级"],
-        "evidence": ["招标文件第二章 1.1", "公告发布页", "企业资质证书", "计价规范条文"],
-        "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
-        "assumptions": ["公告版本为现行有效版本", "资质证书在有效期内"],
-        "deliverables": ["结论与依据", "核对项清单", "风险与待确认项", "下一轮动作"],
-    }
+    "project": "checkout pricing page layout",
+    "basis": "Page list and site type supplied 2026-12-18; pricing archetype v1.0.1",
+    "checks": [
+        "One archetype selected and section order maps to visitor questions",
+        "Grayscale wireframe checked at 12-column desktop grid",
+        "One primary CTA per viewport",
+        "Mobile order matches DOM order"
+    ],
+    "evidence": [
+        "Pricing section sequence: headline/toggle, 3 plan cards, comparison, FAQ, guarantee CTA",
+        "User test with 5 prospects: 5/5 found the plan with SSO; 1 needed per-seat billing clarification"
+    ],
+    "conclusion": "Approve the pricing layout spec; add per-user/month billing note and keep one primary CTA",
+    "page_type": "pricing",
+    "sections": [
+        "billing toggle",
+        "plan cards",
+        "comparison table",
+        "FAQ",
+        "guarantee band",
+        "final CTA"
+    ],
+    "grid_columns": 12,
+    "primary_cta_count": 1,
+    "above_fold": "Headline, billing toggle and all three plan cards with Pro marked most popular",
+    "mobile_order": [
+        "billing toggle",
+        "plan cards",
+        "comparison table",
+        "FAQ",
+        "guarantee band",
+        "final CTA"
+    ],
+    "assumptions": [
+        "Monthly default selected; annual discount shown as 17%"
+    ],
+    "deliverables": [
+        "Page layout spec table",
+        "Grayscale wireframe notes",
+        "Mobile reflow order"
+    ]
+}
 
 
 def selftest():
     g = good_case()
     cases = [
-        ("合规输入无阻断", g, False),
-        ("缺依据必须阻断", {k: v for k, v in g.items() if k != "basis"}, True),
-        ("核对项少于4项必须阻断", dict(g, checks=["只核对一项"]), True),
-        ("缺证据出处必须阻断", {k: v for k, v in g.items() if k != "evidence"}, True),
-        ("缺结论必须阻断", {k: v for k, v in g.items() if k != "conclusion"}, True),
-        ("结论写视情况而定必须阻断", dict(g, conclusion="视情况而定"), True),
-        ("缺项目名称只提示不阻断", {k: v for k, v in g.items() if k != "project"}, False),
-        ("缺假设只提示不阻断", {k: v for k, v in g.items() if k != "assumptions"}, False),
-        ("空输入必须阻断", {}, True),
+        ("compliant input has no blocking issue", g, False),
+        ("missing basis blocks", {k: v for k, v in g.items() if k != "basis"}, True),
+        ("fewer than 4 checks blocks", dict(g, checks=["only one check"]), True),
+        ("missing evidence blocks", {k: v for k, v in g.items() if k != "evidence"}, True),
+        ("missing conclusion blocks", {k: v for k, v in g.items() if k != "conclusion"}, True),
+        ("deferred conclusion blocks", dict(g, conclusion="it depends"), True),
+        ("missing project only notices", {k: v for k, v in g.items() if k != "project"}, False),
+        ("missing assumptions only notices", {k: v for k, v in g.items() if k != "assumptions"}, False),
+        ("empty input blocks", {}, True),
+        ('unknown page type blocks', dict(g, page_type="brochure"), True),
+        ('two primary CTAs block', dict(g, primary_cta_count=2), True),
+        ('mobile order mismatch blocks', dict(g, mobile_order=["billing toggle", "plan cards"]), True),
+        ('fewer than 4 sections blocks', dict(g, sections=["plan cards", "FAQ", "CTA"], mobile_order=["plan cards", "FAQ", "CTA"]), True),
     ]
     failed = 0
     for name, data, expect_block in cases:
-        f = validate(data)
-        blocked = any(x[0] == BLOCK for x in f)
+        try:
+            f = validate(data)
+            blocked = any(x[0] == BLOCK for x in f)
+        except Exception as exc:
+            print("[FAIL] %s: raised %s" % (name, exc))
+            failed += 1
+            continue
         ok = (blocked == expect_block)
         if not ok:
             failed += 1
         print(("[PASS] " if ok else "[FAIL] ") + name)
-    print("自检 %d 项，失败 %d 项" % (len(cases), failed))
+    print("selftest %d cases, %d failed" % (len(cases), failed))
     return 1 if failed else 0
 
 
@@ -115,24 +165,24 @@ def main(argv):
     if len(argv) == 2 and argv[1] == "--selftest":
         return selftest()
     if len(argv) != 2:
-        print("用法：python scripts/verify_delivery.py --selftest | <input.json>")
+        print("Usage: python scripts/verify_delivery.py --selftest | <input.json>")
         return 1
     try:
         with open(argv[1], "r", encoding="utf-8-sig") as fh:
             data = json.load(fh)
         findings = validate(data)
-    except (OSError, ValueError) as e:
-        print("输入不合法：%s" % e)
+    except (OSError, ValueError) as exc:
+        print("Invalid input: %s" % exc)
         return 1
     blocks = [x for x in findings if x[0] == BLOCK]
     notices = [x for x in findings if x[0] == WARN]
-    print("%s：阻断 %d 项，提示 %d 项" % (LABELS["title"], len(blocks), len(notices)))
+    print("%s: %d blocking, %d notice" % (TITLE, len(blocks), len(notices)))
     for lv, label, msg in findings:
-        print("  [%s] %s：%s" % (lv, label, msg))
+        print("  [%s] %s: %s" % (lv, label, msg))
     for k in ("project", "basis", "conclusion"):
         v = data.get(k)
         if v:
-            print("  %s = %s" % (k, str(v)[:60]))
+            print("  %s = %s" % (k, str(v)[:100]))
     return 2 if blocks else 0
 
 

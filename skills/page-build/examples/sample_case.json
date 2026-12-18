@@ -1,28 +1,51 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
+  "project": "pricing landing skeleton",
+  "basis": "page-spec.json and tokens.css supplied 2026-12-18; placeholder copy marked in preview notes",
   "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+    "Semantic landmarks and one h1 present",
+    "Keyboard path and focus visible",
+    "No horizontal scroll at 320 px",
+    "LCP hero image not lazy-loaded and dimensions set"
   ],
   "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
+    "Preview opens offline at 375 and 1280 px",
+    "Measured throttled mobile: LCP 2.3 s, CLS 0.02; contrast 5.8:1 for body text"
   ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "conclusion": "Skeleton is ready for frontend alignment; replace placeholder copy and wire real form endpoint before release",
+  "page_type": "landing",
+  "landmarks": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+  ],
+  "breakpoints": [
+    375,
+    768,
+    1280
+  ],
+  "tokens_used": [
+    "color.surface",
+    "space.5",
+    "type.h1",
+    "radius.md"
+  ],
+  "a11y_checks": [
+    "Keyboard order checked",
+    "Focus ring visible on all controls",
+    "Form labels and error association checked",
+    "Contrast 5.8:1 on body text",
+    "Reduced-motion mode checked"
+  ],
+  "lcp_ms": 2300,
+  "cls": 0.02,
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "No brand token file supplied; neutral 8-point tokens generated and labeled"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "index.html",
+    "styles.css",
+    "Preview notes",
+    "Self-check table"
   ]
 }

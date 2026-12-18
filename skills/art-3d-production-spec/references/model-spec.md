@@ -1,111 +1,38 @@
-# 3D 模型规格与评审
+# 3D Model Spec: Budgets, Topology, UV and Transforms
 
-> 3D 的问题大多在"进引擎之后"才暴露：面数超预算、单位不对、朝向反了、LOD 没做、碰撞体拿模型顶。本文件把这些提前固定成交付规格。
+## Evidence
 
-## 一、面数预算（三角面，按档位取）
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| Model spec rulebook | v1.0.2 | 银橙AI | 2026-12-18 | Triangle budgets, topology, UV, units, LOD, review | Verified (package internal) | 2026-12-18 |
+| lod-and-collision.md and export-and-handoff-validation.md in this skill | v1.1 | 银橙AI | 2026-12-18 | LOD chain, collision proxies, export gates | Verified (package internal) | 2026-12-18 |
+| Budget fixture | package example | 银橙AI | 2026-12-18 | Mobile hero and prop budgets | Illustrative fixture | 2026-12-18 |
 
-| 资产类型 | 移动端 | PC / 主机 | 说明 |
-|---|---|---|---|
-| 主角（可操作） | 8k–15k | 30k–60k | 含服装与配饰，不含武器 |
-| 精英怪 / BOSS | 6k–12k | 20k–50k | BOSS 可单独特批 |
-| 普通小怪 | 2k–5k | 8k–15k | 同族共用基础网格 + 换贴图 |
-| 场景道具 | 300–2k | 2k–8k | 可平铺件按件计 |
-| 场景建筑 | 1k–5k | 5k–20k | 远景走贴图或 impostor |
-| 武器 / 装备 | 500–2k | 2k–6k | 手持特写可放宽 |
-| 特效模型（刀光等） | 50–300 | 200–800 | 通常只是几个面片 |
+## 1. Triangle budgets by asset class
 
-**总预算口径**：单帧同屏三角面 ≤ 15 万（移动端） / ≤ 100 万（PC），先算总量再分配到每个资产。
+Set the budget from platform tier and expected on-screen count before modeling. A usable starting table for mobile 3D: hero character 8,000-15,000 triangles; standard enemy 3,000-6,000; interactive prop 1,500-4,000; background prop 300-1,200; foliage card 20-80 per instance. PC/console tiers scale roughly 2-4x. If the scene shows 20 enemies, total enemy count must fit the frame budget, not just each asset's individual limit.
 
-## 二、拓扑与法线
+## 2. Topology and normals
 
-| 项 | 要求 |
-|---|---|
-| 面类型 | 建模用四边面，交付前三角化；三角化后不允许出现细长三角形（长宽比 > 5） |
-| 硬边与平滑 | 硬边必须拆 UV 或加权重法线，不允许"看着是硬的但法线是软的" |
-| 面朝向 | 法线全部朝外，导入前跑一次法线检查 |
-| 穿插 | 静态穿插允许（藏在内侧），动画穿插不允许 |
-| 变形区域 | 关节、面部等变形区的边流要沿形变方向走线，环形拓扑优先 |
+Use quads and clean loops on deforming characters; triangles are fine on rigid props. Avoid n-gons, zero-area faces, duplicate vertices, internal faces, non-manifold edges and flipped normals. Normals must point outward; hard edges only where a real crease exists. Weighted normals are allowed on hard-surface assets if the engine supports them; otherwise bake bevels and set smoothing groups explicitly. LODs preserve UV seams and silhouette.
 
-## 三、UV
+## 3. UV, units and pivot
 
-| 项 | 要求 |
-|---|---|
-| 不重叠 | 除对称共用外，UV 不允许重叠；对称共用要在规格里注明 |
-| 利用率和留边 | UV 空间利用率 ≥ 70%，岛与岛之间留 2–4px 边距（按贴图分辨率） |
-| 接缝位置 | 接缝放在不易看到的背面或结构转折处，不放在面部中线与大面积平面上 |
-| 拉伸 | 用棋盘格检查，拉伸明显处重新展 UV |
-| 通道复用 | 同一网格的多套贴图共用一个 UV 布局，避免多套 UV 维护 |
+Keep UV0 within 0-1 with non-overlapping shells; mirror UVs only for textures without text or asymmetry. Lightmap UVs are a separate non-overlapping set when baked lighting is used. Record texel density target (commonly 512 px/m on mobile hero, 256-512 px/m on props) and allow 15% variance. Units: 1 unit = 1 meter, scale applied (1,1,1), axis declared (Y-up or Z-up), pivot at feet for characters, base center for props, at the mount point for attachments.
 
-## 四、单位、朝向与原点
+## 4. Naming and review
 
-| 项 | 要求 |
-|---|---|
-| 单位 | 全项目统一（建议 1 单位 = 1 米）；导出前确认导出器的单位缩放 |
-| 上方向 | 明确 Y-up 还是 Z-up，与目标引擎一致；不一致就在导出设置里转换，不要靠手动旋转 |
-| 前向轴 | 角色朝向统一（如 +Z 或 -Y），写进规格；否则进引擎后要逐个改 |
-| 原点 | 角色原点在脚底中心，道具在几何中心或挂点，建筑在底面中心 |
-| 缩放 | 导出前应用变换（缩放归 1、旋转归 0），不允许带非 1 缩放导出 |
+Use `SM_` for static meshes, `SK_` for skeletal meshes, `SM_<Name>_LOD<n>`, `COL_<Name>_<nn>` for collision. Review dimensions: silhouette, topology, UV, texel density, transforms, budget and material slots. A model passes only when every dimension is checked; a low-poly model with bad shading or flipped normals fails.
 
-## 五、LOD 与替代物
+## Worked Example
 
-| 层级 | 面数比例 | 用途 |
-|---|---|---|
-| LOD0 | 100% | 特写与主视角近处 |
-| LOD1 | 40–50% | 中距离 |
-| LOD2 | 15–25% | 远处 |
-| LOD3 / impostor | ≤ 10% 或单张公告板 | 极远或大量重复 |
+Mobile hero `SK_Hero_A`: budget 12,000 triangles, measured 11,840; LOD chain 12,000 / 6,000 / 3,000 / 900; one 2048 texture set plus 1024 normal; texel density 540 px/m against 512 target (+5.6%, within 15%); scale applied, pivot at feet, Y-up. Prop `SM_Crate_A`: budget 4,000, measured 3,980; texel 290 px/m on 1024 map. Both accepted with measured values logged.
 
-- LOD 切换距离由程序定，美术要保证**各层级轮廓一致**（切换时不跳形）；
-- 移动端主角至少给到 LOD1，杂兵给到 LOD2；
-- 不给 LOD 就要在规格里写明"该资产永不同屏超过 N 个"作为替代约束。
+## Common Misjudgments
 
-## 六、碰撞与代理体
-
-| 需求 | 交付 |
-|---|---|
-| 角色胶囊 | 高与半径数值（按米），脚底对齐原点 |
-| 场景碰撞 | 简化网格（去装饰、去镂空细节）或基本体拼装 |
-| 可交互物 | 单独标记的简化碰撞体 + 交互提示点位置 |
-| 遮挡 / 视野体 | 需要时单独出，不混在渲染网格里 |
-
-**禁止**：直接用渲染网格当碰撞体（性能与穿透问题都在这里埋）。
-
-## 七、命名与文件
-
-- 模型：`mdl_<对象>_<变体>_v<N>.<扩展名>`（如 `mdl_hero_body_v3.fbx`）；
-- 贴图：`tex_<对象>_<通道>_<分辨率>.png`（如 `tex_hero_body_albedo_1k.png`）；
-- 一个模型一套命名，**对象名一致**，否则引擎里找贴图要靠猜；
-- 交付时附一份清单：文件、面数、贴图分辨率、LOD、碰撞体。
-
-## 八、模型评审维度
-
-| 维度 | 判据 |
-|---|---|
-| 剪影与比例 | 与风格锚点比例一致；远看轮廓能认 |
-| 面数与拓扑 | 在档位内；无细长三角、无法线错误 |
-| UV 质量 | 利用率 ≥ 70%，无异常拉伸，接缝合理 |
-| 单位与朝向 | 与项目规格一致，变换已应用 |
-| LOD 完整性 | 层级数量与减面比例符合要求，切换不跳形 |
-| 碰撞与代理 | 碰撞体单独交付且尺寸与胶囊参数一致 |
-| 材质与贴图 | 通道齐全、命名与模型对象名一致 |
-
-## 九、常见事故与预防
-
-| 现象 | 根因 | 预防 |
-|---|---|---|
-| 进引擎后模型小得看不见 | 单位不一致（厘米当米） | 规格写死单位，导出前查缩放 |
-| 角色面朝方向反了 | 前向轴没约定 | 规格写前向轴，导出前统一旋转 |
-| 远景一样卡 | 没做 LOD | 按层级表交付，切换距离交程序 |
-| 一个角色占满显存 | 贴图 4K 起手 | 按绿植密度与屏幕占比定分辨率 |
-| 法线看起来"反光不对" | 法线贴图格式（OpenGL / DirectX）不一致 | 规格写明格式，导入时统一 |
-| 动画时肩膀撕裂 | 边流不对 / 权重问题 | 关节区环形拓扑，权重交由绑定环节验收 |
-
-## 十、自检清单
-
-- 面数在档位内，三角化后无细长三角形
-- 法线朝外、硬边已处理
-- UV 不重叠、利用率 ≥ 70%、无异常拉伸
-- 单位 / 上方向 / 前向轴 / 原点 / 缩放全部符合项目规格
-- LOD 层级与减面比例齐备，或写明了替代约束
-- 碰撞体单独交付，尺寸与胶囊参数一致
-- 命名符合 `mdl_` / `tex_` 规则，附交付清单
+1. Budgeting per asset without multiplying by on-screen count. Twenty "small" 4,000-triangle props become 80,000 triangles and blow the frame budget.
+2. Leaving non-uniform scale or unapplied rotation on export. Physics, animations and LOD distances then behave differently across engines.
+3. Using overlapping UVs for a texture with text or unique markings. Mirrored text appears reversed and lightmap baking produces artifacts.
+4. Flipping normals on double-sided mesh to hide backface issues. That breaks lighting and shadows; fix topology or add a proper backface plan.
+5. Deleting edge loops on deforming joints to meet the budget. The knees and elbows collapse; reduce hidden areas or texture detail instead.
+6. Treating "looks fine in viewport" as acceptance. Check budget, UV, transforms and naming against the sheet; visual impression alone misses handoff failures.

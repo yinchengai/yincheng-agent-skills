@@ -1,84 +1,98 @@
-# 01 · 续接与拼接
+# Reference 01 · Extending and Stitching
 
-## 要看什么
+## Evidence
 
-续接之所以出问题，根因只有一个：**新的一段不会自动继承上一段的风格**。风格字段空了，模型就按它自己的先验重新决定流派、速度、音色与人声，于是同一首歌前后像两个人做的。
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's extend-and-stitch rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Re-paste before extend, section-by-section map, stitching steps, success checks, long-track strategy | Verified (package internal) | 2026-12-18 |
+| scripts/verify_delivery.py | selftest 9 cases | 银橙AI | 2026-12-18 | Delivery JSON contract | Verified (selftest 9 pass) | 2026-12-18 |
+| SUNO extend behaviour notes | current practice | SUNO community references | not re-read this session | Style carry-over on extend, section boundaries | Name-level only | 2026-12-18 |
 
-| 现象 | 根因层 | 判据 |
+## 1 What to look at
+
+There is one root cause behind extension problems: **a new segment does not automatically inherit the previous segment's style.** When the style field is empty, the model falls back on its prior and re-decides genre, tempo, timbre and vocal — the two halves sound like two different people made them.
+
+| Symptom | Root layer | Test |
 |---|---|---|
-| 后段换了流派、速度变了 | 续接时风格字段为空或只贴了一半 | 对比前段与后段的 BPM 与主导音色 |
-| 后段人声像换了个人 | 人声特质词没重贴 | 对比两段的音色与咬字位置 |
-| 接上去听着断了一刀 | 切点落在乐句中间 | 切点前后有没有完整的小节 |
-| 越接越乱、段落越叠越多 | 一次接太多段，模型自己编结构 | 每次只接一个段落 |
+| Second half changes genre or tempo | Style field empty or only half pasted on extend | Compare BPM and lead timbre across the boundary |
+| Second half vocal sounds like a different singer | Vocal trait words not re-pasted | Compare timbre and diction placement |
+| Sounds cut off where it joins | Cut point lands mid-phrase | Are there complete bars before and after the cut |
+| Each extend gets messier, sections pile up | Too many sections extended at once; the model invents structure | One section per extend |
 
-## 怎么做
+## 2 Step 1: fix three things before extending
 
-### 第 1 步：续接前先固定三样东西
-
-| 要固定的东西 | 怎么固定 | 漏了会怎样 |
+| Thing to fix | How | If missed |
 |---|---|---|
-| 风格词 | 把原 Style 整段原样贴回，宁可短不可空 | 流派与速度漂移 |
-| 人声特质 | 明确写人声形态，与首段一致 | 中途换嗓子 |
-| 段落意图 | 只写这一段要做什么，不写整首计划 | 模型自行编排出多余段落 |
+| Style words | Paste the original Style text back verbatim; shorter is fine, empty is not | Genre and tempo drift |
+| Vocal traits | State the vocal form explicitly, identical to the first segment | Voice changes mid-song |
+| Section intent | State only what this segment should do, not the whole-song plan | The model invents extra sections |
 
-### 第 2 步：按段落地图一段一接
+## 3 Step 2: extend one section at a time, in map order
 
-| 已生成到 | 下一段接什么 | 注意 |
+| Currently generated | Next extension | Note |
 |---|---|---|
-| 前奏 + 主歌 | 预副歌 | 能量要抬，但不要到副歌的强度 |
-| 预副歌 | 副歌 | 副歌歌词减量，重复加多 |
-| 副歌 | 第二段主歌 | 能量回落，乐器可以减一层 |
-| 第二段主歌 | 桥段或末副歌 | 桥段必须与副歌形成对比 |
-| 末副歌 | 尾奏 | 收尾段不引入新素材 |
+| Intro + verse | Pre-chorus | Lift energy, but not to chorus intensity |
+| Pre-chorus | Chorus | Fewer chorus words, more repetition |
+| Chorus | Verse 2 | Energy drops back; instruments may thin by one layer |
+| Verse 2 | Bridge or final chorus | Bridge must contrast with the chorus |
+| Final chorus | Outro | No new material in the outro |
 
-段落不跳级。跳过预副歌直接接副歌，会让副歌显得平；连接两段副歌，第二段会自己变弱。
+Never skip a section. Jumping from verse straight to chorus makes the chorus feel flat; joining two choruses lets the second one go weak by itself.
 
-### 第 3 步：拼接处理
+## 4 Step 3: stitching steps
 
-| 步骤 | 做法 | 判据 |
+| Step | Action | Criterion |
 |---|---|---|
-| 选切点 | 切在段落边界的小节线上 | 切点前后小节完整 |
-| 对齐能量 | 后段开头若比前段结尾响，先压后段前两小节 | 接缝处无突然变响 |
-| 交叉淡化 | 三十到八十毫秒的交叉淡化，宁短不长 | 听不到重叠，也听不到空隙 |
-| 统一响度 | 整首按投放平台目标统一，不要逐段各自处理 | 全曲响度波动小于三分贝 |
+| Choose cut point | Cut on a bar line at a section boundary | Complete bars on both sides |
+| Align energy | If the next segment starts louder than the previous ends, duck its first two bars | No sudden volume jump at the seam |
+| Crossfade | 30 to 80 ms crossfade; shorter rather than longer | No audible overlap and no audible gap |
+| Unify loudness | Process the whole track to the platform loudness target, not segment by segment | Whole-track loudness variation under 3 dB |
 
-### 第 4 步：判断是否真的成功
+## 5 Step 4: check whether it really worked
 
-| 检查项 | 通过标准 |
+| Check | Pass standard |
 |---|---|
-| 速度一致性 | 前后段 BPM 听感一致，节拍能连续数下去 |
-| 音色一致性 | 主导乐器在两段里是同一种 |
-| 人声一致性 | 同一首歌听不出换人 |
-| 段落功能 | 每段都能说出它在做什么，没有多余段落 |
-| 结尾感 | 最后三秒有明确收束，不是被切断 |
+| Tempo consistency | BPM feels identical across the boundary; the beat can be counted continuously |
+| Timbre consistency | The lead instrument is the same in both parts |
+| Vocal consistency | No sense of a singer change |
+| Section function | Every section can state what it does; no redundant section |
+| Sense of ending | The last three seconds close clearly; not cut off |
 
-### 第 5 步：长曲策略
+## 6 Step 5: long-track strategy
 
-超过三分钟的歌，按四到六段接，每段不超过四十秒。段数越多，漂移概率越高，所以每接一段都要按第 1 步重贴风格，并在接完后立刻做第 4 步的一致性检查——等到全接完再查，返工成本是逐段查的几倍。
+For tracks over three minutes, extend in four to six segments, each no longer than 40 seconds. The more segments, the higher the drift risk: re-paste style on every segment and run the step 4 checks right after each one. Waiting until the whole track is assembled multiplies rework several times over.
 
-## 常见误用
+## 7 Common misuse
 
-| 现象 | 根因 | 修法 |
+| Symptom | Cause | Fix |
 |---|---|---|
-| 认为续接会记住风格 | 把续接当成同一会话的延续 | 每次续接都重贴风格词 |
-| 想一次接完整首 | 一次给太多段落，模型自行编排 | 一段一接 |
-| 接缝处爆音或断音 | 切点落在乐句中间，淡化为零 | 切点挪到小节线，加三十毫秒交叉淡化 |
-| 后段比前段响很多 | 逐段各自处理响度 | 整曲统一处理后段 |
-| 接完发现前段白做 | 没做一致性检查就继续接 | 每接一段立刻查速度、音色、人声三项 |
+| Assuming extend remembers the style | Treating extend as a continuation of the same session | Re-paste style words on every extend |
+| Trying to extend the whole song at once | Too many sections; the model invents structure | One section per extend |
+| Pop or dropout at the seam | Cut mid-phrase, zero crossfade | Move cut to the bar line; add a 30 ms crossfade |
+| Later half much louder | Loudness processed per segment | Process the whole track together |
+| Discovering the first half was wasted | No consistency check before continuing | Check tempo, timbre and vocal right after each extend |
 
-## 硬约束
+## Worked Example
 
-1. 续接必须重贴风格词，风格字段为空视为硬错误。
-2. 一次只接一个段落，段落不跳级。
-3. 切点必须落在段落边界的小节线上。
-4. 接缝处必须有短交叉淡化，且整曲响度统一处理。
-5. 每接一段立刻做一致性检查，不等到全接完。
+Song at 82 BPM (4/4): one bar = 240 ÷ 82 ≈ 2.93 s; a 12-bar segment ≈ 35.1 s. Plan for a 2:55 target: five segments of 12 bars each (about 175 s).
 
-## 自检清单
+| Segment | Bars | Extend intent | Re-pasted style |
+|---|---|---|---|
+| 1 | 12 | Intro + verse 1 | Original Style text |
+| 2 | 12 | Pre-chorus + chorus | Same text, pasted verbatim |
+| 3 | 12 | Verse 2 + pre-chorus | Same text |
+| 4 | 12 | Final chorus (added backing vocal) | Same text |
+| 5 | 12 | Outro: repeat last hook, instrumental tail | Same text |
 
-- 每次续接都重贴了风格词与人声特质
-- 段落按地图顺序接，没有跳级与重复堆叠
-- 切点在段落边界
-- 接缝有三十到八十毫秒交叉淡化
-- 全曲响度统一，波动小于三分贝
-- 五项一致性检查逐项通过
+Stitching: cut at bar 12 (about 0:35.1), bar 24 (1:10.2), bar 36 (1:45.3) and bar 48 (2:20.4); each on the bar line. Duck the first two bars of segments 2 and 4 by about 2 dB before the 50 ms crossfade; finally bring the whole track to the platform target (about −14 LUFS for short video) with variation under 3 dB. After each extend run the five checks before starting the next segment.
+
+## Common Misjudgments
+
+1. Assuming extend inherits the style: it does not; an empty style field makes the model re-decide genre and tempo. Paste the full Style text on every extend.
+2. Extending several sections in one request: the model invents structure and sections pile up. One segment per extend.
+3. Placing the cut mid-phrase because it sounds close enough: the seam pops or dips. Cut on the bar line at a section boundary.
+4. Using a long crossfade to hide a bad cut (over 200 ms): it smears the phrase instead of fixing it. Move the cut; keep the crossfade at 30 to 80 ms.
+5. Normalizing loudness segment by segment: levels drift between parts. Process the whole track against one target.
+6. Skipping the five consistency checks until the end: rework multiplies. Check tempo, timbre, vocal, section function and ending right after each extend.
+7. Skipping the pre-chorus when extending from verse to chorus: the chorus lands without a lift. Follow the section map order.
+8. Adding new melodic material in the outro: it stops feeling like an ending. Repeat the final line or go instrumental.

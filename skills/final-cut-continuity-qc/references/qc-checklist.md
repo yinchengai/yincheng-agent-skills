@@ -1,64 +1,44 @@
-# 逐镜检查表与报告
+# Six-Point Shot Check and QC Report
 
-## 一、六项检查的执行方法
+## Evidence
 
-检查顺序与观众注意力一致：先看脸，再看身上，再看环境，最后看整体色感。顺序固定，避免逐镜换方法导致口径不一。
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| Six-point QC checklist | v1.0.1 | 银橙AI | 2026-12-18 | Check execution, scoring, report format, sampling | Verified (package internal) | 2026-12-18 |
+| defect-taxonomy.md, continuity-and-eyeline-rules.md, sampling-and-recheck-protocol.md in this skill | v1.1 | 银橙AI | 2026-12-18 | Codes, severity, sampling, recheck | Verified (package internal) | 2026-12-18 |
+| QC report fixture | package example | 银橙AI | 2026-12-18 | 42-minute cut, 612 shots, 24 defects | Illustrative fixture | 2026-12-18 |
 
-| 检查项 | 怎么看 | 依据来源 | 通过标准 |
-|---|---|---|---|
-| 面部 | 暂停在该镜，与设定卡正面参考并排 | 角色资产包 | 五官比例可辨为同一人 |
-| 造型 | 看发际线、刘海分缝、饰品 | 角色资产包状态变体 | 与状态变体一致 |
-| 服装 | 看领型、袖长、图案、污损 | 服装时间线 | 与当前场次服装标识一致 |
-| 场景 | 看家具相对位置与门窗状态 | 场景资产包 | 与主视角图的相对关系一致 |
-| 道具与光位 | 看持物手别、数量、影子方向 | 道具定位表与光位时态表 | 与表逐项一致 |
-| 色调 | 看黑位、色温、主色占比 | 风格锁定包 | 在同场允许区间内 |
+## 1. Six checks per shot
 
-## 二、评分与结论
-
-| 加权得分区间 | 结论 | 处置 |
+| Check | Watch for | Evidence to record |
 |---|---|---|
-| 大于等于 4.20 | 通过 | 记录得分，进入剪辑 |
-| 大于等于 3.80 且小于 4.20 | 有条件通过 | 总控签字，缺陷记录在案 |
-| 小于 3.80 | 不通过 | 开返工单 |
+| 1 Eyeline and axis | Characters look at each other consistently; action stays on one side of the line | Shot IDs before/after; screen direction |
+| 2 Props and set | Object position, fill level, open/closed state, count, furniture layout | Timecode and reference shot |
+| 3 Wardrobe and makeup | Costume state, hair, accessories, injuries, dirt, sweat | Character state ID or comparison frame |
+| 4 Light and color | Key direction, shadow shape, color temperature, day/night, grade match | Setup ID and color note |
+| 5 Motion and VFX | Cut continuity of movement; effect timing/sync; animation pop or foot slide | Frame range and effect ID |
+| 6 Titles, captions and audio sync | Spelling, numbers, legal text, subtitle timing, room tone at cuts | Timecode and text excerpt |
 
-区间口径统一为含下不含上，4.20 与 3.80 各只归属一档，避免同一分值被两档同时认领。
+Each check is pass, fail with code, or not applicable (with reason). A shot can pass overall with minor notes, but a blocker or major in any check makes the shot fail.
 
-评分不是打分游戏，它的作用是让「这一镜到底行不行」有一个可比较的答案，而不是每次重新争论。
+## 2. Scoring and report format
 
-## 三、抽检比例
+Score each shot on a 0-2 scale for each failed check: 0 no issue, 1 minor/note, 2 major/blocker. Report totals as counts by severity and code, plus defect density per minute. The QC report contains: scope and cut version, runtime, total shots, sample and method, summary table by code and severity, list of blockers and majors with timecode and owner, accepted minors with reason, recheck plan and sign-off. The report ends with one of three verdicts: pass (no open blocker/major, all minors dispositioned), conditional pass (specific open items with owner and deadline before release), or fail (one or more blockers/majors unresolved).
 
-| 项目类型 | 抽检比例 | 说明 |
-|---|---|---|
-| 首部作品 | 全片逐镜 | 没有历史数据，不能抽 |
-| 成熟团队续作 | 每场抽三镜 | 抽高权重镜头 |
-| 批量生成素材 | 每二十镜抽三镜 | 命中问题则扩大为全检 |
-| 返工后 | 全片复查 | 只查返工镜会漏掉连带影响 |
+## 3. Execution discipline
 
-抽检的规矩是「抽到就扩大」：任一抽检镜不合格，该批次转为全检，因为同一批参数出的问题不会只出现在一镜。
+Watch the full cut at normal speed before pausing; write down the timecode of anything that pulls attention, then inspect frame by frame. Do not grade while scrubbing only; scrubbing hides rhythm and motion continuity errors. Use a calibrated monitor and consistent playback. For inserted fixes, rewatch at least 10 seconds before and after the change to check the new join.
 
-## 四、报告格式
+## Worked Example
 
-报告按镜号顺序排列，每镜一行，字段固定。
+42-minute cut, 612 shots, 18 issues on first pass plus 6 on deep recheck = 24 defects. Breakdown: blockers 2 (misspelled client name; wrong episode number in title card), majors 5 (two eyeline reversals, one missing injury, one boom shadow, one prop hand swap), minors 11, notes 6. Total 24 / 42 = 0.57 defects per minute. Verdict conditional pass: both blockers and all five majors fixed and rechecked; two minors accepted with note (cup level, extra missing); four minor fixes scheduled before release; notes left for director. Signed by QC lead and post supervisor.
 
-| 镜号 | 面部 | 造型 | 服装 | 场景 | 道具与光位 | 色调 | 结论 | 缺陷编码 |
-|---|---|---|---|---|---|---|---|---|
-| 3-07 | 5 | 5 | 4 | 4 | 3 | 4 | 有条件通过 | 无 |
-| 3-08 | 3 | 4 | 4 | 4 | 3 | 4 | 不通过 | CH-02 |
-| 3-09 | 5 | 5 | 5 | 5 | 4 | 4 | 通过 | 无 |
+## Common Misjudgments
 
-报告末尾固定三段：缺陷分布、通过率、改进建议。三段缺一段视为报告不完整。
-
-## 五、依据怎么写
-
-依据要写到「另一个人能复现」的程度。
-
-| 不合格写法 | 合格写法 |
-|---|---|
-| 脸不对 | 与 lin-01 正面参考相比，下颌线明显偏窄 |
-| 衣服不一样 | 本场应为深蓝开衫，画面为灰色卫衣 |
-| 光不对 | 影子朝画面左，光位表标注日间窗光应朝右 |
-| 色调飘了 | 黑位比同场其他镜高一档，画面发灰 |
-
-## 六、报告的用途
-
-报告不只用于放行，更是资产质量的体检单。连续三部作品在同一维度失分，说明该维度的资产制作方法有问题，应当回到资产层改方法，而不是继续在质检环节加人。
+1. Scrubbing the timeline instead of watching in real time. Many continuity errors exist only in motion and rhythm; scrubbing sees frames, not cuts.
+2. Reporting only a count of issues. Two blockers and twenty notes is a failing cut; the severity mix drives the verdict.
+3. Checking a fixed shot in isolation. The neighboring cuts determine whether the fix works; watch the join in context.
+4. Treating the checklist as a substitute for attention. The six checks direct attention; they do not replace watching for the unexpected.
+5. Using one verdict for every stakeholder. Release gate and director notes are different audiences; the report can include notes but the verdict is based on blockers and majors.
+6. Forgetting version and runtime metadata. Without them, a report cannot be matched to a cut and recheck cannot tell whether the right file was checked.
+7. Letting the person who fixed the shot be the only rechecker. Independent recheck is the control; self-review misses the defects introduced by the fix.

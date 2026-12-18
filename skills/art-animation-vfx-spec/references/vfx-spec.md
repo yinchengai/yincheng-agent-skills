@@ -1,101 +1,39 @@
-# 特效规格（粒子、贴图、叠加方式、打击感）
+# VFX Spec: Layers, Timing, Brightness and Performance
 
-> 特效的两个大坑：**看不见判定** 和 **同屏一放就卡**。规格要把"多亮、多久、多少"都写成数字。
+## Evidence
 
-## 一、特效分类与交付形态
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| VFX spec rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Effect classes, texture rules, layers, timing, budgets | Verified (package internal) | 2026-12-18 |
+| vfx-budget-and-pooling.md in this skill | v1.1 | 银橙AI | 2026-12-18 | Tier limits, overdraw, pooling | Verified (package internal) | 2026-12-18 |
+| VFX fixture | package example | 银橙AI | 2026-12-18 | Hit spark and ultimate burst budgets | Illustrative fixture | 2026-12-18 |
 
-| 类型 | 例子 | 交付形态 | 驱动方式 |
-|---|---|---|---|
-| 打击反馈 | 命中闪光、刀光、火花 | 序列帧或单张贴图 | 动画播放 + 缩放 |
-| 技能特效 | 火球、治疗光、AOE 圈 | 序列帧 + 粒子 | 粒子系统 |
-| 状态特效 | 中毒、护盾、加速 | 循环序列帧 | 挂点循环播放 |
-| 环境特效 | 落叶、雨、雾 | 粒子 / 滚动贴图 | 粒子 + UV 滚动 |
-| UI 特效 | 按钮高亮、抽卡光 | 序列帧 | UI 层播放 |
-| 转场 | 闪白、撕裂、幕布 | 单图 + 遮罩 | 材质遮罩动画 |
+## 1. Layer structure
 
-## 二、贴图规格
+Build an effect from four layers: anticipation or charge, core impact, debris or particles, and dissipation. Each layer has a job and a timing window. Hit effects align the core impact with the active frame and the sound within one frame. UI/readability layers (target ring, damage number) stay separate from combat VFX so they can be disabled for performance or reduced-motion.
 
-| 项 | 要求 |
-|---|---|
-| 尺寸 | 单张 ≤ 256×256；大面积光效用 256 拉伸，不直接出 1024 |
-| 2 的幂 | 必须；否则无法压缩且浪费显存 |
-| 透明底 | 一律透明底，四周留 2px 缓冲防抽边 |
-| 边缘 | 不画硬描边，靠材质衰减；硬边加叠加模式会出现锯齿块 |
-| 叠加方式 | 发光类用**加法（additive）**，烟尘类用**透明混合（alpha blend）**；同一特效不要两种混着用 |
-| 灰度友好 | 加法模式的贴图用黑底画，亮度即强度；纯白会直接过曝 |
-| 数量 | 单技能贴图 ≤ 4 张（主体 + 拖尾 + 冲击 + 残留），超了就是设计没收敛 |
+## 2. Texture and blend rules
 
-## 三、时长与节奏（打击感三件套）
+Use one shared atlas per effect family, power-of-two (512 for small hits, 1024 for major effects). Pack RGB for color and alpha or mask into RGBA; additive blending uses black background, alpha blending uses transparent pixels and avoids halos. Avoid per-particle lights, depth-writing transparency and soft-particle shaders on low-end mobile. Do not rely on brightness alone to distinguish friendly and enemy effects; shape and color both differ.
 
-| 元素 | 建议时长（60fps 计） | 作用 |
-|---|---|---|
-| 命中停顿（hitstop） | 2–6 帧 | 让攻击"有重量" |
-| 命中闪光 | 2–3 帧（30–50ms） | 视觉确认 |
-| 屏震 | 3–8 帧，幅度 ≤ 屏高 1% | 强调冲击，过量会晕 |
-| 拖尾 | 100–200ms | 表现速度 |
-| 伤害数字 | 上浮 400–600ms | 反馈量化 |
-| 持续状态特效 | 循环 0.6–1.2 秒 | 要有呼吸感，不能太抢 |
+## 3. Timing, brightness and occlusion
 
-**层级原则**：命中反馈 > 角色动作 > 环境特效。任何时候特效不能盖住**判定区域**（受击框、碰撞提示、QTE 指针）。
+A hit spark typically lasts 0.2-0.4 s; a heavy impact 0.6-1.1 s; a ground telegraph must appear early enough to read (at least 0.5 s on mobile). Keep the brightest frame brief; a full-screen white flash causes discomfort and hides the action. Effects should not cover the hitbox or the player's character for more than a few frames; check readability from the gameplay camera. Limit screen coverage and additive overlap to the tier budget.
 
-## 四、亮度和遮挡控制
+## 4. Interface with animation and code
 
-- 特效叠在角色上时，**角色剪影仍需可辨**：加法层不超过画面亮度上限，必要时给角色加轮廓光；
-- 全屏闪光频率 **< 3 次/秒**，避免光敏风险；
-- 同屏同时播放的高亮特效 ≤ 2 个，其余降亮度或改小尺寸；
-- 特效区域不超过屏幕 **30%**（大招例外，但要给玩家可关闭的"简化特效"选项）。
+Effects are spawned by frame events with named sockets (weapon tip, ground, impact point) and inherit orientation. If an effect depends on hit direction, record the direction vector and test all four cardinal directions. VFX required by gameplay (telegraph, target lock, invulnerability) must never be pooled away or skipped; decorative particles can be scaled down on low tiers.
 
-## 五、粒子与性能预算（移动端起步值）
+## Worked Example
 
-| 项 | 建议上限 | 说明 |
-|---|---|---|
-| 同屏粒子总数 | ≤ 200 | 低端机降到 100 |
-| 单个特效粒子数 | ≤ 40 | 命中类 ≤ 12 |
-| 同屏特效实例 | ≤ 8 | 超了走对象池 + 距离/优先级裁剪 |
-| 单特效贴图数 | ≤ 4 | 见上 |
-| 粒子贴图总内存 | ≤ 8 MB | 全项目，含所有特效贴图 |
-| 生命周期 | ≤ 2 秒 | 超过改为循环或分层 |
+Mobile hit spark S: 24 particles, 1 draw call, 512 atlas, lifetime 0.25 s, additive, pool 8. Ultimate A: 92 particles, 2 draw calls, 1024 atlas, lifetime 1.1 s, pool 4; charge telegraph 0.6 s with ground ring visible from camera. Stress test: 12 hits + 2 ultimates live = 472 particles, peak 16 draw calls, all pooled. One issue found: the ultimate core flash covers 45% of screen for 0.2 s and hides the boss wind-up; brightness and size are reduced to 25% coverage and 0.12 s.
 
-**必须写进规格的三件事**：粒子峰值、贴图数量、生命周期上限。只写"做个爆炸"等于没写。
+## Common Misjudgments
 
-## 六、与动画 / 代码的接口
-
-| 接口 | 对齐要求 |
-|---|---|
-| 触发帧 | 与动画 `hit_frame` 同帧或 ±1 帧 |
-| 挂点 | 明确挂在角色哪个骨骼 / 节点（手、脚、胸口、武器尖端） |
-| 朝向 | 跟随角色朝向或世界固定，二选一并写明 |
-| 层级 | 在角色前还是后（多数命中特效在角色前、拖尾在角色后） |
-| 结束条件 | 播完销毁 / 由代码结束 / 循环到状态结束 |
-
-## 七、特效评审维度
-
-| 维度 | 判据 |
-|---|---|
-| 可读性 | 缩略图下能看出"发生了什么"；不遮挡判定信息 |
-| 节奏 | 命中停顿与闪光在 2–6 帧内完成，拖尾不过长 |
-| 一致性 | 与风格锚点的色相、质感、线宽（若有描边）同族 |
-| 预算 | 粒子数、贴图数、生命周期都不超上表 |
-| 叠加正确 | 发光用加法、烟尘用透明混合，没有混用 |
-| 命名合规 | `fx_<对象>_<变体>_v<N>.png`，序列帧组用 `anim_` 前缀 |
-
-## 八、常见事故与预防
-
-| 现象 | 根因 | 预防 |
-|---|---|---|
-| 打斗看不清人 | 特效过亮过大 | 特效区域 ≤ 30%，加法层限亮 |
-| 低端机掉帧 | 粒子峰值过高 | 规格写峰值，按低端机砍半 |
-| 特效边缘发黑 | 贴图带黑边 + 透明混合 | 加法用黑底、透明用干净 alpha |
-| 命中没反馈 | 缺 hitstop 与闪光 | 固定三件套，帧数写死 |
-| 抽边 / 缝隙 | 图集留白不足 | 四周 2px 缓冲 |
-| 一放技能就卡一下 | 运行时加载贴图 | 特效图集预加载或与角色同图集 |
-
-## 九、自检清单
-
-- 每个特效都写了贴图尺寸、叠加方式、贴图张数
-- 粒子峰值、生命周期、同屏实例数有数值
-- 触发帧与动画 `hit_frame` 对齐
-- 挂点、朝向、层级写了
-- 亮度与遮挡检查过，判定信息不被盖住
-- 全屏闪光频率 < 3 次/秒
-- 命名合规，序列帧组已过 `scripts/frame_check.py`
+1. Making every effect brighter and larger to feel impressive. Stacked flashes hide combat telegraphs and increase fill-rate cost; reserve strongest feedback for the heaviest actions.
+2. Building one layer with many timed sub-effects that cannot be reused. Split anticipation, impact and dissipation so timing changes do not require rebuilding the whole effect.
+3. Separating friendly and enemy effects by hue alone. Color-blind players miss the difference; use distinct shape and motion plus color.
+4. Putting gameplay-critical telegraphs in the same pool as decorative sparks. Under pressure the pool recycles the telegraph away; keep gameplay VFX non-recyclable or higher priority.
+5. Using additive blending with a non-black background or alpha halos. The quad edge becomes visible; check source textures on a dark and light background.
+6. Forgetting to spawn by socket/rotation. Effects point the wrong way when characters turn; test all directions and movement states.
+7. Ignoring camera framing. An effect that looks right in the editor close-up can fill the screen in gameplay; validate in the actual camera and on the lowest device.

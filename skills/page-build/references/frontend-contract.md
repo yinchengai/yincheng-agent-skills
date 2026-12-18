@@ -1,146 +1,65 @@
-# 前端骨架契约
+# Frontend Skeleton and Implementation Contract
 
-本手册是 `page-build` 技能的判据库。分五部分：骨架模板、CSS 分层清单、断点规则、常见缺陷与修法、交付自检表。
+## Evidence
 
-## 一、骨架模板
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| Frontend contract rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Landmark skeleton, CSS layers, breakpoints, defect fixes | Verified (package internal) | 2026-12-18 |
+| 03-accessibility-patterns.md, 04-css-architecture-and-responsive.md, 05-motion-and-performance.md in this skill | v1.1 | 银橙AI | 2026-12-18 | Accessibility, CSS architecture, motion and performance | Verified (package internal) | 2026-12-18 |
+| Skeleton fixture | package example | 银橙AI | 2026-12-18 | Landing page skeleton at 375 and 1280 px | Illustrative fixture | 2026-12-18 |
 
-最小可用页面结构。缩进与顺序照抄，区块按页面规格往里填：
+## 1. Skeleton template
+
+Start every page from a semantic skeleton, not a div grid:
 
 ```html
-<!DOCTYPE html>
-<html lang="zh-CN">
+<!doctype html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>页面标题：一句话说明这是什么</title>
-  <meta name="description" content="八十到一百二十字的页面摘要，含核心关键词。">
-  <link rel="stylesheet" href="tokens.css">
-  <link rel="stylesheet" href="styles.css">
+  <title>Page purpose - Site name</title>
 </head>
 <body>
-  <a class="skip-link" href="#main">跳到主内容</a>
-
-  <header class="site-header">
-    <div class="container site-header__inner">
-      <a class="logo" href="/" aria-label="返回首页">品牌名</a>
-      <nav aria-label="主导航">
-        <ul class="nav">
-          <li><a href="/product">产品</a></li>
-          <li><a href="/price-page">定价</a></li>
-          <li><a href="/about">关于</a></li>
-        </ul>
-      </nav>
-      <a class="btn btn--primary" href="#demo">预约演示</a>
-    </div>
-  </header>
-
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header><nav aria-label="Primary">...</nav></header>
   <main id="main">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="container hero__grid">
-        <div class="hero__copy">
-          <h1 id="hero-title">一句话说清价值主张</h1>
-          <p class="hero__sub">四十字以内的补充说明，回答「凭什么信你」。</p>
-          <a class="btn btn--primary btn--lg" href="#demo">预约演示</a>
-        </div>
-        <figure class="hero__media">
-          <img src="hero.webp" alt="产品后台截图，显示订单看板" width="960" height="640" fetchpriority="high">
-        </figure>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="cap-title">
-      <div class="container">
-        <h2 id="cap-title">三项核心能力</h2>
-        <ul class="card-grid">
-          <li class="card">
-            <h3 class="card__title">能力一</h3>
-            <p>一句话说明它解决什么问题。</p>
-          </li>
-        </ul>
-      </div>
-    </section>
+    <h1>...</h1>
+    <section aria-labelledby="section-a"><h2 id="section-a">...</h2></section>
   </main>
-
-  <footer class="site-footer">
-    <div class="container">
-      <nav aria-label="页脚导航">...</nav>
-      <address>邮箱、电话、地址</address>
-      <small>版权与备案号</small>
-    </div>
-  </footer>
+  <footer>...</footer>
 </body>
 </html>
 ```
 
-**三条硬判据**：`main` 只有一个；`h1` 只有一个且是首屏主张；每个 `section` 都有 `aria-labelledby` 指向自己的标题。
+Exactly one `main` and one `h1`; `header`, `nav`, `main`, `footer` and meaningful `section` landmarks; heading levels contiguous; buttons for actions and anchors for navigation. All copy and placeholders must be real enough to test hierarchy; if no copy is supplied, mark placeholder text clearly in the preview notes.
 
-## 二、CSS 分层清单
+## 2. CSS layers and tokens
 
-| 层 | 内容 | 允许出现的值 |
-|---|---|---|
-| 1 重置 | 盒模型、`img` 块级化、表单继承字体、`ul` 去符号 | 无颜色、无字号 |
-| 2 token | `tokens.css` 的 `:root` 与暗色块 | 只有变量定义 |
-| 3 基础排版 | `body` 字号行高、`h1`–`h3`、`a`、`p` 间距 | 只引用变量 |
-| 4 布局 | `.container`、`.section`、`.stack`、栅格 | 只引用变量 |
-| 5 组件 | `.btn`、`.card`、`.nav`、`.form` | 只引用变量 |
-| 6 工具与媒体查询 | 极少量工具类、两个断点 | 只引用变量 |
+Declare layers in this order: reset, tokens, base, layout, components, utilities. Components reference tokens for color, type, spacing, radius and shadow; no raw hex or magic spacing inside component rules. Base body font size 16-20 px, line-height 1.5-1.7, content max line length 45-75 characters. Layout uses mobile-first rules with two or three content-driven breakpoints (typically near 768 px and 1024-1280 px); container width via max-width and inline auto margins; card grids via `repeat(auto-fit, minmax(min(260px, 100%), 1fr))`.
 
-常用布局类：
+## 3. Common defects and fixes
 
-```css
-.container { width: 100%; max-width: var(--container-content); margin-inline: auto; padding-inline: var(--space-4); }
-@media (min-width: 768px) { .container { padding-inline: var(--space-8); } }
-@media (min-width: 1024px) { .container { padding-inline: var(--space-12); } }
+| Defect | Fix |
+|---|---|
+| Missing viewport meta | Add width=device-width, initial-scale=1 |
+| Fixed pixel widths causing horizontal scroll at 320 px | Use max-width, width 100%, minmax tracks and responsive images |
+| Heading levels skip or multiple h1 | One h1; use h2/h3 structurally |
+| Placeholder used as label | Visible label above input; placeholder only for format example |
+| Focus outline removed | Add visible focus ring with offset; never bare outline none |
+| Image causes layout shift | Set width and height or aspect-ratio; lazy-load only below the fold |
+| Hard-coded colors ignore theme | Replace with semantic tokens and test light/dark if offered |
 
-.section { padding-block: var(--space-12); }
-@media (min-width: 1024px) { .section { padding-block: var(--space-16); } }
+## Worked Example
 
-.card-grid { display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-```
+Landing page skeleton: header 64 px, hero with headline, subhead, primary button and product image; three feature cards; proof band; pricing preview; FAQ; footer. Copy notes mark `[placeholder copy]` where the user supplied none. Tokens define `--space-4: 16px`, `--space-5: 24px`, `--space-8: 64px`, colors and type clamp. At 375 px, hero stacks text then image, cards become one column, nav collapses to a labeled menu button, body is 16 px and primary button 100% wide at 48 px tall. At 1280 px, hero is two columns on a 12-column grid within a 1200 px container. Validation: no horizontal scroll at 320 px, contrast 5.8:1 for body text, visible focus ring, reduced-motion respected; preview opens from disk without a build step.
 
-## 三、断点规则
+## Common Misjudgments
 
-| 断点 | 变化 | 不该在这里做的事 |
-|---|---|---|
-| 基准（< 768） | 单列、字号用 `clamp()` 下限、CTA 可吸底 | 隐藏核心内容 |
-| 768 起 | 双列出现、容器边距 32px、三列变两列 | 引入新的导航结构 |
-| 1024 起 | 容器封顶 1120px、边距 48px、完整栅格 | 再改字号档位 |
-| 1280 起 | 只做留白与最大宽度微调 | 新增布局 |
-
-**只用两个断点**（768 / 1024）覆盖绝大多数站点。加到四五个断点，通常说明布局依赖手工微调而不是栅格。
-
-## 四、常见缺陷与修法
-
-| 现象 | 根因 | 修法 |
-|---|---|---|
-| 移动端出现横向滚动条 | 固定宽度元素或负边距溢出 | 全局 `img, video { max-width: 100%; }`，排查 `width: 1200px` 与 `100vw` 用法 |
-| 图片加载时页面跳动 | 未预留尺寸 | 加 `width` / `height` 或 `aspect-ratio: 16 / 9` |
-| 中文标题在手机断行难看 | 用 `px` 固定字号 | 改 `clamp()`，并加 `text-wrap: balance` |
-| 卡片高度参差 | 各自 `min-height` | 用 Grid `align-items: stretch`，卡片 `height: 100%` |
-| 表格在手机上挤成一团 | 直接压缩列宽 | 窄屏改「标签-值」卡片，用 `data-label` + `::before` |
-| 暗色主题下边框看不见 | 边框用了固定浅灰 | 边框绑 `--color-border-default`，暗色块重新赋值 |
-| 键盘 Tab 看不到焦点 | `outline: none` | 用 `:focus-visible` 给 2px 描边 + 2px 偏移 |
-| 滚动动画在低端机卡顿 | 用 `top` / `height` 做动画 | 只动 `transform` 与 `opacity` |
-| 首屏出现大字闪烁 | 网络字体未做替换 | `font-display: swap` + 预加载首屏字体 |
-| 点按钮没反应（移动端） | 用了 `div` 绑定 click | 改 `<button type="button">` |
-| 表单错误提示读屏读不到 | 无 `aria-describedby` | 错误文本加 `id`，控件用 `aria-describedby` 关联，并 `aria-invalid="true"` |
-| 弹层打开后背景还能滚动 | 未锁定滚动 | 打开时给 `body` 加 `overflow: hidden`，关闭时移除 |
-
-## 五、交付自检表
-
-逐条核对，任一条不过就不交付：
-
-- `<html lang>` 已写，`<title>` 唯一且含页面主题
-- `main` 只有一个，`h1` 只有一个
-- 标题层级连续，没有为字号跳级
-- 每个 `section` 有 `aria-labelledby` 且指向存在的 `id`
-- 所有内容图有 `alt`，装饰图 `alt=""`
-- 所有表单控件有 `label`，错误提示用 `aria-describedby` 关联
-- 首个可聚焦元素是「跳到主内容」
-- 键盘可走完主流程，焦点框可见
-- 窄屏无横向滚动条
-- 所有图片有尺寸或 `aspect-ratio`，非首屏图 `loading="lazy"`
-- 颜色、间距、字号全部来自 token，无十六进制魔法值
-- 动效不超过 3 类，且被 `prefers-reduced-motion` 覆盖
-- 占位文案与占位链接已集中列出
-- 已声明这是参考骨架，未做跨浏览器实测
+1. Building from a div soup first and adding semantics later. Retrofitting landmarks and heading order costs more than starting with semantic HTML.
+2. Copying a completed site's CSS without its tokens. Hard-coded values drift from the design system and make theme changes expensive.
+3. Designing only at 1440 px. The skeleton is not acceptable until 320-375 px and 768 px are checked for overflow and readability.
+4. Using font-size scaling to fit more on mobile. Text below 16 px hurts readability and triggers zoom on form focus; reflow content instead.
+5. Adding scroll animations before the content exists. Motion hides hierarchy problems and delays the first render; get the static skeleton right first.
+6. Delivering without a self-check note. The preview must state what was tested (widths, keyboard, contrast) and what placeholder copy remains.
+7. Treating the skeleton as production-ready. It is a reference implementation for alignment and review; production still needs content, integration and testing.

@@ -1,26 +1,26 @@
-# 银行与往来调节规则
+# Bank and Counterparty Reconciliation Rules
 
-## 未达账项的四种类型
+## Four types of reconciling items
 
-| 类型 | 说明 |
+| Type | Meaning |
 |---|---|
-| 企业已收银行未收 | 已入账的收款，银行尚未到账 |
-| 企业已付银行未付 | 已开出票据，银行尚未兑付 |
-| 银行已收企业未收 | 银行已入账的利息或到账款，企业未入账 |
-| 银行已付企业未付 | 银行扣划的手续费或代扣款，企业未入账 |
+| Book receipt not yet on bank statement | Receipt recorded by the entity; bank has not credited it yet |
+| Book payment not yet cleared | Payment issued by the entity; bank has not cleared it yet |
+| Bank receipt not yet in books | Interest or incoming transfer credited by the bank; entity has not recorded it |
+| Bank payment not yet in books | Bank fee or direct debit deducted by the bank; entity has not recorded it |
 
-## 调节原则
+## Reconciliation principles
 
-1. 双向调节，两侧分别调到调节后余额。
-2. 每笔未达账项须写日期、金额、单据号。
-3. 超过两个月的未达账项须单独说明原因。
-4. 调节后仍不平的，列为待查差异，不得倒挤。
+1. Reconcile both directions; each side must reach its adjusted balance separately.
+2. Every reconciling item records date, amount and document/reference number.
+3. Reconciling items older than two months need a separate explanation.
+4. Any remaining unexplained difference is listed as an open item; never plug it to force a balance.
 
-## 往来对账
+## Counterparty confirmation
 
-| 步骤 | 判据 |
+| Step | Criterion |
 |---|---|
-| 发出对账单 | 覆盖全部往来单位 |
-| 回收并比对 | 差异逐笔列明 |
-| 编制差异表 | 含时间性差异与实质性差异 |
-| 处理 | 时间性差异在下期核对；实质性差异当期调整 |
+| Send confirmation | Covers all counterparties in the ledger |
+| Receive and compare | Differences listed one by one |
+| Prepare difference schedule | Separates timing differences from substantive differences |
+| Disposition | Timing differences checked next period; substantive differences adjusted in the current period |

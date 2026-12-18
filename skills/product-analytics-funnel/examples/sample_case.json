@@ -1,28 +1,65 @@
 {
-  "project": "某市政道路改造工程",
-  "basis": "招标文件第二章与现行计价依据",
+  "project": "b2b portal monthly funnel",
+  "basis": "Product analytics and billing export 2026-12-18; event-library v1.0.2",
   "checks": [
-    "资格条件逐条比对",
-    "商务条款偏离核对",
-    "时效与签章核对",
-    "依据出处回查",
-    "风险项分级"
+    "Every stage maps to at least one event",
+    "Funnel counts close and monotonic",
+    "Weakest stage chosen by absolute loss",
+    "PII excluded from event properties"
   ],
   "evidence": [
-    "招标文件第二章 1.1",
-    "公告发布页",
-    "企业资质证书",
-    "计价规范条文"
+    "24,000 visitors -> 1,440 signups -> 720 activated -> 72 payers",
+    "Largest recoverable loss at activation-to-payment: 648 users"
   ],
-  "conclusion": "在所列假设成立的前提下，按本轮核对口径给出可执行结论",
+  "conclusion": "Weakest stage is activation-to-payment; instrument referral later but keep it secondary",
+  "events": [
+    {
+      "name": "signup_completed",
+      "stage": "acquisition",
+      "properties": [
+        "method",
+        "user_id"
+      ]
+    },
+    {
+      "name": "project_created",
+      "stage": "activation",
+      "properties": [
+        "project_id",
+        "template_used"
+      ]
+    },
+    {
+      "name": "session_started",
+      "stage": "retention",
+      "properties": [
+        "days_since_signup"
+      ]
+    },
+    {
+      "name": "purchase_completed",
+      "stage": "revenue",
+      "properties": [
+        "plan_id",
+        "amount",
+        "currency"
+      ]
+    }
+  ],
+  "funnel": {
+    "visitors": 24000,
+    "signups": 1440,
+    "activated": 720,
+    "payers": 72
+  },
+  "weakest_stage": "activation",
   "assumptions": [
-    "公告版本为现行有效版本",
-    "资质证书在有效期内"
+    "Payer counts exclude refunded transactions",
+    "Date range covers one calendar month"
   ],
   "deliverables": [
-    "结论与依据",
-    "核对项清单",
-    "风险与待确认项",
-    "下一轮动作"
+    "Event schema",
+    "Funnel table",
+    "Weakest-stage diagnosis"
   ]
 }

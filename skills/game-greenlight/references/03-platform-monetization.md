@@ -1,81 +1,118 @@
-# 平台与变现路径
+# Reference 03 · Platform and Monetization Path
 
-变现先定，玩法后细化。本文件按四维度排平台候选，对应确定变现模型与收入公式。
+## Evidence
 
-## 一、平台四维度对比
+| Name | Ref or version | Issuer | Date | Scope | Status | Checked |
+|---|---|---|---|---|---|---|
+| This skill's platform and monetization rulebook | v1.0.1 | 银橙AI | 2026-12-18 | Platform comparison, choice criteria, models, revenue range, sensitivity, conflicts, switching cost | Verified (package internal) | 2026-12-18 |
+| scripts/greenlight.py regression suite | 14 assertions | 银橙AI | 2026-12-18 | IAA mid 10,800, IAP mid 54,000, buyout mid 63,000 | Verified (selftest 14 pass) | 2026-12-18 |
+| scripts/verify_delivery.py regression suite | 16 cases | 银橙AI | 2026-12-18 | Revenue must be a range with two numbers | Verified (selftest 16 pass) | 2026-12-18 |
 
-| 平台 | 受众与规模 | 玩法适配 | 开发与提审成本 | 变现主流 |
+Platform economics and ad rates below are structure and method, not current market quotes; read live platform documentation and public benchmarks before quoting any figure.
+
+## 1 What to look at
+
+Monetization is decided before gameplay is refined. Rank platform candidates on four dimensions and derive the monetization model and revenue formula from the choice.
+
+## 2 Four-dimension platform comparison
+
+| Platform | Audience and scale | Gameplay fit | Development and review cost | Main monetization |
 |---|---|---|---|---|
-| 微信小游戏 | 国内最大，社交传播强 | 竖屏、单局短、易上手 | 低到中，需主体与备案 | IAA 为主，少量内购 |
-| 抖音小游戏 | 增长快，内容驱动 | 竖屏、强反馈、前五秒抓人 | 低到中，需主体与备案 | IAA 为主 |
-| Steam | 全球垂直玩家，愿为品质付费 | 横屏、深度、可长时间游玩 | 高，需商店页与客户运营 | 买断为主，可加 DLC |
-| 移动应用商店 | 国内安卓与 iOS 存量 | 通用 | 高，上架门槛与审核多 | 内购加广告混合 |
-| 海外渠道 | 分成与定价弹性大 | 通用，需本地化 | 高，需税务与支付配置 | 买断或内购 |
+| WeChat Mini Games | Largest in China, strong social spread | Portrait, short sessions, easy to learn | Low to medium; requires entity and filing | Mostly IAA, some IAP |
+| Douyin Mini Games | Fast growth, content-driven | Portrait, strong feedback, hook in first five seconds | Low to medium; requires entity and filing | Mostly IAA |
+| Steam | Global core players who pay for quality | Landscape, depth, long sessions | High; store page and community operations | Mostly buyout, DLC possible |
+| Mobile app stores | Installed base on Android and iOS | General | High; many release gates | IAP plus ads hybrid |
+| Overseas stores | Wide revenue share and pricing freedom | General, needs localization | High; tax and payment setup | Buyout or IAP |
 
-## 二、四维度选择判据
+## 3 Choice criteria
 
-| 维度 | 问什么 | 如果答案是 |
+| Dimension | Question | If the answer is |
 |---|---|---|
-| 受众 | 目标人群主要在哪类设备上玩游戏 | 手机碎片时间 → 小游戏；PC 深度玩家 → Steam |
-| 玩法形态 | 单局多长、是否需要精确操作、屏幕朝向 | 单局 1 至 3 分钟竖屏 → 小游戏；长时间横屏 → Steam 或客户端 |
-| 开发成本 | 能否承担商店页、多语言、客户支持 | 承担不了 → 小游戏；能承担且追求单价 → Steam |
-| 审核门槛 | 是否已有主体资质与备案条件 | 没有 → 先做不需要备案的分发方式或先办资质 |
+| Audience | On which device does the target group mostly play | Phone in fragments → minigame; PC core player → Steam |
+| Gameplay form | Session length, precise input needed, orientation | 1 to 3 min portrait → minigame; long landscape → Steam or client |
+| Development cost | Can we afford store page, localization, support | Cannot → minigame; can and want higher unit price → Steam |
+| Review threshold | Do we already hold the entity and filing | No → distribution that needs no filing first, or obtain qualification |
 
-## 三、变现模型对照
+## 4 Monetization models
 
-| 模型 | 收入公式 | 适用前提 | 对设计的硬约束 |
+| Model | Revenue formula | Precondition | Hard design constraint |
 |---|---|---|---|
-| IAA 广告 | 日收入 = DAU × 人均展示次数 × eCPM ÷ 1000 | 留存能撑住、展示位不破坏体验 | 必须有自然的停顿点与主动换取动机；单局时长决定展示上限 |
-| 内购 | 日收入 = DAU × 付费率 × ARPPU | 有可感知的成长或外观价值 | 需要深度养成或社交展示；付费点不能破坏免费玩家体验 |
-| 买断 | 收入 = 销量 × 单价 × (1 - 分成) | 品质与差异化足够支撑决策 | 必须有明确的差异化卖点与前若干分钟的质量证明 |
-| 混合 | 两者相加，需分别测算 | 免费获量加付费深度 | 两套经济必须隔离，避免广告奖励破坏内购价值 |
+| IAA ads | Daily revenue = DAU × impressions per user × eCPM ÷ 1000 | Retention holds, ad slots do not break the experience | Natural pause points and voluntary reward moments; session length sets the impression ceiling |
+| In-app purchase | Daily revenue = DAU × pay rate × ARPPU | Perceivable growth or cosmetic value | Needs depth or social display; paid points must not hurt free players |
+| Buyout | Revenue = units sold × unit price × (1 − share) | Quality and differentiation justify the decision | Clear differentiation and proof of quality in the first minutes |
+| Hybrid | Sum of both, estimated separately | Free reach plus paid depth | Two economies isolated; ad rewards must not undercut paid value |
 
-## 四、收入粗估的做法
+## 5 Revenue range estimation
 
-不以单点数字下结论，给区间并标注假设。
+Never conclude with a point estimate; give a range and label assumptions.
 
-| 参数 | 怎么取值 | 常见错误 |
+| Parameter | How to set it | Common mistake |
 |---|---|---|
-| DAU | 按可获得的自然量或投放量估，不要按人口算 | 把目标人群规模当 DAU |
-| 人均展示次数 | 按单局时长与停顿点数量估，1 至 6 次 | 按广告位数量算，忽视玩家实际触达 |
-| eCPM | 查同类产品的公开区间，取低中高三档 | 用最高档当预期 |
-| 付费率 | 休闲 1% 至 3%，中度 3% 至 8% | 用重度产品数据 |
-| 单价 | 按同类产品定价带取值 | 高估自己的品牌溢价 |
+| DAU | From obtainable organic or paid traffic; never from population size | Treating the target audience as DAU |
+| Impressions per user | From session length and pause points, 1 to 6 | Counting ad slots instead of actual views |
+| eCPM | Public ranges of comparable titles, low / mid / high | Using the top value as expectation |
+| Pay rate | Casual 1% to 3%, mid-core 3% to 8% | Using hardcore data |
+| Unit price | Price band of comparable titles | Overestimating own brand premium |
 
-输出必须写成：在「假设 A、假设 B」下，月收入区间为下限到上限，其中最关键假设是哪一个。
+Output must read: under assumptions A and B, monthly revenue ranges from low to high, and the most critical assumption is X.
 
-## 五、敏感性检查
+## 6 Sensitivity check
 
-算完区间后做一次单变量敏感性，找出最敏感的变量。
+Run a single-variable sensitivity to find the most critical assumption.
 
-| 步骤 | 动作 |
+| Step | Action |
 |---|---|
-| 1 | 每个变量单独取下限与上限，其余取中位 |
-| 2 | 记录收入变化幅度 |
-| 3 | 变化幅度最大的那个变量就是瓶颈 |
-| 4 | 立项结论中必须写明「这个项目的收入主要取决于某变量」 |
+| 1 | For each variable, set its low and high while others stay at mid |
+| 2 | Record the revenue change |
+| 3 | The variable with the largest swing is the bottleneck |
+| 4 | The memo states: revenue of this project mainly depends on this variable |
 
-常见结论：小游戏的收入瓶颈多在留存（决定 DAU）而非 eCPM；Steam 的瓶颈多在曝光（决定销量）而非单价。
+In a purely multiplicative formula every variable moves revenue by the same percentage (×0.6 and ×1.6 both give ±40%). The bottleneck is then the variable with the least evidence, not the one with the largest formula swing.
 
-## 六、变现与玩法冲突的典型情形
+## 7 Typical monetization-versus-gameplay conflicts
 
-| 冲突 | 表现 | 处理 |
+| Conflict | Symptom | Handling |
 |---|---|---|
-| 广告位破坏节奏 | 关键操作中途插入插屏 | 移到自然停顿点，或改为主动换取的激励视频 |
-| 广告奖励破坏内购 | 看广告得到本应付费的道具 | 隔离两套经济，广告只给加速不给独占 |
-| 单局过短限制展示 | 一局 20 秒，展示次数上不去 | 加长单局或增加可选的加长模式，不要硬塞广告 |
-| 买断产品含广告 | 付费用户看到广告，口碑崩 | 买断即去广告，广告只用于试玩版 |
-| 内购影响平衡 | 付费直接变强，免费玩家流失 | 付费只卖外观与便利，不卖数值优势 |
+| Ad slot breaks rhythm | Interstitial inserted mid-action | Move to natural pauses, or make it a voluntary rewarded video |
+| Ad reward undercuts IAP | Watching an ad gives an item that should be paid | Isolate economies; ads give speed-up, not exclusive value |
+| Session too short for impressions | A 20-second session caps impressions | Lengthen sessions or add an optional long mode; do not stuff ads |
+| Ads inside a buyout product | Paying users see ads, reviews collapse | Buyout removes ads; ads only in the demo |
+| IAP breaks balance | Paying directly makes you stronger, free players leave | Sell cosmetics and convenience, not numeric advantage |
 
-## 七、平台切换的代价
+## 8 Cost of switching platforms
 
-立项时选定平台后，中途切换的代价常被低估。
-
-| 切换方向 | 主要代价 | 是否可承受 |
+| Direction | Main cost | Bearable? |
 |---|---|---|
-| 小游戏 → Steam | 需重做交互与分辨率，补内容深度，加商店页 | 高，通常等于重做一半 |
-| Steam → 小游戏 | 需砍深度、改竖屏、加碎片节奏、接平台能力 | 中，砍比加容易 |
-| 微信 → 抖音 | 接口与登录体系适配，两套文档与审核 | 低到中，但双端维护会持续消耗 |
-| 单端 → 多端 | 构建与适配矩阵翻倍 | 中，建议跑通再扩 |
+| Minigame → Steam | Redo interaction and resolution, add depth, store page | High; often half a rebuild |
+| Steam → Minigame | Cut depth, switch to portrait, add fragment pacing, platform APIs | Medium; cutting is easier than adding |
+| WeChat → Douyin | Adapt APIs and login, two sets of docs and reviews | Low to medium; dual maintenance continues |
+| One platform → multi-platform | Build and compatibility matrix doubles | Medium; ship first then expand |
 
-结论：平台在立项时定，切换视为新立项，不视为调整。
+Platform is fixed at greenlight; a switch is treated as a new greenlight, not an adjustment.
+
+## Worked Example
+
+Word puzzle minigame, 2026-12-18. Inputs chosen after the four-dimension comparison: WeChat Mini Games, portrait, sessions 60 to 90 seconds, solo developer without a Steam marketing budget.
+
+| Dimension | Facts | Outcome |
+|---|---|---|
+| Audience | Parents of grade-school children on phones in fragments | Minigame fits |
+| Gameplay form | 1-minute single sessions, portrait, one-hand | Minigame fits |
+| Development cost | No budget for a Steam store page or community ops | Minigame fits |
+| Review threshold | Entity and filing can be obtained | Minigame fits |
+
+Rejected: Steam — reason: solo developer, no store-page or community capacity, and the target group plays on phones. Rejected: overseas stores — reason: localization and payment setup beyond one person's capacity this cycle.
+
+Monetization: IAA. Formula: daily revenue = DAU × impressions per user × eCPM ÷ 1000; monthly = DAU 3,000 × 4 × 30 ÷ 1000 × 30 = 10,800 CNY. Range at DAU ×0.6 to ×1.6: 6,480 to 17,280 CNY. Sensitivity: in this multiplicative formula each variable moves revenue by the same ±40%; the variable with the least evidence is eCPM 30 CNY (no public rate card read yet) — verify before stage 1 ends. Design constraint recorded: natural pause points after each round and a voluntary rewarded video for hints, no interstitial mid-puzzle.
+
+## Common Misjudgments
+
+1. Choosing a platform by personal preference: the four dimensions are audience device, gameplay form, development cost and review threshold. Fill the table before choosing.
+2. Picking IAP without a depth design: in-app purchases need perceived growth or display value; a one-minute puzzle cannot carry it. Pair the model with its precondition or reject it.
+3. Using audience size as DAU: the target population is not traffic. Estimate DAU from obtainable organic or paid reach and say how.
+4. Quoting the top eCPM as the expectation: the result looks great and collapses in reality. Use the low to mid band as expectation and show the range.
+5. Forgetting that sensitivity is symmetric in a multiplicative formula: the variable with the biggest swing is simply the one you labelled; all swing equally. Rank by evidence confidence instead.
+6. Skipping the "why not the other models" line: the choice looks arbitrary and gets revisited mid-project. Write one concrete line per rejected platform or model.
+7. Adding an interstitial at the worst moment to lift impressions: retention drops and total impressions fall with it. Put ads at natural pause points or make them voluntary rewards.
+8. Mixing ad rewards and paid value in one economy: paying users feel cheated. Keep the two economies isolated; ads give speed-up, never exclusive items.
+9. Treating a platform switch as a small adjustment: it is a new greenlight. State the switching cost before committing, not after.
